@@ -7,7 +7,7 @@ import pathlib
 import re
 import sys
 
-MIN_IMAGES = 40
+MIN_IMAGES = 42
 FORBIDDEN_WORDS = ("pending", "in_progress", "in progress", "queued", "unknown")
 
 
