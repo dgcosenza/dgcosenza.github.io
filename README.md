@@ -25,7 +25,9 @@ Central status, version, Cosign signature, SLSA Build L3 provenance, OpenSSF Sco
 
 - **Live Catalog:** <https://dgcosenza.github.io/>
 - **Machine-Readable JSON:** <https://dgcosenza.github.io/catalog.json>
-- **Docker Hub Namespace:** <https://hub.docker.com/u/dgcosenza>
+- **Docker Hub Namespace:** <https://hub.docker.com/u/dgcosenza> (`dgcosenza/<image>`)
+- **GitHub Container Registry (GHCR):** <https://github.com/dgcosenza?tab=packages> (`ghcr.io/dgcosenza/<image>`)
+- **GitLab Container Registry:** <https://gitlab.com/dgcosenza/containers/container_registry> (`registry.gitlab.com/dgcosenza/containers/<image>`)
 
 ## What It Publishes
 
@@ -34,7 +36,7 @@ Every hour at minute **17** (and on every push to `main` or manual dispatch), [`
 - **Resolved versions & base OS:** Upstream component versions, Debian release, architectures (`linux/amd64`, `linux/arm64`), and uncompressed image sizes from each repository's `versions.json`.
 - **Daily CI build status:** Result of the latest *completed* `daily.yml` run on `main` (queued or in-progress rebuilds never overwrite final status), with direct workflow run links.
 - **OpenSSF signals:** Live OpenSSF Scorecard score from `api.scorecard.dev` and OpenSSF Best Practices badge level from `bestpractices.dev`, with retries and last-published fallback if a third-party API is briefly unreachable.
-- **Supply-chain attestations:** Cosign keyless OIDC signing status, SPDX & CycloneDX SBOM availability, SLSA Build L3 provenance status, identical Docker Hub + GHCR digests, and copy-ready verification commands.
+- **Supply-chain attestations:** Cosign keyless OIDC signing status, SPDX & CycloneDX SBOM availability, SLSA Build L3 provenance status, identical Docker Hub, GHCR, and GitLab Container Registry digests, and copy-ready verification commands.
 - **Vulnerability posture:** Blocking Trivy + Grype all-severity fixable CVE gate (`0` fixable findings of any severity) and count of tracked upstream-unfixed advisories.
 - **Licenses & governance:** Verified `packaging: MIT` and upstream SPDX licenses.
 

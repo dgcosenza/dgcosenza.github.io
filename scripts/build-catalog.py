@@ -314,6 +314,10 @@ def fetch_repo_record(owner: str, repo: dict[str, Any], token: str | None) -> di
                 derived.insert(0, hub_slug)
             hub_images = derived
     pkg_lic = (repo.get("license") or {}).get("spdx_id") or parsed.get("packaging_license") or "MIT"
+    img_dig = sanitize_text(parsed.get("image_digest"))
+    sha_part = img_dig.split("@", 1)[1] if "@" in img_dig else ""
+    gitlab_ref = f"registry.gitlab.com/{owner}/containers/{hub_slug}"
+    gitlab_digest = f"{gitlab_ref}@{sha_part}" if sha_part else ""
 
     return {
         "name": slug,
@@ -325,6 +329,9 @@ def fetch_repo_record(owner: str, repo: dict[str, Any], token: str | None) -> di
         "hub_url": f"https://hub.docker.com/r/{owner}/{hub_slug}",
         "ghcr_ref": f"ghcr.io/{owner}/{hub_slug}",
         "ghcr_url": f"https://github.com/{full_name}/pkgs/container/{hub_slug}",
+        "gitlab_ref": gitlab_ref,
+        "gitlab_url": f"https://gitlab.com/{owner}/containers/container_registry",
+        "gitlab_digest": gitlab_digest,
         "upstream_name": sanitize_text(parsed.get("upstream_name")),
         "upstream_version": sanitize_text(parsed.get("upstream_version")) or (rel_tag.split("-202")[0] if rel_tag else ""),
         "debian_version": sanitize_text(parsed.get("debian_version")),
@@ -377,6 +384,9 @@ def render_html(catalog: dict[str, Any]) -> str:
         repo_url = html.escape(item["repo_url"])
         hub_url = html.escape(item["hub_url"])
         ghcr_url = html.escape(item["ghcr_url"])
+        gitlab_url = html.escape(
+            item.get("gitlab_url") or f"https://gitlab.com/{catalog['owner']}/containers/container_registry"
+        )
         rel_url = html.escape(item["release_url"])
         ci_url = html.escape(item["ci_url"])
         sc_url = html.escape(item["scorecard_url"])
@@ -427,7 +437,7 @@ def render_html(catalog: dict[str, Any]) -> str:
         if item["sbom"]:
             sc_parts.append('<span class="pill info">SBOM</span>')
         if item["ghcr_digest"]:
-            sc_parts.append('<span class="pill info">GHCR + Hub</span>')
+            sc_parts.append('<span class="pill info">Hub + GHCR + GitLab</span>')
         if not sc_parts:
             sc_parts.append('<span class="pill muted">N/A</span>')
         supply_html = " ".join(sc_parts)
@@ -463,7 +473,19 @@ def render_html(catalog: dict[str, Any]) -> str:
             f"  {digest_ref}"
         )
         attest_cmd = f"gh attestation verify oci://{digest_ref} --owner dgcosenza"
-        pull_cmd = f"docker pull {item['image_digest'] or (item['image'] + ':latest')}"
+        sha_suffix = (
+            "@" + item["image_digest"].split("@", 1)[1]
+            if "@" in (item.get("image_digest") or "")
+            else ":latest"
+        )
+        gitlab_ref = item.get("gitlab_ref") or (
+            f"registry.gitlab.com/{catalog['owner']}/containers/{item['image'].split('/', 1)[-1]}"
+        )
+        pull_cmd = (
+            f"docker pull {item['image_digest'] or (item['image'] + ':latest')}\n"
+            f"docker pull {item['ghcr_digest'] or (item['ghcr_ref'] + ':latest')}\n"
+            f"docker pull {item.get('gitlab_digest') or (gitlab_ref + sha_suffix)}"
+        )
 
         sizes = item.get("sizes_mb") or {}
         size_line = ", ".join(f"{html.escape(str(k))}: {html.escape(str(v))} MB" for k, v in sizes.items())
@@ -499,6 +521,7 @@ def render_html(catalog: dict[str, Any]) -> str:
             <div class="links">
               {hub_link_html} ·
               <a href="{ghcr_url}" target="_blank" rel="noopener">GHCR</a> ·
+              <a href="{gitlab_url}" target="_blank" rel="noopener">GitLab</a> ·
               <a href="{rel_url}" target="_blank" rel="noopener">Releases{(' (' + html.escape(item['release_tag']) + ')') if item['release_tag'] else ''}</a>
             </div>
           </td>
@@ -726,7 +749,9 @@ def render_html(catalog: dict[str, Any]) -> str:
         <strong>0 fixable CVEs of any severity</strong> (Trivy + Grype on SBOM), efficiency-checked with Dive,
         keyless-signed with <strong>Cosign OIDC</strong>, attested with <strong>SPDX &amp; CycloneDX SBOMs</strong>
         and <strong>SLSA Build L3</strong> provenance, and mirrored with identical multi-arch digests to
-        Docker Hub and GHCR.
+        <a href="https://hub.docker.com/u/dgcosenza" target="_blank" rel="noopener">Docker Hub</a>,
+        <a href="https://github.com/dgcosenza?tab=packages" target="_blank" rel="noopener">GHCR</a>, and
+        <a href="https://gitlab.com/dgcosenza/containers/container_registry" target="_blank" rel="noopener">GitLab Container Registry</a>.
       </p>
     </header>
 
