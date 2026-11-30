@@ -44,12 +44,11 @@ jobs:
           install -m 0755 /tmp/crane /usr/local/bin/crane
           rm -f /tmp/crane /tmp/crane.tar.gz
 
-      - name: Authenticate with GitLab and Codeberg registries
+      - name: Authenticate with GitLab registry
         shell: bash
         run: |
           set -euo pipefail
           printf '%s' "${GITLAB_TOKEN}" | crane auth login registry.gitlab.com -u "${GITLAB_USERNAME}" --password-stdin
-          printf '%s' "${CODEBERG_TOKEN}" | crane auth login codeberg.org -u "${CODEBERG_USERNAME}" --password-stdin
 
       - name: Mirror shard images and verify bit-for-bit digest parity
         shell: bash
@@ -92,7 +91,6 @@ jobs:
               src_dig = subprocess.check_output(["crane", "digest", src_ref]).decode().strip()
               for reg_label, dst_prefix in [
                   ("GitLab", f"registry.gitlab.com/{gl_ns}"),
-                  ("Codeberg", f"codeberg.org/{cb_ns}"),
               ]:
                   dst_repo = f"{dst_prefix}/{slug}"
                   cur_dig = ""
