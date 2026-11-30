@@ -1,4 +1,4 @@
-name: Mirror Catalog Images to GitLab & Codeberg
+name: Mirror Catalog Images to GitLab Container Registry
 
 on:
   schedule:
@@ -28,9 +28,6 @@ jobs:
       GITLAB_USERNAME: ${{ secrets.GITLAB_USERNAME }}
       GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
       GITLAB_NAMESPACE: ${{ secrets.GITLAB_NAMESPACE }}
-      CODEBERG_USERNAME: ${{ secrets.CODEBERG_USERNAME }}
-      CODEBERG_TOKEN: ${{ secrets.CODEBERG_TOKEN }}
-      CODEBERG_NAMESPACE: ${{ secrets.CODEBERG_NAMESPACE }}
     steps:
       - name: Install verified crane
         shell: bash
@@ -60,7 +57,6 @@ jobs:
           shard = int(os.environ["SHARD"])
           total = int(os.environ["TOTAL_SHARDS"])
           gl_ns = os.environ.get("GITLAB_NAMESPACE") or "dgcosenza/containers"
-          cb_ns = os.environ.get("CODEBERG_NAMESPACE") or "dgcosenza"
 
           with urllib.request.urlopen("https://dgcosenza.github.io/catalog.json", timeout=30) as r:
               cat = json.loads(r.read().decode())

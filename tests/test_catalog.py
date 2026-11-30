@@ -127,6 +127,8 @@ class CatalogParserTests(unittest.TestCase):
         self.assertIn("https://hub.docker.com/r/dgcosenza/ac-wotlk-worldserver", rendered)
         self.assertIn("https://hub.docker.com/r/dgcosenza/ac-wotlk-authserver", rendered)
         self.assertIn("https://hub.docker.com/r/dgcosenza/ac-wotlk-db-import", rendered)
+        self.assertIn("https://gitlab.com/dgcosenza/containers/container_registry", rendered)
+        self.assertIn("Hub + GHCR + GitLab", rendered)
         self.assertIn("Repositories (3 Hub Images)", rendered)
 
 
