@@ -1,0 +1,112 @@
+name: Mirror Catalog Images to GitLab & Codeberg
+
+on:
+  schedule:
+    - cron: '45 6 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: mirror-sync
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    name: Mirror shard ${{ matrix.shard }}/12
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    env:
+      SHARD: ${{ matrix.shard }}
+      TOTAL_SHARDS: '12'
+      GITLAB_USERNAME: ${{ secrets.GITLAB_USERNAME }}
+      GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+      GITLAB_NAMESPACE: ${{ secrets.GITLAB_NAMESPACE }}
+      CODEBERG_USERNAME: ${{ secrets.CODEBERG_USERNAME }}
+      CODEBERG_TOKEN: ${{ secrets.CODEBERG_TOKEN }}
+      CODEBERG_NAMESPACE: ${{ secrets.CODEBERG_NAMESPACE }}
+    steps:
+      - name: Install verified crane
+        shell: bash
+        run: |
+          set -euo pipefail
+          VER="0.21.5"
+          SHA="b65fb7fb7fb8be1acbe2fe5aa7fd9cebbddbe70cd05fa6e4dc99e6ef5557c169"
+          curl -fsSLo /tmp/crane.tar.gz "https://github.com/google/go-containerregistry/releases/download/v${VER}/go-containerregistry_Linux_x86_64.tar.gz"
+          echo "${SHA}  /tmp/crane.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/crane.tar.gz -C /tmp crane
+          install -m 0755 /tmp/crane /usr/local/bin/crane
+          rm -f /tmp/crane /tmp/crane.tar.gz
+
+      - name: Authenticate with GitLab and Codeberg registries
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s' "${GITLAB_TOKEN}" | crane auth login registry.gitlab.com -u "${GITLAB_USERNAME}" --password-stdin
+          printf '%s' "${CODEBERG_TOKEN}" | crane auth login codeberg.org -u "${CODEBERG_USERNAME}" --password-stdin
+
+      - name: Mirror shard images and verify bit-for-bit digest parity
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, subprocess, urllib.request
+
+          shard = int(os.environ["SHARD"])
+          total = int(os.environ["TOTAL_SHARDS"])
+          gl_ns = os.environ.get("GITLAB_NAMESPACE") or "dgcosenza/containers"
+          cb_ns = os.environ.get("CODEBERG_NAMESPACE") or "dgcosenza"
+
+          with urllib.request.urlopen("https://dgcosenza.github.io/catalog.json", timeout=30) as r:
+              cat = json.loads(r.read().decode())
+
+          tasks = []
+          for img in cat["images"]:
+              slug = img["name"]
+              ver = str(img.get("upstream_version") or "").strip()
+              if slug == "azerothcore":
+                  for s in ("ac-wotlk-worldserver", "ac-wotlk-authserver", "ac-wotlk-db-import"):
+                      tasks.append((s, "latest", [ver] if ver else []))
+              elif slug == "mariadb":
+                  tasks.append(("mariadb", "latest", ["12.3"]))
+                  tasks.append(("mariadb", "11.8", []))
+              elif slug == "mysql":
+                  tasks.append(("mysql", "latest", ["8.4", ver] if ver else ["8.4"]))
+              elif slug == "redis":
+                  tasks.append(("redis", "latest", ["8", ver] if ver else ["8"]))
+              else:
+                  extra = [ver] if ver and ver != "latest" and "/" not in ver and " " not in ver else []
+                  tasks.append((slug, "latest", extra))
+
+          my_tasks = [t for idx, t in enumerate(tasks) if idx % total == shard]
+          print(f"Shard {shard}/{total}: processing {len(my_tasks)} of {len(tasks)} image targets")
+
+          for slug, primary_tag, extra_tags in my_tasks:
+              src_ref = f"index.docker.io/dgcosenza/{slug}:{primary_tag}"
+              src_dig = subprocess.check_output(["crane", "digest", src_ref]).decode().strip()
+              for reg_label, dst_prefix in [
+                  ("GitLab", f"registry.gitlab.com/{gl_ns}"),
+                  ("Codeberg", f"codeberg.org/{cb_ns}"),
+              ]:
+                  dst_repo = f"{dst_prefix}/{slug}"
+                  cur_dig = ""
+                  try:
+                      cur_dig = subprocess.check_output(["crane", "digest", f"{dst_repo}:{primary_tag}"], stderr=subprocess.DEVNULL).decode().strip()
+                  except Exception:
+                      pass
+                  if cur_dig != src_dig:
+                      print(f"==> [{reg_label}] Copying {src_ref} ({src_dig}) -> {dst_repo}:{primary_tag}", flush=True)
+                      subprocess.run(["crane", "copy", f"index.docker.io/dgcosenza/{slug}@{src_dig}", f"{dst_repo}:{primary_tag}"], check=True)
+                      cur_dig = subprocess.check_output(["crane", "digest", f"{dst_repo}:{primary_tag}"]).decode().strip()
+                      assert cur_dig == src_dig, f"Digest mismatch on {dst_repo}:{primary_tag}: {cur_dig} != {src_dig}"
+                  for et in extra_tags:
+                      if et:
+                          subprocess.run(["crane", "tag", f"{dst_repo}@{src_dig}", et], check=True)
+                  print(f"VERIFIED [{reg_label}] {dst_repo}:{primary_tag} -> {src_dig}", flush=True)
+          PY
