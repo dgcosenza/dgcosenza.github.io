@@ -37,6 +37,10 @@ def verify_site(site: pathlib.Path, min_images: int = MIN_IMAGES) -> list[str]:
             errors.append(f"{name}: missing build_date")
         if not img.get("image_digest"):
             errors.append(f"{name}: missing image_digest")
+        if not img.get("gitlab_url"):
+            errors.append(f"{name}: missing gitlab_url")
+        if not img.get("gitlab_digest"):
+            errors.append(f"{name}: missing gitlab_digest")
 
     visible = re.sub(r"<script.*?</script>|<style.*?</style>|<[^>]+>", " ", page, flags=re.S)
     for word in FORBIDDEN_WORDS:

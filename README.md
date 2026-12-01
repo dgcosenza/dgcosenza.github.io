@@ -8,7 +8,7 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/dgcosenza/dgcosenza.github.io/badge)](https://scorecard.dev/viewer/?uri=github.com/dgcosenza/dgcosenza.github.io)
 
 [![Live Catalog](https://img.shields.io/badge/catalog-live%20on%20GitHub%20Pages-0b1020?logo=githubpages&logoColor=white)](https://dgcosenza.github.io/)
-[![Tracked Images](https://img.shields.io/badge/catalog-44%20repos%20%7C%2046%20Hub%20images-2496ED?logo=docker&logoColor=white)](https://dgcosenza.github.io/)
+[![Tracked Images](https://img.shields.io/badge/catalog-44%20repos%20%7C%2046%20images-2496ED?logo=docker&logoColor=white)](https://dgcosenza.github.io/)
 [![Trivy + Grype: 0 Fixable CVEs](https://img.shields.io/badge/Trivy%20%2B%20Grype-0%20fixable%20CVEs-brightgreen?logo=trivy&logoColor=white)](https://dgcosenza.github.io/)
 [![Signed: Cosign OIDC](https://img.shields.io/badge/signed-Cosign%20OIDC-blueviolet)](https://dgcosenza.github.io/)
 [![SLSA Build L3](https://img.shields.io/badge/SLSA-Build%20L3-brightgreen)](https://dgcosenza.github.io/)
@@ -36,7 +36,7 @@ Every hour at minute **17** (and on every push to `main` or manual dispatch), [`
 - **Resolved versions & base OS:** Upstream component versions, Debian release, architectures (`linux/amd64`, `linux/arm64`), and uncompressed image sizes from each repository's `versions.json`.
 - **Daily CI build status:** Result of the latest *completed* `daily.yml` run on `main` (queued or in-progress rebuilds never overwrite final status), with direct workflow run links.
 - **OpenSSF signals:** Live OpenSSF Scorecard score from `api.scorecard.dev` and OpenSSF Best Practices badge level from `bestpractices.dev`, with retries and last-published fallback if a third-party API is briefly unreachable.
-- **Supply-chain attestations:** Cosign keyless OIDC signing status, SPDX & CycloneDX SBOM availability, SLSA Build L3 provenance status, identical Docker Hub, GHCR, and GitLab Container Registry digests, and copy-ready verification commands.
+- **Supply-chain attestations:** Cosign keyless OIDC signing status, SPDX & CycloneDX SBOM availability, SLSA Build L3 provenance status, identical Docker Hub, GHCR, and GitLab Container Registry digests (with direct per-image registry links), and one-click copyable pull/verification commands.
 - **Vulnerability posture:** Blocking Trivy + Grype all-severity fixable CVE gate (`0` fixable findings of any severity) and count of tracked upstream-unfixed advisories.
 - **Licenses & governance:** Verified `packaging: MIT` and upstream SPDX licenses.
 

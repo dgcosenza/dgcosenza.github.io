@@ -75,6 +75,14 @@ class CatalogParserTests(unittest.TestCase):
             "hub_url": "https://hub.docker.com/r/dgcosenza/ac-wotlk-worldserver",
             "ghcr_ref": "ghcr.io/dgcosenza/ac-wotlk-worldserver",
             "ghcr_url": "https://github.com/dgcosenza/azerothcore-docker/pkgs/container/ac-wotlk-worldserver",
+            "gitlab_ref": "registry.gitlab.com/dgcosenza/containers/ac-wotlk-worldserver",
+            "gitlab_url": "https://gitlab.com/dgcosenza/containers/container_registry/13089864",
+            "gitlab_urls": {
+                "ac-wotlk-worldserver": "https://gitlab.com/dgcosenza/containers/container_registry/13089864",
+                "ac-wotlk-authserver": "https://gitlab.com/dgcosenza/containers/container_registry/13089866",
+                "ac-wotlk-db-import": "https://gitlab.com/dgcosenza/containers/container_registry/13089862",
+            },
+            "gitlab_digest": "registry.gitlab.com/dgcosenza/containers/ac-wotlk-worldserver@sha256:abc",
             "upstream_name": "azerothcore",
             "upstream_version": "17.0.0-dev",
             "debian_version": "13.8",
@@ -127,9 +135,14 @@ class CatalogParserTests(unittest.TestCase):
         self.assertIn("https://hub.docker.com/r/dgcosenza/ac-wotlk-worldserver", rendered)
         self.assertIn("https://hub.docker.com/r/dgcosenza/ac-wotlk-authserver", rendered)
         self.assertIn("https://hub.docker.com/r/dgcosenza/ac-wotlk-db-import", rendered)
-        self.assertIn("https://gitlab.com/dgcosenza/containers/container_registry", rendered)
+        self.assertIn("https://github.com/dgcosenza/azerothcore-docker/pkgs/container/ac-wotlk-authserver", rendered)
+        self.assertIn("https://gitlab.com/dgcosenza/containers/container_registry/13089864", rendered)
+        self.assertIn("https://gitlab.com/dgcosenza/containers/container_registry/13089866", rendered)
+        self.assertIn("https://gitlab.com/dgcosenza/containers/container_registry/13089862", rendered)
         self.assertIn("Hub + GHCR + GitLab", rendered)
-        self.assertIn("Repositories (3 Hub Images)", rendered)
+        self.assertIn("Repositories (3 Container Images)", rendered)
+        self.assertIn("btn-copy", rendered)
+        self.assertIn("Showing 1 of 1 repositories", rendered)
 
 
 class VerifyCatalogGateTests(unittest.TestCase):
@@ -143,6 +156,8 @@ class VerifyCatalogGateTests(unittest.TestCase):
             "bestpractices_level": "passing",
             "build_date": "2026-11-26",
             "image_digest": "dgcosenza/example@sha256:1234",
+            "gitlab_url": "https://gitlab.com/dgcosenza/containers/container_registry/13089834",
+            "gitlab_digest": "registry.gitlab.com/dgcosenza/containers/example@sha256:1234",
         }
         img.update(overrides)
         return {

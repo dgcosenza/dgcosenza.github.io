@@ -22,6 +22,7 @@ USER_AGENT = "dgcosenza-container-catalog/1.0"
 API_BASE = "https://api.github.com"
 SCORECARD_BASE = "https://api.scorecard.dev/projects/github.com"
 BEST_PRACTICES_BASE = "https://www.bestpractices.dev"
+GITLAB_REGISTRY_API = "https://gitlab.com/api/v4/projects/{owner}%2Fcontainers/registry/repositories?per_page=100"
 PREVIOUS_CATALOG_URL = "https://dgcosenza.github.io/catalog.json"
 # Completed-run conclusions that are a real verdict on the build. Cancelled or
 # skipped runs (e.g. superseded by a newer push) say nothing about image health.
@@ -92,6 +93,21 @@ def load_previous_catalog() -> dict[str, dict[str, Any]]:
 
 
 PREVIOUS: dict[str, dict[str, Any]] = {}
+GITLAB_REPO_URLS: dict[str, str] = {}
+
+
+def load_gitlab_repo_urls(owner: str) -> dict[str, str]:
+    """Resolve direct per-image GitLab Container Registry URLs via public GitLab API."""
+    url = GITLAB_REGISTRY_API.format(owner=urllib.parse.quote(owner, safe=""))
+    data = http_get_json(url, attempts=3)
+    urls: dict[str, str] = {}
+    if isinstance(data, list):
+        for entry in data:
+            if isinstance(entry, dict) and entry.get("name") and entry.get("id"):
+                urls[str(entry["name"])] = (
+                    f"https://gitlab.com/{owner}/containers/container_registry/{entry['id']}"
+                )
+    return urls
 
 
 def list_docker_repos(owner: str, token: str | None) -> list[dict[str, Any]]:
@@ -318,6 +334,16 @@ def fetch_repo_record(owner: str, repo: dict[str, Any], token: str | None) -> di
     sha_part = img_dig.split("@", 1)[1] if "@" in img_dig else ""
     gitlab_ref = f"registry.gitlab.com/{owner}/containers/{hub_slug}"
     gitlab_digest = f"{gitlab_ref}@{sha_part}" if sha_part else ""
+    fallback_gl_url = f"https://gitlab.com/{owner}/containers/container_registry"
+    prev_gl_urls = prev.get("gitlab_urls") if isinstance(prev.get("gitlab_urls"), dict) else {}
+    gitlab_urls: dict[str, str] = {}
+    for h in hub_images:
+        gitlab_urls[h] = (
+            GITLAB_REPO_URLS.get(h)
+            or (prev_gl_urls.get(h) if isinstance(prev_gl_urls.get(h), str) else "")
+            or fallback_gl_url
+        )
+    gitlab_url = gitlab_urls.get(hub_slug) or prev.get("gitlab_url") or fallback_gl_url
 
     return {
         "name": slug,
@@ -330,7 +356,8 @@ def fetch_repo_record(owner: str, repo: dict[str, Any], token: str | None) -> di
         "ghcr_ref": f"ghcr.io/{owner}/{hub_slug}",
         "ghcr_url": f"https://github.com/{full_name}/pkgs/container/{hub_slug}",
         "gitlab_ref": gitlab_ref,
-        "gitlab_url": f"https://gitlab.com/{owner}/containers/container_registry",
+        "gitlab_url": gitlab_url,
+        "gitlab_urls": gitlab_urls,
         "gitlab_digest": gitlab_digest,
         "upstream_name": sanitize_text(parsed.get("upstream_name")),
         "upstream_version": sanitize_text(parsed.get("upstream_version")) or (rel_tag.split("-202")[0] if rel_tag else ""),
@@ -466,13 +493,6 @@ def render_html(catalog: dict[str, Any]) -> str:
         lic_html = f'<span class="pill info">pkg: {pkg_lic}</span> <span class="pill muted">up: {up_lic}</span>'
 
         digest_ref = item["ghcr_digest"] or item["image_digest"] or f"{item['ghcr_ref']}:latest"
-        verify_cmd = (
-            f"cosign verify \\\n"
-            f'  --certificate-identity-regexp="^https://github\\.com/dgcosenza/{item["repo_name"]}/\\.github/workflows/daily\\.yml@refs/heads/main$" \\\n'
-            f'  --certificate-oidc-issuer="https://token.actions.githubusercontent.com" \\\n'
-            f"  {digest_ref}"
-        )
-        attest_cmd = f"gh attestation verify oci://{digest_ref} --owner dgcosenza"
         sha_suffix = (
             "@" + item["image_digest"].split("@", 1)[1]
             if "@" in (item.get("image_digest") or "")
@@ -481,10 +501,21 @@ def render_html(catalog: dict[str, Any]) -> str:
         gitlab_ref = item.get("gitlab_ref") or (
             f"registry.gitlab.com/{catalog['owner']}/containers/{item['image'].split('/', 1)[-1]}"
         )
+        gitlab_digest_ref = item.get("gitlab_digest") or (gitlab_ref + sha_suffix)
+        verify_cmd = (
+            f"cosign verify \\\n"
+            f'  --certificate-identity-regexp="^https://github\\.com/dgcosenza/{item["repo_name"]}/\\.github/workflows/daily\\.yml@refs/heads/main$" \\\n'
+            f'  --certificate-oidc-issuer="https://token.actions.githubusercontent.com" \\\n'
+            f"  {digest_ref}\n"
+            f"# Identical digest also verifiable on Docker Hub and GitLab:\n"
+            f"# {item['image_digest'] or (item['image'] + ':latest')}\n"
+            f"# {gitlab_digest_ref}"
+        )
+        attest_cmd = f"gh attestation verify oci://{digest_ref} --owner dgcosenza"
         pull_cmd = (
             f"docker pull {item['image_digest'] or (item['image'] + ':latest')}\n"
             f"docker pull {item['ghcr_digest'] or (item['ghcr_ref'] + ':latest')}\n"
-            f"docker pull {item.get('gitlab_digest') or (gitlab_ref + sha_suffix)}"
+            f"docker pull {gitlab_digest_ref}"
         )
 
         sizes = item.get("sizes_mb") or {}
@@ -493,15 +524,29 @@ def render_html(catalog: dict[str, Any]) -> str:
         bdate = html.escape(item["build_date"] or "—")
 
         hub_imgs = item.get("hub_images") or []
+        gl_urls_map = item.get("gitlab_urls") if isinstance(item.get("gitlab_urls"), dict) else {}
         if len(hub_imgs) > 1:
             owner_name = catalog["owner"]
+            repo_name_esc = html.escape(item["repo_name"])
             hub_links = " / ".join(
                 f'<a href="https://hub.docker.com/r/{html.escape(owner_name)}/{html.escape(h)}" target="_blank" rel="noopener">{html.escape(h)}</a>'
                 for h in hub_imgs
             )
+            ghcr_links = " / ".join(
+                f'<a href="https://github.com/{html.escape(owner_name)}/{repo_name_esc}/pkgs/container/{html.escape(h)}" target="_blank" rel="noopener">{html.escape(h)}</a>'
+                for h in hub_imgs
+            )
+            gl_links = " / ".join(
+                f'<a href="{html.escape(gl_urls_map.get(h) or gitlab_url)}" target="_blank" rel="noopener">{html.escape(h)}</a>'
+                for h in hub_imgs
+            )
             hub_link_html = f"Docker Hub ({hub_links})"
+            ghcr_link_html = f"GHCR ({ghcr_links})"
+            gl_link_html = f"GitLab ({gl_links})"
         else:
             hub_link_html = f'<a href="{hub_url}" target="_blank" rel="noopener">Docker Hub</a>'
+            ghcr_link_html = f'<a href="{ghcr_url}" target="_blank" rel="noopener">GHCR</a>'
+            gl_link_html = f'<a href="{gitlab_url}" target="_blank" rel="noopener">GitLab</a>'
 
         rows_html.append(
             f"""
@@ -520,8 +565,8 @@ def render_html(catalog: dict[str, Any]) -> str:
             <div class="desc">{desc_esc}</div>
             <div class="links">
               {hub_link_html} ·
-              <a href="{ghcr_url}" target="_blank" rel="noopener">GHCR</a> ·
-              <a href="{gitlab_url}" target="_blank" rel="noopener">GitLab</a> ·
+              {ghcr_link_html} ·
+              {gl_link_html} ·
               <a href="{rel_url}" target="_blank" rel="noopener">Releases{(' (' + html.escape(item['release_tag']) + ')') if item['release_tag'] else ''}</a>
             </div>
           </td>
@@ -544,15 +589,24 @@ def render_html(catalog: dict[str, Any]) -> str:
           <td colspan="8">
             <div class="detail-grid">
               <div>
-                <div class="detail-label">Pinned pull</div>
+                <div class="detail-head">
+                  <div class="detail-label">Pinned pull (Hub · GHCR · GitLab)</div>
+                  <button class="btn-copy" type="button" aria-label="Copy pull commands for {name_esc}">Copy</button>
+                </div>
                 <pre><code>{html.escape(pull_cmd)}</code></pre>
               </div>
               <div>
-                <div class="detail-label">Cosign OIDC verification</div>
+                <div class="detail-head">
+                  <div class="detail-label">Cosign OIDC verification</div>
+                  <button class="btn-copy" type="button" aria-label="Copy Cosign verification command for {name_esc}">Copy</button>
+                </div>
                 <pre><code>{html.escape(verify_cmd)}</code></pre>
               </div>
               <div>
-                <div class="detail-label">SLSA Build L3 provenance verification</div>
+                <div class="detail-head">
+                  <div class="detail-label">SLSA Build L3 provenance verification</div>
+                  <button class="btn-copy" type="button" aria-label="Copy SLSA attestation command for {name_esc}">Copy</button>
+                </div>
                 <pre><code>{html.escape(attest_cmd)}</code></pre>
               </div>
             </div>
@@ -576,6 +630,9 @@ def render_html(catalog: dict[str, Any]) -> str:
   <meta name="twitter:description" content="Hardened, daily-rebuilt Debian 13 container images with Cosign OIDC signatures, SLSA Build L3 provenance, SBOMs, and zero fixable CVEs of any severity.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="canonical" href="https://dgcosenza.github.io/">
+  <meta name="theme-color" content="#0b1020" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f8fc" media="(prefers-color-scheme: light)">
+  <script type="application/ld+json">{{"@context":"https://schema.org","@type":"DataCatalog","name":"FNX Labs Container Image Catalog","url":"https://dgcosenza.github.io/","description":"Hardened, daily-rebuilt Debian 13 container images with Cosign OIDC signatures, SLSA Build L3 provenance, SBOMs, and zero fixable CVEs.","license":"https://opensource.org/licenses/MIT","creator":{{"@type":"Person","name":"Daniel G. Cosenza"}}}}</script>
   <style>
     :root {{
       --bg: #0b1020;
@@ -704,18 +761,29 @@ def render_html(catalog: dict[str, Any]) -> str:
     .pill.accent {{ background: var(--acc-bg); color: var(--acc-fg); }}
     .pill.muted {{ background: var(--muted-bg); color: var(--muted); }}
     .wrap-pills {{ min-width: 145px; }}
-    .btn-verify {{
-      padding: 0.15rem 0.5rem;
+    .btn-verify, .btn-copy {{
+      padding: 0.2rem 0.55rem;
       border-radius: 6px;
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       cursor: pointer;
     }}
+    .btn-verify:hover, .btn-copy:hover {{ border-color: var(--accent); }}
+    .btn-copy.copied {{ background: var(--ok-bg); color: var(--ok-fg); border-color: var(--ok-fg); }}
     .detail-row td {{ background: var(--surface-2); padding: 0.9rem 1rem; }}
     .detail-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0.85rem; }}
-    .detail-label {{ font-size: 0.76rem; font-weight: 600; color: var(--muted); margin-bottom: 0.3rem; text-transform: uppercase; letter-spacing: 0.04em; }}
+    .detail-head {{ display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.35rem; }}
+    .detail-label {{ font-size: 0.76rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }}
+    .result-count {{ font-size: 0.82rem; color: var(--muted); margin-left: auto; white-space: nowrap; }}
+    @media (max-width: 720px) {{
+      .wrap {{ padding: 1.25rem 0.85rem 2.25rem; }}
+      h1 {{ font-size: 1.5rem; }}
+      .kpis {{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; }}
+      .chip {{ min-height: 36px; }}
+      .result-count {{ width: 100%; margin-left: 0; }}
+    }}
     pre {{
       margin: 0;
       padding: 0.65rem 0.75rem;
@@ -757,7 +825,7 @@ def render_html(catalog: dict[str, Any]) -> str:
 
     <main>
     <section class="kpis" aria-label="Catalog summary">
-      <div class="kpi"><div class="kpi-num">{summary['total_images']}</div><div class="kpi-lbl">Repositories ({summary.get('total_hub_images', summary['total_images'])} Hub Images)</div></div>
+      <div class="kpi"><div class="kpi-num">{summary['total_images']}</div><div class="kpi-lbl">Repositories ({summary.get('total_hub_images', summary['total_images'])} Container Images)</div></div>
       <div class="kpi"><div class="kpi-num">{summary['passing_ci']} / {summary['total_images']}</div><div class="kpi-lbl">Passing Daily CI</div></div>
       <div class="kpi"><div class="kpi-num">{summary['zero_fixable_cves']}</div><div class="kpi-lbl">Zero Fixable CVEs (All Severities)</div></div>
       <div class="kpi"><div class="kpi-num">{summary['signed_images']}</div><div class="kpi-lbl">Cosign OIDC Signed</div></div>
@@ -766,12 +834,13 @@ def render_html(catalog: dict[str, Any]) -> str:
     </section>
 
     <div class="toolbar">
-      <input id="q" class="search" type="search" placeholder="Filter images by name or description..." aria-label="Filter images">
+      <input id="q" class="search" type="search" placeholder="Filter images by name or description (press / to focus)..." aria-label="Filter images">
       <button class="chip active" type="button" data-filter="all">All</button>
       <button class="chip" type="button" data-filter="passing">Passing CI</button>
       <button class="chip" type="button" data-filter="signed">Signed</button>
       <button class="chip" type="button" data-filter="multi">Multi-Arch</button>
       <button class="chip" type="button" data-filter="zero">0 Fixable CVEs</button>
+      <span id="result-count" class="result-count" aria-live="polite">Showing {summary['total_images']} of {summary['total_images']} repositories</span>
     </div>
 
     <div class="table-card">
@@ -805,11 +874,13 @@ def render_html(catalog: dict[str, Any]) -> str:
     (function () {{
       let activeFilter = "all";
       const q = document.getElementById("q");
+      const countEl = document.getElementById("result-count");
       const chips = document.querySelectorAll(".chip");
       const rows = document.querySelectorAll("tr.img-row");
 
       function apply() {{
         const term = (q.value || "").trim().toLowerCase();
+        let shown = 0;
         rows.forEach((tr) => {{
           const detBtn = tr.querySelector(".btn-verify");
           const det = detBtn ? document.getElementById(detBtn.dataset.target) : null;
@@ -820,14 +891,30 @@ def render_html(catalog: dict[str, Any]) -> str:
           if (activeFilter === "multi" && tr.dataset.multi !== "1") ok = false;
           if (activeFilter === "zero" && tr.dataset.zero !== "1") ok = false;
           tr.hidden = !ok;
+          if (ok) shown += 1;
           if (!ok && det) {{
             det.hidden = true;
             if (detBtn) detBtn.setAttribute("aria-expanded", "false");
           }}
         }});
+        if (countEl) {{
+          countEl.textContent = "Showing " + shown + " of " + rows.length + " repositories";
+        }}
       }}
 
       q.addEventListener("input", apply);
+      document.addEventListener("keydown", (ev) => {{
+        if (ev.key === "/" && document.activeElement !== q && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {{
+          const tag = (document.activeElement && document.activeElement.tagName) || "";
+          if (tag !== "INPUT" && tag !== "TEXTAREA") {{
+            ev.preventDefault();
+            q.focus();
+          }}
+        }} else if (ev.key === "Escape" && document.activeElement === q && q.value) {{
+          q.value = "";
+          apply();
+        }}
+      }});
       chips.forEach((btn) => {{
         btn.addEventListener("click", () => {{
           chips.forEach((c) => c.classList.remove("active"));
@@ -846,6 +933,26 @@ def render_html(catalog: dict[str, Any]) -> str:
           btn.setAttribute("aria-expanded", String(!next));
         }});
       }});
+
+      document.querySelectorAll(".btn-copy").forEach((btn) => {{
+        btn.addEventListener("click", () => {{
+          const box = btn.closest("div").parentElement;
+          const code = box ? box.querySelector("code") : null;
+          if (!code) return;
+          const text = code.textContent || "";
+          const done = () => {{
+            btn.textContent = "Copied";
+            btn.classList.add("copied");
+            window.setTimeout(() => {{
+              btn.textContent = "Copy";
+              btn.classList.remove("copied");
+            }}, 1600);
+          }};
+          if (navigator.clipboard && navigator.clipboard.writeText) {{
+            navigator.clipboard.writeText(text).then(done).catch(() => {{}});
+          }}
+        }});
+      }});
     }})();
   </script>
 </body>
@@ -861,6 +968,7 @@ def main() -> int:
 
     token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
     PREVIOUS.update(load_previous_catalog())
+    GITLAB_REPO_URLS.update(load_gitlab_repo_urls(args.owner))
     repos = list_docker_repos(args.owner, token)
     if not repos:
         print("ERROR: no public *-docker repositories found.", file=sys.stderr)
