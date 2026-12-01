@@ -143,6 +143,42 @@ class CatalogParserTests(unittest.TestCase):
         self.assertIn("Repositories (3 Container Images)", rendered)
         self.assertIn("btn-copy", rendered)
         self.assertIn("Showing 1 of 1 repositories", rendered)
+        self.assertIn('http-equiv="Content-Security-Policy"', rendered)
+        self.assertIn("https://dgcosenza.github.io/og-image.png", rendered)
+        self.assertIn('class="skip-link"', rendered)
+
+    def test_csp_hashes_match_inline_assets(self) -> None:
+        import base64
+        import hashlib
+        import re
+
+        catalog = {
+            "owner": "dgcosenza",
+            "generated_at_utc": "2026-12-01T00:00:00Z",
+            "summary": {
+                "total_images": 0,
+                "total_hub_images": 0,
+                "passing_ci": 0,
+                "zero_fixable_cves": 0,
+                "signed_images": 0,
+                "slsa_images": 0,
+                "multi_arch_images": 0,
+                "best_practices_passing": 0,
+                "rebuilds_running": 0,
+            },
+            "images": [],
+        }
+        rendered = build_catalog.render_html(catalog)
+        style_m = re.search(r"<style>(.*?)</style>", rendered, re.S)
+        script_m = re.search(r"<script>(.*?)</script>", rendered, re.S)
+        self.assertIsNotNone(style_m)
+        self.assertIsNotNone(script_m)
+        sh = base64.b64encode(hashlib.sha256(style_m.group(1).encode("utf-8")).digest()).decode("ascii")
+        jh = base64.b64encode(hashlib.sha256(script_m.group(1).encode("utf-8")).digest()).decode("ascii")
+        self.assertIn(f"style-src 'sha256-{sh}'", rendered)
+        self.assertIn(f"script-src 'sha256-{jh}'", rendered)
+        self.assertTrue(build_catalog._render_favicon_ico().startswith(b"\x00\x00\x01\x00"))
+        self.assertTrue(build_catalog._render_og_image_png().startswith(b"\x89PNG\r\n\x1a\n"))
 
 
 class VerifyCatalogGateTests(unittest.TestCase):

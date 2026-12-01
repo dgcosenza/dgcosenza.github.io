@@ -44,7 +44,7 @@ Every hour at minute **17** (and on every push to `main` or manual dispatch), [`
 
 - **Unit tests:** `python3 -m unittest discover -s tests -v` validates parser resilience and publish completeness checks.
 - **Publish completeness gate:** `.github/scripts/verify-catalog.py` blocks deployment if any repository reports transient/partial states (`pending`, `in progress`, `N/A`), missing Scorecard/Best Practices scores, or missing build digests.
-- **Static analysis & secret scanning:** CodeQL SAST (Python), Gitleaks full-history secret scan, OpenSSF Scorecard, and `.github/scripts/public-check.sh` run automatically on every push and pull request.
+- **Static analysis, CSP & secret scanning:** Strict SHA-256 Content-Security-Policy (zero `'unsafe-inline'`), RFC 9116 `.well-known/security.txt`, AI-crawler `robots.txt` blocks, CodeQL SAST (Python), Gitleaks full-history secret scan, OpenSSF Scorecard, and `.github/scripts/public-check.sh` run automatically on every push and pull request.
 
 ## Build Locally
 

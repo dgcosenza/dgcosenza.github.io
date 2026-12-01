@@ -6,16 +6,19 @@ import argparse
 import base64
 import concurrent.futures
 import datetime as dt
+import hashlib
 import html
 import json
 import os
 import pathlib
 import re
+import struct
 import sys
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zlib
 from typing import Any
 
 USER_AGENT = "dgcosenza-container-catalog/1.0"
@@ -549,267 +552,138 @@ def render_html(catalog: dict[str, Any]) -> str:
             gl_link_html = f'<a href="{gitlab_url}" target="_blank" rel="noopener">GitLab</a>'
 
         rows_html.append(
-            f"""
-        <tr class="img-row"
-            data-name="{name_esc.lower()}"
-            data-desc="{desc_esc.lower()}"
-            data-ci="{html.escape(ci)}"
-            data-signed="{'1' if item['signed'] else '0'}"
-            data-multi="{'1' if multi else '0'}"
-            data-zero="{'1' if zero_fix else '0'}">
-          <td>
-            <div class="img-title">
-              <a href="{repo_url}" target="_blank" rel="noopener">{name_esc}</a>
-              <button class="btn-verify" type="button" data-target="det-{idx}" aria-expanded="false">Verify</button>
-            </div>
-            <div class="desc">{desc_esc}</div>
-            <div class="links">
-              {hub_link_html} ·
-              {ghcr_link_html} ·
-              {gl_link_html} ·
-              <a href="{rel_url}" target="_blank" rel="noopener">Releases{(' (' + html.escape(item['release_tag']) + ')') if item['release_tag'] else ''}</a>
-            </div>
-          </td>
-          <td>
-            <div class="mono">{ver_esc}</div>
-            <div class="sub">{deb_esc}</div>
-            <div class="sub nowrap">Built {bdate}</div>
-          </td>
-          <td>
-            <div class="mono">{html.escape(arch_short)}</div>
-            {size_sub}
-          </td>
-          <td>{ci_badge}</td>
-          <td>{cve_html}</td>
-          <td class="wrap-pills">{supply_html}</td>
-          <td class="wrap-pills">{scorecard_html}</td>
-          <td class="wrap-pills">{lic_html}</td>
-        </tr>
-        <tr id="det-{idx}" class="detail-row" hidden>
-          <td colspan="8">
-            <div class="detail-grid">
-              <div>
-                <div class="detail-head">
-                  <div class="detail-label">Pinned pull (Hub · GHCR · GitLab)</div>
-                  <button class="btn-copy" type="button" aria-label="Copy pull commands for {name_esc}">Copy</button>
-                </div>
-                <pre><code>{html.escape(pull_cmd)}</code></pre>
-              </div>
-              <div>
-                <div class="detail-head">
-                  <div class="detail-label">Cosign OIDC verification</div>
-                  <button class="btn-copy" type="button" aria-label="Copy Cosign verification command for {name_esc}">Copy</button>
-                </div>
-                <pre><code>{html.escape(verify_cmd)}</code></pre>
-              </div>
-              <div>
-                <div class="detail-head">
-                  <div class="detail-label">SLSA Build L3 provenance verification</div>
-                  <button class="btn-copy" type="button" aria-label="Copy SLSA attestation command for {name_esc}">Copy</button>
-                </div>
-                <pre><code>{html.escape(attest_cmd)}</code></pre>
-              </div>
-            </div>
-          </td>
-        </tr>"""
+            f'<tr class="img-row" data-name="{name_esc.lower()}" data-desc="{desc_esc.lower()}" '
+            f'data-ci="{html.escape(ci)}" data-signed="{"1" if item["signed"] else "0"}" '
+            f'data-multi="{"1" if multi else "0"}" data-zero="{"1" if zero_fix else "0"}">'
+            f'<td><div class="img-title"><a href="{repo_url}" target="_blank" rel="noopener">{name_esc}</a>'
+            f'<button class="btn-verify" type="button" data-target="det-{idx}" aria-expanded="false">Verify</button></div>'
+            f'<div class="desc">{desc_esc}</div>'
+            f'<div class="links">{hub_link_html} · {ghcr_link_html} · {gl_link_html} · '
+            f'<a href="{rel_url}" target="_blank" rel="noopener">Releases{(" (" + html.escape(item["release_tag"]) + ")") if item["release_tag"] else ""}</a></div></td>'
+            f'<td><div class="mono">{ver_esc}</div><div class="sub">{deb_esc}</div><div class="sub nowrap">Built {bdate}</div></td>'
+            f'<td><div class="mono">{html.escape(arch_short)}</div>{size_sub}</td>'
+            f'<td>{ci_badge}</td><td>{cve_html}</td>'
+            f'<td class="wrap-pills">{supply_html}</td>'
+            f'<td class="wrap-pills">{scorecard_html}</td>'
+            f'<td class="wrap-pills">{lic_html}</td></tr>'
+            f'<tr id="det-{idx}" class="detail-row" hidden><td colspan="8"><div class="detail-grid">'
+            f'<div><div class="detail-head"><div class="detail-label">Pinned pull (Hub · GHCR · GitLab)</div>'
+            f'<button class="btn-copy" type="button" aria-label="Copy pull commands for {name_esc}">Copy</button></div>'
+            f'<pre><code>{html.escape(pull_cmd)}</code></pre></div>'
+            f'<div><div class="detail-head"><div class="detail-label">Cosign OIDC verification</div>'
+            f'<button class="btn-copy" type="button" aria-label="Copy Cosign verification command for {name_esc}">Copy</button></div>'
+            f'<pre><code>{html.escape(verify_cmd)}</code></pre></div>'
+            f'<div><div class="detail-head"><div class="detail-label">SLSA Build L3 provenance verification</div>'
+            f'<button class="btn-copy" type="button" aria-label="Copy SLSA attestation command for {name_esc}">Copy</button></div>'
+            f'<pre><code>{html.escape(attest_cmd)}</code></pre></div>'
+            f'</div></td></tr>'
         )
+
+    style_css = """
+:root{--bg:#0b1020;--surface:#121a2f;--surface-2:#18233f;--border:#253457;--text:#e6edf7;--muted:#93a4c3;--accent:#60a5fa;--ok-bg:rgba(34,197,94,.14);--ok-fg:#4ade80;--warn-bg:rgba(250,204,21,.14);--warn-fg:#facc15;--fail-bg:rgba(248,113,113,.16);--fail-fg:#f87171;--info-bg:rgba(96,165,250,.14);--info-fg:#93c5fd;--acc-bg:rgba(167,139,250,.16);--acc-fg:#c4b5fd;--muted-bg:rgba(148,163,184,.14)}
+@media (prefers-color-scheme:light){:root{--bg:#f6f8fc;--surface:#fff;--surface-2:#f1f5fb;--border:#d9e2ef;--text:#0f172a;--muted:#475569;--accent:#1d4ed8;--ok-bg:#dcfce7;--ok-fg:#166534;--warn-bg:#fef9c3;--warn-fg:#854d0e;--fail-bg:#fee2e2;--fail-fg:#991b1b;--info-bg:#dbeafe;--info-fg:#1e40af;--acc-bg:#ede9fe;--acc-fg:#5b21b6;--muted-bg:#e2e8f0}}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.skip-link{position:absolute;left:-9999px;top:0;background:#1d4ed8;color:#fff;padding:.5rem .9rem;border-radius:0 0 8px 0;font-weight:600;z-index:100}
+.skip-link:focus{left:0}
+.wrap{max-width:1380px;margin:0 auto;padding:2rem 1.25rem 3rem}
+header{margin-bottom:1.75rem}
+h1{margin:0 0 .4rem;font-size:1.85rem;letter-spacing:-.02em}
+.lead{margin:0;color:var(--muted);max-width:78ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:.85rem;margin:1.5rem 0}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.95rem 1.1rem}
+.kpi-num{font-size:1.6rem;font-weight:700;letter-spacing:-.02em}
+.kpi-lbl{font-size:.82rem;color:var(--muted);margin-top:.15rem}
+.toolbar{display:flex;flex-wrap:wrap;gap:.65rem;align-items:center;margin-bottom:1rem}
+.search{flex:1 1 260px;padding:.55rem .85rem;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:.95rem}
+.chip{padding:.45rem .8rem;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:.84rem;cursor:pointer}
+.chip.active{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.table-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow-x:auto;contain:layout style}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{padding:.8rem .85rem;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+th{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:var(--surface-2);white-space:nowrap}
+tr:last-child td{border-bottom:none}
+.img-row:nth-of-type(n+12){content-visibility:auto;contain-intrinsic-size:auto 96px}
+.img-title{display:flex;align-items:center;gap:.5rem;font-weight:600;font-size:.98rem}
+.desc{color:var(--muted);font-size:.82rem;margin-top:.15rem;max-width:40ch}
+.links{font-size:.78rem;color:var(--muted);margin-top:.25rem}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.84rem}
+.sub{display:block;font-size:.76rem;color:var(--muted);margin-top:.15rem}
+.nowrap{white-space:nowrap}
+.pill{display:inline-block;padding:.15rem .5rem;border-radius:999px;font-size:.74rem;font-weight:600;white-space:nowrap;margin:.1rem .15rem .1rem 0}
+.pill.ok{background:var(--ok-bg);color:var(--ok-fg)}
+.pill.warn{background:var(--warn-bg);color:var(--warn-fg)}
+.pill.fail{background:var(--fail-bg);color:var(--fail-fg)}
+.pill.info{background:var(--info-bg);color:var(--info-fg)}
+.pill.accent{background:var(--acc-bg);color:var(--acc-fg)}
+.pill.muted{background:var(--muted-bg);color:var(--muted)}
+.wrap-pills{min-width:145px}
+.btn-verify,.btn-copy{padding:.2rem .55rem;border-radius:6px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:.74rem;cursor:pointer}
+.btn-verify:hover,.btn-copy:hover{border-color:var(--accent)}
+.btn-copy.copied{background:var(--ok-bg);color:var(--ok-fg);border-color:var(--ok-fg)}
+.detail-row td{background:var(--surface-2);padding:.9rem 1rem}
+.detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:.85rem}
+.detail-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.35rem}
+.detail-label{font-size:.76rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.result-count{font-size:.82rem;color:var(--muted);margin-left:auto;white-space:nowrap}
+pre{margin:0;padding:.65rem .75rem;background:var(--bg);border:1px solid var(--border);border-radius:8px;overflow-x:auto;font-size:.78rem}
+footer{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);color:var(--muted);font-size:.84rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem}
+footer a{text-decoration:underline;text-underline-offset:2px}
+@media (max-width:720px){.wrap{padding:1.25rem .85rem 2.25rem}h1{font-size:1.5rem}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}.search{flex:1 1 100%}.chip{min-height:36px}.result-count{width:100%;margin-left:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+""".strip()
+
+    script_js = """
+(function(){let activeFilter="all";const q=document.getElementById("q"),countEl=document.getElementById("result-count"),toolbar=document.querySelector(".toolbar"),tbody=document.getElementById("rows");let rows=null;function getRows(){return rows||(rows=tbody.querySelectorAll("tr.img-row"))}function apply(){const term=(q.value||"").trim().toLowerCase(),list=getRows();let shown=0;for(let i=0;i<list.length;i++){const tr=list[i],detBtn=tr.querySelector(".btn-verify"),det=detBtn?document.getElementById(detBtn.dataset.target):null;let ok=true;if(term&&!(tr.dataset.name.includes(term)||tr.dataset.desc.includes(term)))ok=false;if(activeFilter==="passing"&&tr.dataset.ci!=="success")ok=false;if(activeFilter==="signed"&&tr.dataset.signed!=="1")ok=false;if(activeFilter==="multi"&&tr.dataset.multi!=="1")ok=false;if(activeFilter==="zero"&&tr.dataset.zero!=="1")ok=false;tr.hidden=!ok;if(ok)shown+=1;if(!ok&&det){det.hidden=true;if(detBtn)detBtn.setAttribute("aria-expanded","false")}}if(countEl)countEl.textContent="Showing "+shown+" of "+list.length+" repositories"}q.addEventListener("input",apply);document.addEventListener("keydown",function(ev){if(ev.key==="/"&&document.activeElement!==q&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey){const tag=(document.activeElement&&document.activeElement.tagName)||"";if(tag!=="INPUT"&&tag!=="TEXTAREA"){ev.preventDefault();q.focus()}}else if(ev.key==="Escape"&&document.activeElement===q&&q.value){q.value="";apply()}});toolbar.addEventListener("click",function(ev){const btn=ev.target.closest(".chip");if(!btn)return;toolbar.querySelectorAll(".chip").forEach(function(c){c.classList.remove("active")});btn.classList.add("active");activeFilter=btn.dataset.filter;apply()});tbody.addEventListener("click",function(ev){const vBtn=ev.target.closest(".btn-verify");if(vBtn){const det=document.getElementById(vBtn.dataset.target);if(!det)return;const next=!det.hidden;det.hidden=next;vBtn.setAttribute("aria-expanded",String(!next));return}const cBtn=ev.target.closest(".btn-copy");if(cBtn){const box=cBtn.closest(".detail-head");const pre=box&&box.nextElementSibling;const code=pre?pre.querySelector("code"):null;if(!code)return;const text=code.textContent||"";const done=function(){cBtn.textContent="Copied";cBtn.classList.add("copied");window.setTimeout(function(){cBtn.textContent="Copy";cBtn.classList.remove("copied")},1600)};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done).catch(function(){})}})})();
+""".strip()
+
+    style_hash = base64.b64encode(hashlib.sha256(style_css.encode("utf-8")).digest()).decode("ascii")
+    script_hash = base64.b64encode(hashlib.sha256(script_js.encode("utf-8")).digest()).decode("ascii")
+    csp_policy = (
+        f"default-src 'none'; script-src 'sha256-{script_hash}'; style-src 'sha256-{style_hash}'; "
+        "img-src 'self' data:; font-src 'none'; connect-src 'none'; base-uri 'self'; "
+        "form-action 'none'; object-src 'none'; script-src-attr 'none'; style-src-attr 'none'; "
+        "upgrade-insecure-requests"
+    )
 
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="{csp_policy}">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>FNX Labs Container Image Catalog — Daniel G. Cosenza</title>
+  <meta name="author" content="Daniel G. Cosenza from FNX Labs">
+  <meta name="robots" content="index, follow">
   <meta name="description" content="Hardened, daily-rebuilt Debian 13 container images with Cosign OIDC signatures, SLSA Build L3 provenance, SBOMs, and zero fixable CVEs of any severity.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://dgcosenza.github.io/">
   <meta property="og:title" content="FNX Labs Container Image Catalog — Daniel G. Cosenza">
   <meta property="og:description" content="Hardened, daily-rebuilt Debian 13 container images with Cosign OIDC signatures, SLSA Build L3 provenance, SBOMs, and zero fixable CVEs of any severity.">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://dgcosenza.github.io/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="FNX Labs Container Image Catalog — Hardened Debian 13 Container Images">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@dgcosenza">
   <meta name="twitter:title" content="FNX Labs Container Image Catalog — Daniel G. Cosenza">
   <meta name="twitter:description" content="Hardened, daily-rebuilt Debian 13 container images with Cosign OIDC signatures, SLSA Build L3 provenance, SBOMs, and zero fixable CVEs of any severity.">
+  <meta name="twitter:image" content="https://dgcosenza.github.io/og-image.png">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="canonical" href="https://dgcosenza.github.io/">
   <meta name="theme-color" content="#0b1020" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f8fc" media="(prefers-color-scheme: light)">
   <script type="application/ld+json">{{"@context":"https://schema.org","@type":"DataCatalog","name":"FNX Labs Container Image Catalog","url":"https://dgcosenza.github.io/","description":"Hardened, daily-rebuilt Debian 13 container images with Cosign OIDC signatures, SLSA Build L3 provenance, SBOMs, and zero fixable CVEs.","license":"https://opensource.org/licenses/MIT","creator":{{"@type":"Person","name":"Daniel G. Cosenza"}}}}</script>
-  <style>
-    :root {{
-      --bg: #0b1020;
-      --surface: #121a2f;
-      --surface-2: #18233f;
-      --border: #253457;
-      --text: #e6edf7;
-      --muted: #93a4c3;
-      --accent: #60a5fa;
-      --ok-bg: rgba(34, 197, 94, 0.14);
-      --ok-fg: #4ade80;
-      --warn-bg: rgba(250, 204, 21, 0.14);
-      --warn-fg: #facc15;
-      --fail-bg: rgba(248, 113, 113, 0.16);
-      --fail-fg: #f87171;
-      --info-bg: rgba(96, 165, 250, 0.14);
-      --info-fg: #93c5fd;
-      --acc-bg: rgba(167, 139, 250, 0.16);
-      --acc-fg: #c4b5fd;
-      --muted-bg: rgba(148, 163, 184, 0.14);
-    }}
-    @media (prefers-color-scheme: light) {{
-      :root {{
-        --bg: #f6f8fc;
-        --surface: #ffffff;
-        --surface-2: #f1f5fb;
-        --border: #d9e2ef;
-        --text: #0f172a;
-        --muted: #475569;
-        --accent: #1d4ed8;
-        --ok-bg: #dcfce7;
-        --ok-fg: #166534;
-        --warn-bg: #fef9c3;
-        --warn-fg: #854d0e;
-        --fail-bg: #fee2e2;
-        --fail-fg: #991b1b;
-        --info-bg: #dbeafe;
-        --info-fg: #1e40af;
-        --acc-bg: #ede9fe;
-        --acc-fg: #5b21b6;
-        --muted-bg: #e2e8f0;
-      }}
-    }}
-    * {{ box-sizing: border-box; }}
-    body {{
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-    }}
-    a {{ color: var(--accent); text-decoration: none; }}
-    a:hover {{ text-decoration: underline; }}
-    .wrap {{ max-width: 1380px; margin: 0 auto; padding: 2rem 1.25rem 3rem; }}
-    header {{ margin-bottom: 1.75rem; }}
-    h1 {{ margin: 0 0 0.4rem; font-size: 1.85rem; letter-spacing: -0.02em; }}
-    .lead {{ margin: 0; color: var(--muted); max-width: 78ch; }}
-    .kpis {{
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 0.85rem;
-      margin: 1.5rem 0;
-    }}
-    .kpi {{
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0.95rem 1.1rem;
-    }}
-    .kpi-num {{ font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; }}
-    .kpi-lbl {{ font-size: 0.82rem; color: var(--muted); margin-top: 0.15rem; }}
-    .toolbar {{
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.65rem;
-      align-items: center;
-      margin-bottom: 1rem;
-    }}
-    .search {{
-      flex: 1 1 260px;
-      padding: 0.55rem 0.85rem;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 0.95rem;
-    }}
-    .chip {{
-      padding: 0.45rem 0.8rem;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 0.84rem;
-      cursor: pointer;
-    }}
-    .chip.active {{ background: #1d4ed8; border-color: #1d4ed8; color: #fff; }}
-    .table-card {{
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow-x: auto;
-    }}
-    table {{ width: 100%; border-collapse: collapse; font-size: 0.9rem; }}
-    th, td {{ padding: 0.8rem 0.85rem; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }}
-    th {{ font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); background: var(--surface-2); white-space: nowrap; }}
-    tr:last-child td {{ border-bottom: none; }}
-    .img-title {{ display: flex; align-items: center; gap: 0.5rem; font-weight: 600; font-size: 0.98rem; }}
-    .desc {{ color: var(--muted); font-size: 0.82rem; margin-top: 0.15rem; max-width: 40ch; }}
-    .links {{ font-size: 0.78rem; color: var(--muted); margin-top: 0.25rem; }}
-    .mono {{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.84rem; }}
-    .sub {{ display: block; font-size: 0.76rem; color: var(--muted); margin-top: 0.15rem; }}
-    .nowrap {{ white-space: nowrap; }}
-    .pill {{
-      display: inline-block;
-      padding: 0.15rem 0.5rem;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 600;
-      white-space: nowrap;
-      margin: 0.1rem 0.15rem 0.1rem 0;
-    }}
-    .pill.ok {{ background: var(--ok-bg); color: var(--ok-fg); }}
-    .pill.warn {{ background: var(--warn-bg); color: var(--warn-fg); }}
-    .pill.fail {{ background: var(--fail-bg); color: var(--fail-fg); }}
-    .pill.info {{ background: var(--info-bg); color: var(--info-fg); }}
-    .pill.accent {{ background: var(--acc-bg); color: var(--acc-fg); }}
-    .pill.muted {{ background: var(--muted-bg); color: var(--muted); }}
-    .wrap-pills {{ min-width: 145px; }}
-    .btn-verify, .btn-copy {{
-      padding: 0.2rem 0.55rem;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 0.74rem;
-      cursor: pointer;
-    }}
-    .btn-verify:hover, .btn-copy:hover {{ border-color: var(--accent); }}
-    .btn-copy.copied {{ background: var(--ok-bg); color: var(--ok-fg); border-color: var(--ok-fg); }}
-    .detail-row td {{ background: var(--surface-2); padding: 0.9rem 1rem; }}
-    .detail-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0.85rem; }}
-    .detail-head {{ display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.35rem; }}
-    .detail-label {{ font-size: 0.76rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }}
-    .result-count {{ font-size: 0.82rem; color: var(--muted); margin-left: auto; white-space: nowrap; }}
-    @media (max-width: 720px) {{
-      .wrap {{ padding: 1.25rem 0.85rem 2.25rem; }}
-      h1 {{ font-size: 1.5rem; }}
-      .kpis {{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; }}
-      .search {{ flex: 1 1 100%; }}
-      .chip {{ min-height: 36px; }}
-      .result-count {{ width: 100%; margin-left: 0; }}
-    }}
-    pre {{
-      margin: 0;
-      padding: 0.65rem 0.75rem;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow-x: auto;
-      font-size: 0.78rem;
-    }}
-    footer {{
-      margin-top: 2rem;
-      padding-top: 1rem;
-      border-top: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 0.84rem;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 0.5rem;
-    }}
-    footer a {{ text-decoration: underline; text-underline-offset: 2px; }}
-  </style>
+  <style>{style_css}</style>
 </head>
 <body>
+  <a class="skip-link" href="#catalog">Skip to catalog</a>
   <div class="wrap">
     <header>
       <h1>FNX Labs Container Image Catalog</h1>
@@ -825,7 +699,7 @@ def render_html(catalog: dict[str, Any]) -> str:
       </p>
     </header>
 
-    <main>
+    <main id="catalog">
     <section class="kpis" aria-label="Catalog summary">
       <div class="kpi"><div class="kpi-num">{summary['total_images']}</div><div class="kpi-lbl">Repositories ({summary.get('total_hub_images', summary['total_images'])} Container Images)</div></div>
       <div class="kpi"><div class="kpi-num">{summary['passing_ci']} / {summary['total_images']}</div><div class="kpi-lbl">Passing Daily CI</div></div>
@@ -859,107 +733,198 @@ def render_html(catalog: dict[str, Any]) -> str:
             <th scope="col">Licenses</th>
           </tr>
         </thead>
-        <tbody id="rows">
-          {''.join(rows_html)}
-        </tbody>
+        <tbody id="rows">{''.join(rows_html)}</tbody>
       </table>
     </div>
     </main>
 
     <footer>
       <div>Maintained by <strong>Daniel G. Cosenza from FNX Labs</strong> · Packaging licensed under MIT</div>
-      <div>Snapshot {gen_at}{rebuild_note} · <a href="catalog.json">catalog.json</a> · <a href="https://github.com/dgcosenza/dgcosenza.github.io">Source</a></div>
+      <div>Snapshot {gen_at}{rebuild_note} · <a href="catalog.json">catalog.json</a> · <a href=".well-known/security.txt">security.txt</a> · <a href="https://github.com/dgcosenza/dgcosenza.github.io">Source</a></div>
     </footer>
   </div>
 
-  <script>
-    (function () {{
-      let activeFilter = "all";
-      const q = document.getElementById("q");
-      const countEl = document.getElementById("result-count");
-      const chips = document.querySelectorAll(".chip");
-      const rows = document.querySelectorAll("tr.img-row");
-
-      function apply() {{
-        const term = (q.value || "").trim().toLowerCase();
-        let shown = 0;
-        rows.forEach((tr) => {{
-          const detBtn = tr.querySelector(".btn-verify");
-          const det = detBtn ? document.getElementById(detBtn.dataset.target) : null;
-          let ok = true;
-          if (term && !(tr.dataset.name.includes(term) || tr.dataset.desc.includes(term))) ok = false;
-          if (activeFilter === "passing" && tr.dataset.ci !== "success") ok = false;
-          if (activeFilter === "signed" && tr.dataset.signed !== "1") ok = false;
-          if (activeFilter === "multi" && tr.dataset.multi !== "1") ok = false;
-          if (activeFilter === "zero" && tr.dataset.zero !== "1") ok = false;
-          tr.hidden = !ok;
-          if (ok) shown += 1;
-          if (!ok && det) {{
-            det.hidden = true;
-            if (detBtn) detBtn.setAttribute("aria-expanded", "false");
-          }}
-        }});
-        if (countEl) {{
-          countEl.textContent = "Showing " + shown + " of " + rows.length + " repositories";
-        }}
-      }}
-
-      q.addEventListener("input", apply);
-      document.addEventListener("keydown", (ev) => {{
-        if (ev.key === "/" && document.activeElement !== q && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {{
-          const tag = (document.activeElement && document.activeElement.tagName) || "";
-          if (tag !== "INPUT" && tag !== "TEXTAREA") {{
-            ev.preventDefault();
-            q.focus();
-          }}
-        }} else if (ev.key === "Escape" && document.activeElement === q && q.value) {{
-          q.value = "";
-          apply();
-        }}
-      }});
-      chips.forEach((btn) => {{
-        btn.addEventListener("click", () => {{
-          chips.forEach((c) => c.classList.remove("active"));
-          btn.classList.add("active");
-          activeFilter = btn.dataset.filter;
-          apply();
-        }});
-      }});
-
-      document.querySelectorAll(".btn-verify").forEach((btn) => {{
-        btn.addEventListener("click", () => {{
-          const det = document.getElementById(btn.dataset.target);
-          if (!det) return;
-          const next = !det.hidden;
-          det.hidden = next;
-          btn.setAttribute("aria-expanded", String(!next));
-        }});
-      }});
-
-      document.querySelectorAll(".btn-copy").forEach((btn) => {{
-        btn.addEventListener("click", () => {{
-          const box = btn.closest("div").parentElement;
-          const code = box ? box.querySelector("code") : null;
-          if (!code) return;
-          const text = code.textContent || "";
-          const done = () => {{
-            btn.textContent = "Copied";
-            btn.classList.add("copied");
-            window.setTimeout(() => {{
-              btn.textContent = "Copy";
-              btn.classList.remove("copied");
-            }}, 1600);
-          }};
-          if (navigator.clipboard && navigator.clipboard.writeText) {{
-            navigator.clipboard.writeText(text).then(done).catch(() => {{}});
-          }}
-        }});
-      }});
-    }})();
-  </script>
+  <script>{script_js}</script>
 </body>
 </html>
 """
+
+
+def _encode_png(width: int, height: int, rgb_rows: list[bytes]) -> bytes:
+    """Encode an RGB8 PNG image using only Python's standard library."""
+    def chunk(ctype: bytes, data: bytes) -> bytes:
+        crc = zlib.crc32(ctype + data) & 0xFFFFFFFF
+        return struct.pack(">I", len(data)) + ctype + data + struct.pack(">I", crc)
+
+    raw = b"".join(b"\x00" + row for row in rgb_rows)
+    ihdr = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", ihdr)
+        + chunk(b"IDAT", zlib.compress(raw, level=9))
+        + chunk(b"IEND", b"")
+    )
+
+
+def _render_icon_png(size: int) -> bytes:
+    """Render a crisp dark-navy FNX 'F' icon as RGB8 PNG."""
+    bg = (11, 16, 32)
+    fg = (96, 165, 250)
+    border = (37, 52, 87)
+    rows: list[bytes] = []
+    for y in range(size):
+        row = bytearray(size * 3)
+        ny = y / size
+        for x in range(size):
+            nx = x / size
+            # Crisp 'F' geometry matching favicon.svg (viewBox 64x64)
+            in_stem = (18 / 64 <= nx < 28 / 64) and (16 / 64 <= ny < 56 / 64)
+            in_top = (18 / 64 <= nx < 48 / 64) and (16 / 64 <= ny < 25 / 64)
+            in_mid = (18 / 64 <= nx < 45 / 64) and (33 / 64 <= ny < 42 / 64)
+            is_edge = x == 0 or y == 0 or x == size - 1 or y == size - 1
+            col = fg if (in_stem or in_top or in_mid) else (border if is_edge else bg)
+            idx = x * 3
+            row[idx : idx + 3] = bytes(col)
+        rows.append(bytes(row))
+    return _encode_png(size, size, rows)
+
+
+def _render_favicon_ico() -> bytes:
+    """Wrap a 32x32 PNG icon inside a valid single-entry ICO container."""
+    png = _render_icon_png(32)
+    header = struct.pack("<HHH", 0, 1, 1)
+    entry = struct.pack("<BBBBHHII", 32, 32, 0, 0, 1, 32, len(png), 6 + 16)
+    return header + entry + png
+
+
+def _render_og_image_png() -> bytes:
+    """Render a crisp 1200x630 FNX Labs Open Graph card in pure stdlib Python."""
+    w, h = 1200, 630
+    bg = bytes((11, 16, 32))
+    card = bytes((18, 26, 47))
+    border = bytes((37, 52, 87))
+    accent = bytes((96, 165, 250))
+    ok = bytes((74, 222, 128))
+    violet = bytes((196, 181, 253))
+    text_col = bytes((230, 237, 247))
+    muted_col = bytes((147, 164, 195))
+
+    # Minimal 5x7 uppercase bitmap font for clean crisp title & subtitle
+    FONT: dict[str, list[str]] = {
+        "A": ["01110", "10001", "10001", "11111", "10001", "10001", "10001"],
+        "B": ["11110", "10001", "10001", "11110", "10001", "10001", "11110"],
+        "C": ["01110", "10001", "10000", "10000", "10000", "10001", "01110"],
+        "D": ["11100", "10010", "10001", "10001", "10001", "10010", "11100"],
+        "E": ["11111", "10000", "10000", "11110", "10000", "10000", "11111"],
+        "F": ["11111", "10000", "10000", "11110", "10000", "10000", "10000"],
+        "G": ["01110", "10001", "10000", "10111", "10001", "10001", "01110"],
+        "H": ["10001", "10001", "10001", "11111", "10001", "10001", "10001"],
+        "I": ["01110", "00100", "00100", "00100", "00100", "00100", "01110"],
+        "J": ["00111", "00010", "00010", "00010", "10010", "10010", "01100"],
+        "K": ["10001", "10010", "10100", "11000", "10100", "10010", "10001"],
+        "L": ["10000", "10000", "10000", "10000", "10000", "10000", "11111"],
+        "M": ["10001", "11011", "10101", "10101", "10001", "10001", "10001"],
+        "N": ["10001", "11001", "10101", "10011", "10001", "10001", "10001"],
+        "O": ["01110", "10001", "10001", "10001", "10001", "10001", "01110"],
+        "P": ["11110", "10001", "10001", "11110", "10000", "10000", "10000"],
+        "Q": ["01110", "10001", "10001", "10001", "10101", "10010", "01101"],
+        "R": ["11110", "10001", "10001", "11110", "10100", "10010", "10001"],
+        "S": ["01111", "10000", "10000", "01110", "00001", "00001", "11110"],
+        "T": ["11111", "00100", "00100", "00100", "00100", "00100", "00100"],
+        "U": ["10001", "10001", "10001", "10001", "10001", "10001", "01110"],
+        "V": ["10001", "10001", "10001", "10001", "10001", "01010", "00100"],
+        "W": ["10001", "10001", "10001", "10101", "10101", "11011", "10001"],
+        "X": ["10001", "10001", "01010", "00100", "01010", "10001", "10001"],
+        "Y": ["10001", "10001", "01010", "00100", "00100", "00100", "00100"],
+        "Z": ["11111", "00001", "00010", "00100", "01000", "10000", "11111"],
+        "0": ["01110", "10011", "10101", "10101", "11001", "10001", "01110"],
+        "1": ["00100", "01100", "00100", "00100", "00100", "00100", "01110"],
+        "2": ["01110", "10001", "00001", "00110", "01000", "10000", "11111"],
+        "3": ["11110", "00001", "00001", "01110", "00001", "00001", "11110"],
+        "4": ["00010", "00110", "01010", "10010", "11111", "00010", "00010"],
+        "5": ["11111", "10000", "11110", "00001", "00001", "10001", "01110"],
+        "6": ["01110", "10000", "11110", "10001", "10001", "10001", "01110"],
+        "7": ["11111", "00001", "00010", "00100", "01000", "01000", "01000"],
+        "8": ["01110", "10001", "10001", "01110", "10001", "10001", "01110"],
+        "9": ["01110", "10001", "10001", "01111", "00001", "00001", "01110"],
+        ".": ["00000", "00000", "00000", "00000", "00000", "01100", "01100"],
+        "+": ["00000", "00100", "00100", "11111", "00100", "00100", "00000"],
+        "-": ["00000", "00000", "00000", "11111", "00000", "00000", "00000"],
+        " ": ["00000"] * 7,
+    }
+
+    canvas = [bytearray(bg * w) for _ in range(h)]
+
+    def fill_rect(x0: int, y0: int, x1: int, y1: int, col: bytes) -> None:
+        span = col * max(0, x1 - x0)
+        for yy in range(max(0, y0), min(h, y1)):
+            canvas[yy][x0 * 3 : x1 * 3] = span
+
+    def draw_text(txt: str, x: int, y: int, scale: int, col: bytes) -> None:
+        cx = x
+        for ch in txt.upper():
+            glyph = FONT.get(ch, FONT[" "])
+            for gy, row_bits in enumerate(glyph):
+                for gx, bit in enumerate(row_bits):
+                    if bit == "1":
+                        fill_rect(cx + gx * scale, y + gy * scale, cx + (gx + 1) * scale, y + (gy + 1) * scale, col)
+            cx += 6 * scale
+
+    # Outer card & subtle accent top bar
+    fill_rect(48, 48, w - 48, h - 48, border)
+    fill_rect(51, 51, w - 51, h - 51, card)
+    fill_rect(51, 51, w - 51, 59, accent)
+
+    # FNX square emblem
+    fill_rect(96, 108, 186, 198, bg)
+    fill_rect(120, 130, 135, 184, accent)
+    fill_rect(120, 130, 165, 143, accent)
+    fill_rect(120, 152, 160, 165, accent)
+
+    draw_text("FNX LABS", 216, 118, 7, text_col)
+    draw_text("CONTAINER IMAGE CATALOG", 216, 186, 4, accent)
+    draw_text("HARDENED DEBIAN 13 - DAILY REBUILDS", 96, 286, 4, text_col)
+    draw_text("0 FIXABLE CVES - COSIGN OIDC - SLSA L3 - SBOM", 96, 354, 3, ok)
+    draw_text("DOCKER HUB + GHCR + GITLAB CONTAINER REGISTRY", 96, 412, 3, violet)
+    draw_text("DGCOSENZA.GITHUB.IO", 96, 502, 4, muted_col)
+
+    return _encode_png(w, h, [bytes(r) for r in canvas])
+
+
+def render_404_html() -> str:
+    css = (
+        ":root{--bg:#0b1020;--surface:#121a2f;--border:#253457;--text:#e6edf7;--muted:#93a4c3;--accent:#60a5fa}"
+        "@media (prefers-color-scheme:light){:root{--bg:#f6f8fc;--surface:#fff;--border:#d9e2ef;--text:#0f172a;--muted:#475569;--accent:#1d4ed8}}"
+        "*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:1.5rem;"
+        "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,sans-serif;background:var(--bg);color:var(--text)}"
+        ".card{max-width:480px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:2rem;text-align:center}"
+        "h1{margin:0 0 .5rem;font-size:1.6rem}p{color:var(--muted);margin:0 0 1.25rem}"
+        "a{display:inline-block;padding:.55rem 1rem;border-radius:8px;background:#1d4ed8;color:#fff;text-decoration:none;font-weight:600}"
+        "a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}"
+    )
+    sh = base64.b64encode(hashlib.sha256(css.encode("utf-8")).digest()).decode("ascii")
+    csp = (
+        f"default-src 'none'; style-src 'sha256-{sh}'; img-src 'self' data:; "
+        "base-uri 'self'; form-action 'none'; object-src 'none'; upgrade-insecure-requests"
+    )
+    return (
+        "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n"
+        "  <meta charset=\"utf-8\">\n"
+        f"  <meta http-equiv=\"Content-Security-Policy\" content=\"{csp}\">\n"
+        "  <meta name=\"referrer\" content=\"strict-origin-when-cross-origin\">\n"
+        "  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
+        "  <title>404 — FNX Labs Container Image Catalog</title>\n"
+        "  <link rel=\"icon\" href=\"/favicon.ico\" sizes=\"32x32\">\n"
+        "  <link rel=\"icon\" href=\"/favicon.svg\" type=\"image/svg+xml\">\n"
+        f"  <style>{css}</style>\n"
+        "</head>\n<body>\n"
+        "  <main class=\"card\">\n"
+        "    <h1>Page not found</h1>\n"
+        "    <p>The requested catalog path does not exist. Return to the FNX Labs Container Image Catalog maintained by Daniel G. Cosenza from FNX Labs.</p>\n"
+        "    <a href=\"/\">Back to Container Catalog</a>\n"
+        "  </main>\n"
+        "</body>\n</html>\n"
+    )
 
 
 def main() -> int:
@@ -1010,6 +975,7 @@ def main() -> int:
     (out_dir / "catalog.json").write_text(json.dumps(catalog, indent=2) + "\n", encoding="utf-8")
     page_html = "\n".join(line.rstrip() for line in render_html(catalog).splitlines()) + "\n"
     (out_dir / "index.html").write_text(page_html, encoding="utf-8")
+    (out_dir / "404.html").write_text(render_404_html(), encoding="utf-8")
     base_url = "https://dgcosenza.github.io/"
     (out_dir / "favicon.svg").write_text(
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Catalog icon">'
@@ -1018,14 +984,49 @@ def main() -> int:
         "</svg>\n",
         encoding="utf-8",
     )
-    (out_dir / "robots.txt").write_text(
-        f"User-agent: *\nAllow: /\nSitemap: {base_url}sitemap.xml\n",
+    (out_dir / "favicon.ico").write_bytes(_render_favicon_ico())
+    (out_dir / "apple-touch-icon.png").write_bytes(_render_icon_png(180))
+    (out_dir / "og-image.png").write_bytes(_render_og_image_png())
+
+    well_known = out_dir / ".well-known"
+    well_known.mkdir(parents=True, exist_ok=True)
+    sec_expires = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(days=365)).strftime(
+        "%Y-%m-%dT00:00:00.000Z"
+    )
+    (well_known / "security.txt").write_text(
+        f"Contact: https://github.com/{args.owner}/{args.owner}.github.io/security/advisories/new\n"
+        f"Policy: https://github.com/{args.owner}/{args.owner}.github.io/blob/main/SECURITY.md\n"
+        f"Canonical: {base_url}.well-known/security.txt\n"
+        "Preferred-Languages: en, es\n"
+        f"Expires: {sec_expires}\n",
         encoding="utf-8",
     )
+    (out_dir / "robots.txt").write_text(
+        "User-agent: *\n"
+        "Allow: /\n\n"
+        "# AI training and AI crawlers: no access\n"
+        "User-agent: GPTBot\n"
+        "User-agent: ClaudeBot\n"
+        "User-agent: anthropic-ai\n"
+        "User-agent: Google-Extended\n"
+        "User-agent: Applebot-Extended\n"
+        "User-agent: CCBot\n"
+        "User-agent: PerplexityBot\n"
+        "User-agent: Bytespider\n"
+        "User-agent: Amazonbot\n"
+        "User-agent: meta-externalagent\n"
+        "User-agent: cohere-ai\n"
+        "User-agent: Diffbot\n"
+        "User-agent: omgili\n"
+        "Disallow: /\n\n"
+        f"Sitemap: {base_url}sitemap.xml\n",
+        encoding="utf-8",
+    )
+    lastmod = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
     (out_dir / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        f"  <url><loc>{base_url}</loc></url>\n"
+        f"  <url><loc>{base_url}</loc><lastmod>{lastmod}</lastmod></url>\n"
         "</urlset>\n",
         encoding="utf-8",
     )
