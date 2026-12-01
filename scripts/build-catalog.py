@@ -439,7 +439,7 @@ def render_html(catalog: dict[str, Any]) -> str:
         else:
             ci_badge = f'<a class="pill muted" href="{ci_url}" target="_blank" rel="noopener">N/A</a>'
         if item.get("ci_updated"):
-            ci_badge += f'<span class="sub">{html.escape(item["ci_updated"][:10])}</span>'
+            ci_badge += f'<span class="sub nowrap">{html.escape(item["ci_updated"][:10])}</span>'
         if item.get("ci_rebuild_running"):
             ci_badge += '<span class="sub">rebuild running</span>'
 
@@ -573,7 +573,7 @@ def render_html(catalog: dict[str, Any]) -> str:
           <td>
             <div class="mono">{ver_esc}</div>
             <div class="sub">{deb_esc}</div>
-            <div class="sub">Built {bdate}</div>
+            <div class="sub nowrap">Built {bdate}</div>
           </td>
           <td>
             <div class="mono">{html.escape(arch_short)}</div>
@@ -745,6 +745,7 @@ def render_html(catalog: dict[str, Any]) -> str:
     .links {{ font-size: 0.78rem; color: var(--muted); margin-top: 0.25rem; }}
     .mono {{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.84rem; }}
     .sub {{ display: block; font-size: 0.76rem; color: var(--muted); margin-top: 0.15rem; }}
+    .nowrap {{ white-space: nowrap; }}
     .pill {{
       display: inline-block;
       padding: 0.15rem 0.5rem;
@@ -781,6 +782,7 @@ def render_html(catalog: dict[str, Any]) -> str:
       .wrap {{ padding: 1.25rem 0.85rem 2.25rem; }}
       h1 {{ font-size: 1.5rem; }}
       .kpis {{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; }}
+      .search {{ flex: 1 1 100%; }}
       .chip {{ min-height: 36px; }}
       .result-count {{ width: 100%; margin-left: 0; }}
     }}
@@ -834,7 +836,7 @@ def render_html(catalog: dict[str, Any]) -> str:
     </section>
 
     <div class="toolbar">
-      <input id="q" class="search" type="search" placeholder="Filter images by name or description (press / to focus)..." aria-label="Filter images">
+      <input id="q" class="search" type="search" placeholder="Filter images by name or description..." title="Press / to focus" aria-label="Filter images">
       <button class="chip active" type="button" data-filter="all">All</button>
       <button class="chip" type="button" data-filter="passing">Passing CI</button>
       <button class="chip" type="button" data-filter="signed">Signed</button>
