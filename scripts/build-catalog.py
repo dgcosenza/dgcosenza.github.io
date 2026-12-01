@@ -644,7 +644,7 @@ footer a{text-decoration:underline;text-underline-offset:2px}
     script_hash = base64.b64encode(hashlib.sha256(script_js.encode("utf-8")).digest()).decode("ascii")
     csp_policy = (
         f"default-src 'none'; script-src 'sha256-{script_hash}'; style-src 'sha256-{style_hash}'; "
-        "img-src 'self' data:; font-src 'none'; connect-src 'none'; base-uri 'self'; "
+        "img-src 'self' data:; font-src 'none'; connect-src 'self'; base-uri 'self'; "
         "form-action 'none'; object-src 'none'; script-src-attr 'none'; style-src-attr 'none'; "
         "upgrade-insecure-requests"
     )
