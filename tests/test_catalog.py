@@ -200,6 +200,7 @@ class CatalogParserTests(unittest.TestCase):
         jh = base64.b64encode(hashlib.sha256(script_body.encode("utf-8")).digest()).decode("ascii")
         self.assertIn(f"style-src 'sha256-{sh}'", rendered)
         self.assertIn(f"script-src 'sha256-{jh}'", rendered)
+        self.assertIn(".lead a,.links a,footer a{text-decoration:underline;text-underline-offset:2px}", style_body)
         self.assertTrue(build_catalog._render_favicon_ico().startswith(b"\x00\x00\x01\x00"))
         self.assertTrue(build_catalog._render_og_image_png().startswith(b"\x89PNG\r\n\x1a\n"))
 
