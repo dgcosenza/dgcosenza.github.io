@@ -5,6 +5,7 @@ import importlib.util
 import json
 import pathlib
 import tempfile
+from html.parser import HTMLParser
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -169,12 +170,34 @@ class CatalogParserTests(unittest.TestCase):
             "images": [],
         }
         rendered = build_catalog.render_html(catalog)
-        style_m = re.search(r"<style>(.*?)</style>", rendered, re.S)
-        script_m = re.search(r"<script>(.*?)</script>", rendered, re.S)
-        self.assertIsNotNone(style_m)
-        self.assertIsNotNone(script_m)
-        sh = base64.b64encode(hashlib.sha256(style_m.group(1).encode("utf-8")).digest()).decode("ascii")
-        jh = base64.b64encode(hashlib.sha256(script_m.group(1).encode("utf-8")).digest()).decode("ascii")
+
+        class _InlineBlockParser(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self._current = None
+                self.blocks = {}
+
+            def handle_starttag(self, tag, attrs):
+                if ((tag == "style") or (tag == "script" and not attrs)) and tag not in self.blocks:
+                    self._current = tag
+                    self.blocks[tag] = []
+
+            def handle_endtag(self, tag):
+                if tag == self._current:
+                    self._current = None
+
+            def handle_data(self, data):
+                if self._current is not None:
+                    self.blocks[self._current].append(data)
+
+        parser = _InlineBlockParser()
+        parser.feed(rendered)
+        self.assertIn("style", parser.blocks)
+        self.assertIn("script", parser.blocks)
+        style_body = "".join(parser.blocks["style"])
+        script_body = "".join(parser.blocks["script"])
+        sh = base64.b64encode(hashlib.sha256(style_body.encode("utf-8")).digest()).decode("ascii")
+        jh = base64.b64encode(hashlib.sha256(script_body.encode("utf-8")).digest()).decode("ascii")
         self.assertIn(f"style-src 'sha256-{sh}'", rendered)
         self.assertIn(f"script-src 'sha256-{jh}'", rendered)
         self.assertTrue(build_catalog._render_favicon_ico().startswith(b"\x00\x00\x01\x00"))
