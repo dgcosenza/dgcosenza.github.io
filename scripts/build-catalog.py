@@ -631,7 +631,7 @@ tr:last-child td{border-bottom:none}
 .result-count{font-size:.82rem;color:var(--muted);margin-left:auto;white-space:nowrap}
 pre{margin:0;padding:.65rem .75rem;background:var(--bg);border:1px solid var(--border);border-radius:8px;overflow-x:auto;font-size:.78rem}
 footer{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);color:var(--muted);font-size:.84rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem}
-footer a{text-decoration:underline;text-underline-offset:2px}
+.lead a,.links a,footer a{text-decoration:underline;text-underline-offset:2px}
 @media (max-width:720px){.wrap{padding:1.25rem .85rem 2.25rem}h1{font-size:1.5rem}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}.search{flex:1 1 100%}.chip{min-height:36px}.result-count{width:100%;margin-left:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 """.strip()
