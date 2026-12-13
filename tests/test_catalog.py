@@ -204,6 +204,43 @@ class CatalogParserTests(unittest.TestCase):
         self.assertTrue(build_catalog._render_favicon_ico().startswith(b"\x00\x00\x01\x00"))
         self.assertTrue(build_catalog._render_og_image_png().startswith(b"\x89PNG\r\n\x1a\n"))
 
+    def test_write_badges_emits_shields_endpoints(self) -> None:
+        catalog = {
+            "summary": {
+                "total_images": 1,
+                "total_hub_images": 1,
+                "passing_ci": 1,
+                "zero_fixable_cves": 1,
+                "signed_images": 1,
+                "slsa_images": 1,
+            },
+            "images": [
+                {
+                    "name": "dosbox",
+                    "ci_status": "success",
+                    "build_date": "2026-12-13",
+                    "fixable_critical_high": 0,
+                    "signed": True,
+                    "slsa_provenance": True,
+                    "sbom": True,
+                    "architectures": ["linux/amd64", "linux/arm64"],
+                    "base_os": "Debian 13.8 (trixie-slim)",
+                    "scorecard_score": 7.3,
+                }
+            ],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            out = pathlib.Path(tmp)
+            build_catalog.write_badges(out, catalog)
+            cves = json.loads((out / "badges" / "dosbox" / "cves.json").read_text(encoding="utf-8"))
+            self.assertEqual(cves["schemaVersion"], 1)
+            self.assertEqual(cves["message"], "0 fixable CVEs")
+            self.assertEqual(cves["color"], "brightgreen")
+            sc = json.loads((out / "badges" / "dosbox" / "supply-chain.json").read_text(encoding="utf-8"))
+            self.assertEqual(sc["message"], "Cosign + SLSA L3 + SBOM")
+            cat_sum = json.loads((out / "badges" / "catalog" / "summary.json").read_text(encoding="utf-8"))
+            self.assertIn("1 repos", cat_sum["message"])
+
 
 class VerifyCatalogGateTests(unittest.TestCase):
     def _sample_catalog(self, **overrides):

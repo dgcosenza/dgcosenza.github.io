@@ -973,6 +973,7 @@ def main() -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / ".nojekyll").write_text("", encoding="utf-8")
     (out_dir / "catalog.json").write_text(json.dumps(catalog, indent=2) + "\n", encoding="utf-8")
+    write_badges(out_dir, catalog)
     page_html = "\n".join(line.rstrip() for line in render_html(catalog).splitlines()) + "\n"
     (out_dir / "index.html").write_text(page_html, encoding="utf-8")
     (out_dir / "404.html").write_text(render_404_html(), encoding="utf-8")
@@ -1037,6 +1038,101 @@ def main() -> int:
         f"{summary['signed_images']} signed, {summary['multi_arch_images']} multi-arch."
     )
     return 0
+
+
+def write_badges(out_dir: pathlib.Path, catalog: dict) -> None:
+    """Emit Shields.io endpoint JSON badges for the catalog and every published image."""
+    badges_root = out_dir / "badges"
+    cat_dir = badges_root / "catalog"
+    cat_dir.mkdir(parents=True, exist_ok=True)
+
+    summary = catalog.get("summary") or {}
+    total = int(summary.get("total_images") or 0)
+    total_hub = int(summary.get("total_hub_images") or total)
+    passing = int(summary.get("passing_ci") or 0)
+    clean_cves = int(summary.get("zero_fixable_cves") or 0)
+    signed = int(summary.get("signed_images") or 0)
+    slsa = int(summary.get("slsa_images") or 0)
+
+    def _emit(path: pathlib.Path, label: str, message: str, color: str) -> None:
+        payload = {
+            "schemaVersion": 1,
+            "label": label,
+            "message": message,
+            "color": color,
+        }
+        path.write_text(json.dumps(payload, separators=(",", ":")) + "\n", encoding="utf-8")
+
+    all_ok = total > 0 and passing == total and clean_cves == total
+    _emit(
+        cat_dir / "summary.json",
+        "FNX Labs Catalog",
+        f"{total} repos ({total_hub} images) · {clean_cves}/{total} clean",
+        "brightgreen" if all_ok else "yellow",
+    )
+    _emit(
+        cat_dir / "ci.json",
+        "catalog CI",
+        f"{passing}/{total} passing",
+        "brightgreen" if total > 0 and passing == total else "red",
+    )
+    _emit(
+        cat_dir / "cves.json",
+        "Trivy + Grype",
+        f"{clean_cves}/{total} zero fixable CVEs",
+        "brightgreen" if total > 0 and clean_cves == total else "red",
+    )
+    _emit(
+        cat_dir / "supply-chain.json",
+        "supply chain",
+        f"{min(signed, slsa)}/{total} Cosign + SLSA L3",
+        "blueviolet" if total > 0 and signed == total and slsa == total else "yellow",
+    )
+
+    for img in catalog.get("images") or []:
+        name = str(img.get("name") or "").strip()
+        if not name or "/" in name or ".." in name:
+            continue
+        idir = badges_root / name
+        idir.mkdir(parents=True, exist_ok=True)
+
+        ci_status = img.get("ci_status") or "failure"
+        bdate = img.get("build_date") or ""
+        ci_msg = f"passing ({bdate})" if ci_status == "success" and bdate else ("passing" if ci_status == "success" else "failing")
+        _emit(idir / "ci.json", "daily CI", ci_msg, "brightgreen" if ci_status == "success" else "red")
+
+        fix = img.get("fixable_critical_high")
+        if fix == 0:
+            _emit(idir / "cves.json", "Trivy + Grype", "0 fixable CVEs", "brightgreen")
+        elif isinstance(fix, int):
+            _emit(idir / "cves.json", "Trivy + Grype", f"{fix} fixable", "red")
+        else:
+            _emit(idir / "cves.json", "Trivy + Grype", "check required", "yellow")
+
+        sc_parts = []
+        if img.get("signed"):
+            sc_parts.append("Cosign")
+        if img.get("slsa_provenance"):
+            sc_parts.append("SLSA L3")
+        if img.get("sbom"):
+            sc_parts.append("SBOM")
+        _emit(
+            idir / "supply-chain.json",
+            "supply chain",
+            " + ".join(sc_parts) if sc_parts else "unsigned",
+            "blueviolet" if len(sc_parts) == 3 else "yellow",
+        )
+
+        arches = [str(a).removeprefix("linux/") for a in (img.get("architectures") or [])]
+        _emit(idir / "arch.json", "arch", " | ".join(arches) or "amd64", "007ec6")
+
+        base_os = str(img.get("base_os") or "Debian 13")
+        _emit(idir / "base.json", "base", base_os, "A81D33")
+
+        score = img.get("scorecard_score")
+        if isinstance(score, (int, float)):
+            s_color = "brightgreen" if score >= 8.0 else ("yellowgreen" if score >= 7.0 else "yellow")
+            _emit(idir / "scorecard.json", "OpenSSF Scorecard", f"{score:.1f} / 10", s_color)
 
 
 if __name__ == "__main__":
