@@ -7,11 +7,11 @@
 [![Public Content Check](https://github.com/dgcosenza/dgcosenza.github.io/actions/workflows/public-check.yml/badge.svg)](https://github.com/dgcosenza/dgcosenza.github.io/actions/workflows/public-check.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/dgcosenza/dgcosenza.github.io/badge)](https://scorecard.dev/viewer/?uri=github.com/dgcosenza/dgcosenza.github.io)
 
-[![Live Catalog](https://img.shields.io/badge/catalog-live%20on%20GitHub%20Pages-0b1020?logo=githubpages&logoColor=white)](https://dgcosenza.github.io/)
-[![Tracked Images](https://img.shields.io/badge/catalog-44%20repos%20%7C%2046%20images-2496ED?logo=docker&logoColor=white)](https://dgcosenza.github.io/)
-[![Trivy + Grype: 0 Fixable CVEs](https://img.shields.io/badge/Trivy%20%2B%20Grype-0%20fixable%20CVEs-brightgreen?logo=trivy&logoColor=white)](https://dgcosenza.github.io/)
-[![Signed: Cosign OIDC](https://img.shields.io/badge/signed-Cosign%20OIDC-blueviolet)](https://dgcosenza.github.io/)
-[![SLSA Build L3](https://img.shields.io/badge/SLSA-Build%20L3-brightgreen)](https://dgcosenza.github.io/)
+[![Live Catalog](https://img.shields.io/endpoint?url=https%3A%2F%2Fdgcosenza.github.io%2Fbadges%2Fcatalog%2Fsummary.json&logo=githubpages&logoColor=white)](https://dgcosenza.github.io/)
+[![Catalog CI](https://img.shields.io/endpoint?url=https%3A%2F%2Fdgcosenza.github.io%2Fbadges%2Fcatalog%2Fci.json&logo=githubactions&logoColor=white)](https://dgcosenza.github.io/)
+[![Trivy + Grype: 0 Fixable CVEs](https://img.shields.io/endpoint?url=https%3A%2F%2Fdgcosenza.github.io%2Fbadges%2Fcatalog%2Fcves.json&logo=trivy&logoColor=white)](https://dgcosenza.github.io/)
+[![Supply Chain: Cosign + SLSA L3](https://img.shields.io/endpoint?url=https%3A%2F%2Fdgcosenza.github.io%2Fbadges%2Fcatalog%2Fsupply-chain.json)](https://dgcosenza.github.io/)
+[![OpenSSF Best Practices](https://img.shields.io/endpoint?url=https%3A%2F%2Fdgcosenza.github.io%2Fbadges%2Fcatalog%2Fbest-practices.json)](https://dgcosenza.github.io/)
 [![SBOM: SPDX + CycloneDX](https://img.shields.io/badge/SBOM-SPDX%20%2B%20CycloneDX-0A7BBB?logo=spdx&logoColor=white)](https://dgcosenza.github.io/)
 
 [![Renovate Enabled](https://img.shields.io/badge/renovate-enabled-1A1F6C?logo=renovate&logoColor=white)](https://github.com/dgcosenza/dgcosenza.github.io/blob/main/renovate.json)

@@ -1053,6 +1053,7 @@ def write_badges(out_dir: pathlib.Path, catalog: dict) -> None:
     clean_cves = int(summary.get("zero_fixable_cves") or 0)
     signed = int(summary.get("signed_images") or 0)
     slsa = int(summary.get("slsa_images") or 0)
+    bp_passing = int(summary.get("best_practices_passing") or 0)
 
     def _emit(path: pathlib.Path, label: str, message: str, color: str) -> None:
         payload = {
@@ -1087,6 +1088,12 @@ def write_badges(out_dir: pathlib.Path, catalog: dict) -> None:
         "supply chain",
         f"{min(signed, slsa)}/{total} Cosign + SLSA L3",
         "blueviolet" if total > 0 and signed == total and slsa == total else "yellow",
+    )
+    _emit(
+        cat_dir / "best-practices.json",
+        "OpenSSF Best Practices",
+        f"{bp_passing}/{total} passing",
+        "brightgreen" if total > 0 and bp_passing == total else "yellowgreen",
     )
 
     for img in catalog.get("images") or []:
