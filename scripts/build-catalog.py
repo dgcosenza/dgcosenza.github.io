@@ -492,8 +492,15 @@ def render_html(catalog: dict[str, Any]) -> str:
             scorecard_html += ' <span class="pill muted">Best Practices: unregistered</span>'
 
         pkg_lic = html.escape(item["packaging_license"] or "MIT")
-        up_lic = html.escape(item["upstream_license"] or "see repo")
-        lic_html = f'<span class="pill info">pkg: {pkg_lic}</span> <span class="pill muted">up: {up_lic}</span>'
+        up_lic_raw = item["upstream_license"] or "see repo"
+        is_oss = "proprietary" not in up_lic_raw.lower()
+        up_lic = html.escape(up_lic_raw)
+        up_pill = (
+            f'<span class="pill muted">up: {up_lic}</span>'
+            if is_oss
+            else f'<span class="pill warn">up: {up_lic} (wrapper)</span>'
+        )
+        lic_html = f'<span class="pill info">pkg: {pkg_lic}</span> {up_pill}'
 
         digest_ref = item["ghcr_digest"] or item["image_digest"] or f"{item['ghcr_ref']}:latest"
         sha_suffix = (
@@ -554,7 +561,8 @@ def render_html(catalog: dict[str, Any]) -> str:
         rows_html.append(
             f'<tr class="img-row" data-name="{name_esc.lower()}" data-desc="{desc_esc.lower()}" '
             f'data-ci="{html.escape(ci)}" data-signed="{"1" if item["signed"] else "0"}" '
-            f'data-multi="{"1" if multi else "0"}" data-zero="{"1" if zero_fix else "0"}">'
+            f'data-multi="{"1" if multi else "0"}" data-zero="{"1" if zero_fix else "0"}" '
+            f'data-oss="{"1" if is_oss else "0"}">'
             f'<td><div class="img-title"><a href="{repo_url}" target="_blank" rel="noopener">{name_esc}</a>'
             f'<button class="btn-verify" type="button" data-target="det-{idx}" aria-expanded="false">Verify</button></div>'
             f'<div class="desc">{desc_esc}</div>'
@@ -637,7 +645,7 @@ footer{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);color
 """.strip()
 
     script_js = """
-(function(){let activeFilter="all";const q=document.getElementById("q"),countEl=document.getElementById("result-count"),toolbar=document.querySelector(".toolbar"),tbody=document.getElementById("rows");let rows=null;function getRows(){return rows||(rows=tbody.querySelectorAll("tr.img-row"))}function apply(){const term=(q.value||"").trim().toLowerCase(),list=getRows();let shown=0;for(let i=0;i<list.length;i++){const tr=list[i],detBtn=tr.querySelector(".btn-verify"),det=detBtn?document.getElementById(detBtn.dataset.target):null;let ok=true;if(term&&!(tr.dataset.name.includes(term)||tr.dataset.desc.includes(term)))ok=false;if(activeFilter==="passing"&&tr.dataset.ci!=="success")ok=false;if(activeFilter==="signed"&&tr.dataset.signed!=="1")ok=false;if(activeFilter==="multi"&&tr.dataset.multi!=="1")ok=false;if(activeFilter==="zero"&&tr.dataset.zero!=="1")ok=false;tr.hidden=!ok;if(ok)shown+=1;if(!ok&&det){det.hidden=true;if(detBtn)detBtn.setAttribute("aria-expanded","false")}}if(countEl)countEl.textContent="Showing "+shown+" of "+list.length+" repositories"}q.addEventListener("input",apply);document.addEventListener("keydown",function(ev){if(ev.key==="/"&&document.activeElement!==q&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey){const tag=(document.activeElement&&document.activeElement.tagName)||"";if(tag!=="INPUT"&&tag!=="TEXTAREA"){ev.preventDefault();q.focus()}}else if(ev.key==="Escape"&&document.activeElement===q&&q.value){q.value="";apply()}});toolbar.addEventListener("click",function(ev){const btn=ev.target.closest(".chip");if(!btn)return;toolbar.querySelectorAll(".chip").forEach(function(c){c.classList.remove("active")});btn.classList.add("active");activeFilter=btn.dataset.filter;apply()});tbody.addEventListener("click",function(ev){const vBtn=ev.target.closest(".btn-verify");if(vBtn){const det=document.getElementById(vBtn.dataset.target);if(!det)return;const next=!det.hidden;det.hidden=next;vBtn.setAttribute("aria-expanded",String(!next));return}const cBtn=ev.target.closest(".btn-copy");if(cBtn){const box=cBtn.closest(".detail-head");const pre=box&&box.nextElementSibling;const code=pre?pre.querySelector("code"):null;if(!code)return;const text=code.textContent||"";const done=function(){cBtn.textContent="Copied";cBtn.classList.add("copied");window.setTimeout(function(){cBtn.textContent="Copy";cBtn.classList.remove("copied")},1600)};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done).catch(function(){})}})})();
+(function(){let activeFilter="all";const q=document.getElementById("q"),countEl=document.getElementById("result-count"),toolbar=document.querySelector(".toolbar"),tbody=document.getElementById("rows");let rows=null;function getRows(){return rows||(rows=tbody.querySelectorAll("tr.img-row"))}function apply(){const term=(q.value||"").trim().toLowerCase(),list=getRows();let shown=0;for(let i=0;i<list.length;i++){const tr=list[i],detBtn=tr.querySelector(".btn-verify"),det=detBtn?document.getElementById(detBtn.dataset.target):null;let ok=true;if(term&&!(tr.dataset.name.includes(term)||tr.dataset.desc.includes(term)))ok=false;if(activeFilter==="passing"&&tr.dataset.ci!=="success")ok=false;if(activeFilter==="signed"&&tr.dataset.signed!=="1")ok=false;if(activeFilter==="multi"&&tr.dataset.multi!=="1")ok=false;if(activeFilter==="zero"&&tr.dataset.zero!=="1")ok=false;if(activeFilter==="oss"&&tr.dataset.oss!=="1")ok=false;tr.hidden=!ok;if(ok)shown+=1;if(!ok&&det){det.hidden=true;if(detBtn)detBtn.setAttribute("aria-expanded","false")}}if(countEl)countEl.textContent="Showing "+shown+" of "+list.length+" repositories"}q.addEventListener("input",apply);document.addEventListener("keydown",function(ev){if(ev.key==="/"&&document.activeElement!==q&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey){const tag=(document.activeElement&&document.activeElement.tagName)||"";if(tag!=="INPUT"&&tag!=="TEXTAREA"){ev.preventDefault();q.focus()}}else if(ev.key==="Escape"&&document.activeElement===q&&q.value){q.value="";apply()}});toolbar.addEventListener("click",function(ev){const btn=ev.target.closest(".chip");if(!btn)return;toolbar.querySelectorAll(".chip").forEach(function(c){c.classList.remove("active")});btn.classList.add("active");activeFilter=btn.dataset.filter;apply()});tbody.addEventListener("click",function(ev){const vBtn=ev.target.closest(".btn-verify");if(vBtn){const det=document.getElementById(vBtn.dataset.target);if(!det)return;const next=!det.hidden;det.hidden=next;vBtn.setAttribute("aria-expanded",String(!next));return}const cBtn=ev.target.closest(".btn-copy");if(cBtn){const box=cBtn.closest(".detail-head");const pre=box&&box.nextElementSibling;const code=pre?pre.querySelector("code"):null;if(!code)return;const text=code.textContent||"";const done=function(){cBtn.textContent="Copied";cBtn.classList.add("copied");window.setTimeout(function(){cBtn.textContent="Copy";cBtn.classList.remove("copied")},1600)};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done).catch(function(){})}})})();
 """.strip()
 
     style_hash = base64.b64encode(hashlib.sha256(style_css.encode("utf-8")).digest()).decode("ascii")
@@ -695,7 +703,8 @@ footer{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);color
         and <strong>SLSA Build L3</strong> provenance, and mirrored with identical multi-arch digests to
         <a href="https://hub.docker.com/u/dgcosenza" target="_blank" rel="noopener">Docker Hub</a>,
         <a href="https://github.com/dgcosenza?tab=packages" target="_blank" rel="noopener">GHCR</a>, and
-        <a href="https://gitlab.com/dgcosenza/containers/container_registry" target="_blank" rel="noopener">GitLab Container Registry</a>.
+        <a href="https://gitlab.com/dgcosenza/containers/container_registry" target="_blank" rel="noopener">GitLab Container Registry</a>
+        (<a href="https://github.com/dgcosenza/dgcosenza/blob/main/IMPACT.md" target="_blank" rel="noopener">Impact &amp; Metrics</a>).
       </p>
     </header>
 
@@ -716,6 +725,7 @@ footer{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);color
       <button class="chip" type="button" data-filter="signed">Signed</button>
       <button class="chip" type="button" data-filter="multi">Multi-Arch</button>
       <button class="chip" type="button" data-filter="zero">0 Fixable CVEs</button>
+      <button class="chip" type="button" data-filter="oss">Pure OSS</button>
       <span id="result-count" class="result-count" aria-live="polite">Showing {summary['total_images']} of {summary['total_images']} repositories</span>
     </div>
 

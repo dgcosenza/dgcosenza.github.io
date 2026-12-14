@@ -147,6 +147,9 @@ class CatalogParserTests(unittest.TestCase):
         self.assertIn('http-equiv="Content-Security-Policy"', rendered)
         self.assertIn("https://dgcosenza.github.io/og-image.png", rendered)
         self.assertIn('class="skip-link"', rendered)
+        self.assertIn('data-oss="1"', rendered)
+        self.assertIn('data-filter="oss"', rendered)
+        self.assertIn("Impact &amp; Metrics", rendered)
 
     def test_csp_hashes_match_inline_assets(self) -> None:
         import base64
