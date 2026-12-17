@@ -65,9 +65,23 @@ jobs:
           for img in cat["images"]:
               slug = img["name"]
               ver = str(img.get("upstream_version") or "").strip()
+              hub_imgs = img.get("hub_images") or []
               if slug == "azerothcore":
                   for s in ("ac-wotlk-worldserver", "ac-wotlk-authserver", "ac-wotlk-db-import"):
                       tasks.append((s, "latest", [ver] if ver else []))
+              elif slug == "harbor":
+                  for s in (
+                      "harbor-core", "harbor-portal", "harbor-jobservice",
+                      "harbor-registry", "harbor-registryctl", "harbor-trivy", "harbor-exporter",
+                  ):
+                      tasks.append((s, "latest", [ver] if ver else []))
+              elif slug == "binfmt":
+                  qtag = f"qemu-{ver}" if ver.startswith("v") else (f"qemu-v{ver}" if ver else "")
+                  tasks.append(("binfmt", "latest", [qtag] if qtag else []))
+              elif len(hub_imgs) > 1:
+                  extra = [ver] if ver and ver != "latest" and "/" not in ver and " " not in ver else []
+                  for s in hub_imgs:
+                      tasks.append((s, "latest", extra))
               elif slug == "mariadb":
                   tasks.append(("mariadb", "latest", ["12.3"]))
                   tasks.append(("mariadb", "11.8", []))
