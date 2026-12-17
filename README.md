@@ -12,6 +12,7 @@
 [![Trivy + Grype: 0 Fixable CVEs](https://img.shields.io/endpoint?url=https%3A%2F%2Fdgcosenza.github.io%2Fbadges%2Fcatalog%2Fcves.json&logo=trivy&logoColor=white)](https://dgcosenza.github.io/)
 [![Supply Chain: Cosign + SLSA L3](https://img.shields.io/endpoint?url=https%3A%2F%2Fdgcosenza.github.io%2Fbadges%2Fcatalog%2Fsupply-chain.json)](https://dgcosenza.github.io/)
 [![OpenSSF Best Practices](https://img.shields.io/endpoint?url=https%3A%2F%2Fdgcosenza.github.io%2Fbadges%2Fcatalog%2Fbest-practices.json)](https://dgcosenza.github.io/)
+[![Rootless Runtime Posture](https://img.shields.io/endpoint?url=https%3A%2F%2Fdgcosenza.github.io%2Fbadges%2Fcatalog%2Frootless.json&logo=linux&logoColor=white)](https://dgcosenza.github.io/)
 [![SBOM: SPDX + CycloneDX](https://img.shields.io/badge/SBOM-SPDX%20%2B%20CycloneDX-0A7BBB?logo=spdx&logoColor=white)](https://dgcosenza.github.io/)
 
 [![Renovate Enabled](https://img.shields.io/badge/renovate-enabled-1A1F6C?logo=renovate&logoColor=white)](https://github.com/dgcosenza/dgcosenza.github.io/blob/main/renovate.json)
@@ -38,6 +39,7 @@ Every hour at minute **17** (and on every push to `main` or manual dispatch), [`
 - **OpenSSF signals:** Live OpenSSF Scorecard score from `api.scorecard.dev` and OpenSSF Best Practices badge level from `bestpractices.dev`, with retries and last-published fallback if a third-party API is briefly unreachable.
 - **Supply-chain attestations:** Cosign keyless OIDC signing status, SPDX & CycloneDX SBOM availability, SLSA Build L3 provenance status, identical Docker Hub, GHCR, and GitLab Container Registry digests (with direct per-image registry links), and one-click copyable pull/verification commands.
 - **Vulnerability posture:** Blocking Trivy + Grype all-severity fixable CVE gate (`0` fixable findings of any severity) and count of tracked upstream-unfixed advisories.
+- **Runtime privilege posture:** Live inspection of every published OCI image's `config.User` and privilege-drop entrypoints (`rootless`, `drops-privileges`, or `root`), surfaced in the catalog UI, `catalog.json`, and per-image dynamic Shields.io endpoints (`badges/<image>/rootless.json`).
 - **Licenses & governance:** Verified `packaging: MIT` and upstream SPDX licenses.
 
 ## Quality & Security Gates

@@ -30,6 +30,166 @@ PREVIOUS_CATALOG_URL = "https://dgcosenza.github.io/catalog.json"
 # Completed-run conclusions that are a real verdict on the build. Cancelled or
 # skipped runs (e.g. superseded by a newer push) say nothing about image health.
 FINAL_CONCLUSIONS = {"success", "failure", "timed_out", "startup_failure", "action_required"}
+VALID_RUNTIME_MODES = ("rootless", "drops-privileges", "root")
+PRIV_DROP_RE = re.compile(
+    r"\b(setpriv|gosu|su-exec|runuser|s6-setuidgid)\b"
+    r"|chroot\s+--userspec\b"
+    r"|spawn-fcgi\b[^\n]*-u\s+(?!root\b|0\b)\S+",
+    re.IGNORECASE,
+)
+CONF_USER_RE = re.compile(
+    r"^\s*(?:user\s+(?!root\b|0\b)([a-z_][a-z0-9_-]*)\s*;|username:\s*\"?(?!root\b|0\b)([a-z_][a-z0-9_-]*)\"?)",
+    re.IGNORECASE | re.MULTILINE,
+)
+
+
+def short_runtime_user(user: str) -> str:
+    """Compact OCI User string for crisp badge/pill rendering."""
+    u = (user or "").strip()
+    if not u:
+        return ""
+    if ":" in u:
+        left, right = u.split(":", 1)
+        if not (left.isdigit() and right.isdigit()):
+            if left == right or len(u) > 14:
+                return left
+    return u
+
+
+def _fetch_ghcr_oci_config(repo: str, digest_or_tag: str, attempts: int = 3) -> dict[str, Any] | None:
+    """Fetch the linux/amd64 (or first linux) OCI image config JSON anonymously from GHCR."""
+    tok_url = f"https://ghcr.io/token?service=ghcr.io&scope=repository:{urllib.parse.quote(repo, safe='/')}:pull"
+    accept = ", ".join([
+        "application/vnd.oci.image.index.v1+json",
+        "application/vnd.docker.distribution.manifest.list.v2+json",
+        "application/vnd.oci.image.manifest.v1+json",
+        "application/vnd.docker.distribution.manifest.v2+json",
+    ])
+    for attempt in range(1, max(1, attempts) + 1):
+        try:
+            tok_data = http_get_json(tok_url, timeout=15, attempts=1)
+            reg_tok = (tok_data or {}).get("token") if isinstance(tok_data, dict) else None
+            if not reg_tok:
+                raise OSError("missing ghcr token")
+            m_req = urllib.request.Request(
+                f"https://ghcr.io/v2/{repo}/manifests/{digest_or_tag}",
+                headers={"Authorization": f"Bearer {reg_tok}", "Accept": accept, "User-Agent": USER_AGENT},
+            )
+            with urllib.request.urlopen(m_req, timeout=15) as resp:
+                manifest = json.loads(resp.read().decode("utf-8"))
+            if isinstance(manifest.get("manifests"), list):
+                chosen = None
+                for sub in manifest["manifests"]:
+                    plat = sub.get("platform") or {}
+                    if plat.get("os") == "linux" and plat.get("architecture") == "amd64":
+                        chosen = sub.get("digest")
+                        break
+                if not chosen:
+                    for sub in manifest["manifests"]:
+                        plat = sub.get("platform") or {}
+                        if plat.get("os") == "linux":
+                            chosen = sub.get("digest")
+                            break
+                if not chosen:
+                    return None
+                sub_req = urllib.request.Request(
+                    f"https://ghcr.io/v2/{repo}/manifests/{chosen}",
+                    headers={"Authorization": f"Bearer {reg_tok}", "Accept": accept, "User-Agent": USER_AGENT},
+                )
+                with urllib.request.urlopen(sub_req, timeout=15) as resp:
+                    manifest = json.loads(resp.read().decode("utf-8"))
+            cfg_dig = (manifest.get("config") or {}).get("digest")
+            if not cfg_dig:
+                return None
+            cfg_req = urllib.request.Request(
+                f"https://ghcr.io/v2/{repo}/blobs/{cfg_dig}",
+                headers={"Authorization": f"Bearer {reg_tok}", "User-Agent": USER_AGENT},
+            )
+            with urllib.request.urlopen(cfg_req, timeout=15) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError):
+            if attempt < attempts:
+                time.sleep(attempt)
+    return None
+
+
+def classify_runtime_posture(
+    owner: str,
+    repo_name: str,
+    hub_slug: str,
+    ghcr_digest: str,
+    token: str | None,
+    prev: dict[str, Any] | None = None,
+) -> tuple[str, str]:
+    """Determine runtime privilege posture from the live OCI config and repo entrypoints."""
+    prev = prev or {}
+    tag_or_dig = ghcr_digest.split("@", 1)[1] if "@" in ghcr_digest else "latest"
+    oci_cfg = _fetch_ghcr_oci_config(f"{owner}/{hub_slug}", tag_or_dig)
+    if not isinstance(oci_cfg, dict):
+        prev_mode = str(prev.get("runtime_mode") or "")
+        prev_user = str(prev.get("runtime_user") or "")
+        if prev_mode in VALID_RUNTIME_MODES:
+            return prev_mode, prev_user
+        return "root", "root"
+
+    cfg = oci_cfg.get("config") or {}
+    oci_user = str(cfg.get("User") or "").strip()
+    if oci_user and oci_user.lower() not in ("0", "root", "0:0", "root:root"):
+        return "rootless", oci_user
+
+    env_list = [str(e) for e in (cfg.get("Env") or [])]
+    cmd_list = [str(c) for c in (cfg.get("Cmd") or [])]
+    for env in env_list:
+        if env.startswith("DNSMASQ_USER="):
+            val = env.split("=", 1)[1].strip()
+            if val and val.lower() not in ("0", "root"):
+                return "drops-privileges", val
+        if env.startswith("APACHE_RUN_USER="):
+            val = env.split("=", 1)[1].strip()
+            if val and val.lower() not in ("0", "root"):
+                return "drops-privileges", val
+    if any("apache2-foreground" in c for c in cmd_list):
+        return "drops-privileges", "www-data"
+
+    # Inspect entrypoint scripts & daemon configs in the repository for explicit privilege drop
+    full_name = f"{owner}/{repo_name}"
+    tree_resp = http_get_json(f"{API_BASE}/repos/{full_name}/git/trees/main?recursive=1", token=token, attempts=2)
+    candidates: list[str] = []
+    if isinstance(tree_resp, dict):
+        for entry in tree_resp.get("tree") or []:
+            if entry.get("type") != "blob":
+                continue
+            p = str(entry.get("path") or "")
+            if p.startswith((".github/", "tests/")):
+                continue
+            bn = p.split("/")[-1].lower()
+            if (
+                "entrypoint" in bn
+                or bn == "init.sh"
+                or bn.endswith(".conf") and (p.startswith(("defaults/", "config/")))
+            ):
+                candidates.append(p)
+    for rel_path in candidates[:6]:
+        fresp = http_get_json(
+            f"{API_BASE}/repos/{full_name}/contents/{urllib.parse.quote(rel_path)}",
+            token=token,
+            attempts=2,
+        )
+        if not (isinstance(fresp, dict) and fresp.get("content")):
+            continue
+        try:
+            txt = base64.b64decode(fresp["content"]).decode("utf-8", errors="ignore")
+        except Exception:
+            continue
+        if rel_path.endswith(".conf"):
+            m = CONF_USER_RE.search(txt)
+            if m:
+                dropped = m.group(1) or m.group(2) or "non-root"
+                return "drops-privileges", dropped
+        elif PRIV_DROP_RE.search(txt):
+            return "drops-privileges", "non-root"
+
+    return "root", "root"
 
 
 def load_forbidden_regex() -> re.Pattern[str] | None:
@@ -347,6 +507,9 @@ def fetch_repo_record(owner: str, repo: dict[str, Any], token: str | None) -> di
             or fallback_gl_url
         )
     gitlab_url = gitlab_urls.get(hub_slug) or prev.get("gitlab_url") or fallback_gl_url
+    runtime_mode, runtime_user = classify_runtime_posture(
+        owner, name, hub_slug, sanitize_text(parsed.get("ghcr_digest")), token, prev
+    )
 
     return {
         "name": slug,
@@ -393,6 +556,8 @@ def fetch_repo_record(owner: str, repo: dict[str, Any], token: str | None) -> di
         "bestpractices_id": bp_id,
         "bestpractices_level": bp_level,
         "bestpractices_url": f"{BEST_PRACTICES_BASE}/en/projects/{bp_id}" if bp_id else "",
+        "runtime_mode": runtime_mode,
+        "runtime_user": sanitize_text(runtime_user),
     }
 
 
@@ -532,6 +697,26 @@ def render_html(catalog: dict[str, Any]) -> str:
         size_line = ", ".join(f"{html.escape(str(k))}: {html.escape(str(v))} MB" for k, v in sizes.items())
         size_sub = f'<span class="sub">{size_line}</span>' if size_line else ""
         bdate = html.escape(item["build_date"] or "—")
+        rt_mode = str(item.get("runtime_mode") or "root")
+        rt_user = str(item.get("runtime_user") or "")
+        rt_short = short_runtime_user(rt_user)
+        if rt_mode == "rootless":
+            rt_lbl = f"Rootless ({rt_short})" if rt_short else "Rootless"
+            rt_pill = (
+                f'<div class="sub"><span class="pill ok" '
+                f'title="Runs natively as non-root OCI user {html.escape(rt_user or "non-root")}">'
+                f'{html.escape(rt_lbl)}</span></div>'
+            )
+        elif rt_mode == "drops-privileges":
+            rt_pill = (
+                '<div class="sub"><span class="pill info" '
+                'title="Starts as root for init/bind, drops privileges to non-root">Drops privs</span></div>'
+            )
+        else:
+            rt_pill = (
+                '<div class="sub"><span class="pill warn" '
+                'title="Requires root privileges at runtime">Root</span></div>'
+            )
 
         hub_imgs = item.get("hub_images") or []
         gl_urls_map = item.get("gitlab_urls") if isinstance(item.get("gitlab_urls"), dict) else {}
@@ -562,13 +747,13 @@ def render_html(catalog: dict[str, Any]) -> str:
             f'<tr class="img-row" data-name="{name_esc.lower()}" data-desc="{desc_esc.lower()}" '
             f'data-ci="{html.escape(ci)}" data-signed="{"1" if item["signed"] else "0"}" '
             f'data-multi="{"1" if multi else "0"}" data-zero="{"1" if zero_fix else "0"}" '
-            f'data-oss="{"1" if is_oss else "0"}">'
+            f'data-oss="{"1" if is_oss else "0"}" data-runtime="{html.escape(rt_mode)}">'
             f'<td><div class="img-title"><a href="{repo_url}" target="_blank" rel="noopener">{name_esc}</a>'
             f'<button class="btn-verify" type="button" data-target="det-{idx}" aria-expanded="false">Verify</button></div>'
             f'<div class="desc">{desc_esc}</div>'
             f'<div class="links">{hub_link_html} · {ghcr_link_html} · {gl_link_html} · '
             f'<a href="{rel_url}" target="_blank" rel="noopener">Releases{(" (" + html.escape(item["release_tag"]) + ")") if item["release_tag"] else ""}</a></div></td>'
-            f'<td><div class="mono">{ver_esc}</div><div class="sub">{deb_esc}</div><div class="sub nowrap">Built {bdate}</div></td>'
+            f'<td><div class="mono">{ver_esc}</div><div class="sub">{deb_esc}</div><div class="sub nowrap">Built {bdate}</div>{rt_pill}</td>'
             f'<td><div class="mono">{html.escape(arch_short)}</div>{size_sub}</td>'
             f'<td>{ci_badge}</td><td>{cve_html}</td>'
             f'<td class="wrap-pills">{supply_html}</td>'
@@ -601,7 +786,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 header{margin-bottom:1.75rem}
 h1{margin:0 0 .4rem;font-size:1.85rem;letter-spacing:-.02em}
 .lead{margin:0;color:var(--muted);max-width:78ch}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:.85rem;margin:1.5rem 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.85rem;margin:1.5rem 0}
 .kpi{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.95rem 1.1rem}
 .kpi-num{font-size:1.6rem;font-weight:700;letter-spacing:-.02em}
 .kpi-lbl{font-size:.82rem;color:var(--muted);margin-top:.15rem}
@@ -645,7 +830,7 @@ footer{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);color
 """.strip()
 
     script_js = """
-(function(){let activeFilter="all";const q=document.getElementById("q"),countEl=document.getElementById("result-count"),toolbar=document.querySelector(".toolbar"),tbody=document.getElementById("rows");let rows=null;function getRows(){return rows||(rows=tbody.querySelectorAll("tr.img-row"))}function apply(){const term=(q.value||"").trim().toLowerCase(),list=getRows();let shown=0;for(let i=0;i<list.length;i++){const tr=list[i],detBtn=tr.querySelector(".btn-verify"),det=detBtn?document.getElementById(detBtn.dataset.target):null;let ok=true;if(term&&!(tr.dataset.name.includes(term)||tr.dataset.desc.includes(term)))ok=false;if(activeFilter==="passing"&&tr.dataset.ci!=="success")ok=false;if(activeFilter==="signed"&&tr.dataset.signed!=="1")ok=false;if(activeFilter==="multi"&&tr.dataset.multi!=="1")ok=false;if(activeFilter==="zero"&&tr.dataset.zero!=="1")ok=false;if(activeFilter==="oss"&&tr.dataset.oss!=="1")ok=false;tr.hidden=!ok;if(ok)shown+=1;if(!ok&&det){det.hidden=true;if(detBtn)detBtn.setAttribute("aria-expanded","false")}}if(countEl)countEl.textContent="Showing "+shown+" of "+list.length+" repositories"}q.addEventListener("input",apply);document.addEventListener("keydown",function(ev){if(ev.key==="/"&&document.activeElement!==q&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey){const tag=(document.activeElement&&document.activeElement.tagName)||"";if(tag!=="INPUT"&&tag!=="TEXTAREA"){ev.preventDefault();q.focus()}}else if(ev.key==="Escape"&&document.activeElement===q&&q.value){q.value="";apply()}});toolbar.addEventListener("click",function(ev){const btn=ev.target.closest(".chip");if(!btn)return;toolbar.querySelectorAll(".chip").forEach(function(c){c.classList.remove("active")});btn.classList.add("active");activeFilter=btn.dataset.filter;apply()});tbody.addEventListener("click",function(ev){const vBtn=ev.target.closest(".btn-verify");if(vBtn){const det=document.getElementById(vBtn.dataset.target);if(!det)return;const next=!det.hidden;det.hidden=next;vBtn.setAttribute("aria-expanded",String(!next));return}const cBtn=ev.target.closest(".btn-copy");if(cBtn){const box=cBtn.closest(".detail-head");const pre=box&&box.nextElementSibling;const code=pre?pre.querySelector("code"):null;if(!code)return;const text=code.textContent||"";const done=function(){cBtn.textContent="Copied";cBtn.classList.add("copied");window.setTimeout(function(){cBtn.textContent="Copy";cBtn.classList.remove("copied")},1600)};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done).catch(function(){})}})})();
+(function(){let activeFilter="all";const q=document.getElementById("q"),countEl=document.getElementById("result-count"),toolbar=document.querySelector(".toolbar"),tbody=document.getElementById("rows");let rows=null;function getRows(){return rows||(rows=tbody.querySelectorAll("tr.img-row"))}function apply(){const term=(q.value||"").trim().toLowerCase(),list=getRows();let shown=0;for(let i=0;i<list.length;i++){const tr=list[i],detBtn=tr.querySelector(".btn-verify"),det=detBtn?document.getElementById(detBtn.dataset.target):null;let ok=true;if(term&&!(tr.dataset.name.includes(term)||tr.dataset.desc.includes(term)))ok=false;if(activeFilter==="passing"&&tr.dataset.ci!=="success")ok=false;if(activeFilter==="signed"&&tr.dataset.signed!=="1")ok=false;if(activeFilter==="multi"&&tr.dataset.multi!=="1")ok=false;if(activeFilter==="zero"&&tr.dataset.zero!=="1")ok=false;if(activeFilter==="oss"&&tr.dataset.oss!=="1")ok=false;if(activeFilter==="rootless"&&tr.dataset.runtime!=="rootless")ok=false;tr.hidden=!ok;if(ok)shown+=1;if(!ok&&det){det.hidden=true;if(detBtn)detBtn.setAttribute("aria-expanded","false")}}if(countEl)countEl.textContent="Showing "+shown+" of "+list.length+" repositories"}q.addEventListener("input",apply);document.addEventListener("keydown",function(ev){if(ev.key==="/"&&document.activeElement!==q&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey){const tag=(document.activeElement&&document.activeElement.tagName)||"";if(tag!=="INPUT"&&tag!=="TEXTAREA"){ev.preventDefault();q.focus()}}else if(ev.key==="Escape"&&document.activeElement===q&&q.value){q.value="";apply()}});toolbar.addEventListener("click",function(ev){const btn=ev.target.closest(".chip");if(!btn)return;toolbar.querySelectorAll(".chip").forEach(function(c){c.classList.remove("active")});btn.classList.add("active");activeFilter=btn.dataset.filter;apply()});tbody.addEventListener("click",function(ev){const vBtn=ev.target.closest(".btn-verify");if(vBtn){const det=document.getElementById(vBtn.dataset.target);if(!det)return;const next=!det.hidden;det.hidden=next;vBtn.setAttribute("aria-expanded",String(!next));return}const cBtn=ev.target.closest(".btn-copy");if(cBtn){const box=cBtn.closest(".detail-head");const pre=box&&box.nextElementSibling;const code=pre?pre.querySelector("code"):null;if(!code)return;const text=code.textContent||"";const done=function(){cBtn.textContent="Copied";cBtn.classList.add("copied");window.setTimeout(function(){cBtn.textContent="Copy";cBtn.classList.remove("copied")},1600)};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done).catch(function(){})}})})();
 """.strip()
 
     style_hash = base64.b64encode(hashlib.sha256(style_css.encode("utf-8")).digest()).decode("ascii")
@@ -716,6 +901,7 @@ footer{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);color
       <div class="kpi"><div class="kpi-num">{summary['signed_images']}</div><div class="kpi-lbl">Cosign OIDC Signed</div></div>
       <div class="kpi"><div class="kpi-num">{summary['multi_arch_images']}</div><div class="kpi-lbl">Multi-Arch (amd64 + arm64)</div></div>
       <div class="kpi"><div class="kpi-num">{summary['best_practices_passing']}</div><div class="kpi-lbl">OpenSSF Best Practices Passing</div></div>
+      <div class="kpi"><div class="kpi-num">{summary.get('rootless_images', 0)} / {summary['total_images']}</div><div class="kpi-lbl">Native Rootless (+{summary.get('drops_privileges_images', 0)} drop privs)</div></div>
     </section>
 
     <div class="toolbar">
@@ -725,6 +911,7 @@ footer{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);color
       <button class="chip" type="button" data-filter="signed">Signed</button>
       <button class="chip" type="button" data-filter="multi">Multi-Arch</button>
       <button class="chip" type="button" data-filter="zero">0 Fixable CVEs</button>
+      <button class="chip" type="button" data-filter="rootless">Rootless</button>
       <button class="chip" type="button" data-filter="oss">Pure OSS</button>
       <span id="result-count" class="result-count" aria-live="polite">Showing {summary['total_images']} of {summary['total_images']} repositories</span>
     </div>
@@ -967,6 +1154,9 @@ def main() -> int:
         "best_practices_passing": sum(
             1 for i in images if i["bestpractices_level"] in ("passing", "silver", "gold")
         ),
+        "rootless_images": sum(1 for i in images if i.get("runtime_mode") == "rootless"),
+        "drops_privileges_images": sum(1 for i in images if i.get("runtime_mode") == "drops-privileges"),
+        "root_images": sum(1 for i in images if i.get("runtime_mode") == "root"),
         "rebuilds_running": sum(1 for i in images if i["ci_rebuild_running"]),
     }
 
@@ -1064,6 +1254,8 @@ def write_badges(out_dir: pathlib.Path, catalog: dict) -> None:
     signed = int(summary.get("signed_images") or 0)
     slsa = int(summary.get("slsa_images") or 0)
     bp_passing = int(summary.get("best_practices_passing") or 0)
+    rootless_cnt = int(summary.get("rootless_images") or 0)
+    drops_cnt = int(summary.get("drops_privileges_images") or 0)
 
     def _emit(path: pathlib.Path, label: str, message: str, color: str) -> None:
         payload = {
@@ -1104,6 +1296,13 @@ def write_badges(out_dir: pathlib.Path, catalog: dict) -> None:
         "OpenSSF Best Practices",
         f"{bp_passing}/{total} passing",
         "brightgreen" if total > 0 and bp_passing == total else "yellowgreen",
+    )
+    non_root_cnt = rootless_cnt + drops_cnt
+    _emit(
+        cat_dir / "rootless.json",
+        "rootless",
+        f"{non_root_cnt}/{total} non-root ({rootless_cnt} native)",
+        "brightgreen" if total > 0 and (non_root_cnt * 10 >= total * 8) else "yellowgreen",
     )
 
     for img in catalog.get("images") or []:
@@ -1150,6 +1349,20 @@ def write_badges(out_dir: pathlib.Path, catalog: dict) -> None:
         if isinstance(score, (int, float)):
             s_color = "brightgreen" if score >= 8.0 else ("yellowgreen" if score >= 7.0 else "yellow")
             _emit(idir / "scorecard.json", "OpenSSF Scorecard", f"{score:.1f} / 10", s_color)
+
+        rt_mode = str(img.get("runtime_mode") or "root")
+        rt_user = short_runtime_user(str(img.get("runtime_user") or ""))
+        if rt_mode == "rootless":
+            _emit(
+                idir / "rootless.json",
+                "rootless",
+                f"yes ({rt_user})" if rt_user else "yes",
+                "brightgreen",
+            )
+        elif rt_mode == "drops-privileges":
+            _emit(idir / "rootless.json", "rootless", "drops privileges", "007ec6")
+        else:
+            _emit(idir / "rootless.json", "rootless", "no (root)", "fe7d37")
 
 
 if __name__ == "__main__":

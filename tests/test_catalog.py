@@ -210,12 +210,15 @@ class CatalogParserTests(unittest.TestCase):
     def test_write_badges_emits_shields_endpoints(self) -> None:
         catalog = {
             "summary": {
-                "total_images": 1,
-                "total_hub_images": 1,
-                "passing_ci": 1,
-                "zero_fixable_cves": 1,
-                "signed_images": 1,
-                "slsa_images": 1,
+                "total_images": 3,
+                "total_hub_images": 3,
+                "passing_ci": 3,
+                "zero_fixable_cves": 3,
+                "signed_images": 3,
+                "slsa_images": 3,
+                "rootless_images": 1,
+                "drops_privileges_images": 1,
+                "root_images": 1,
             },
             "images": [
                 {
@@ -229,7 +232,37 @@ class CatalogParserTests(unittest.TestCase):
                     "architectures": ["linux/amd64", "linux/arm64"],
                     "base_os": "Debian 13.8 (trixie-slim)",
                     "scorecard_score": 7.3,
-                }
+                    "runtime_mode": "drops-privileges",
+                    "runtime_user": "non-root",
+                },
+                {
+                    "name": "caddy",
+                    "ci_status": "success",
+                    "build_date": "2026-12-13",
+                    "fixable_critical_high": 0,
+                    "signed": True,
+                    "slsa_provenance": True,
+                    "sbom": True,
+                    "architectures": ["linux/amd64", "linux/arm64"],
+                    "base_os": "Debian 13.8 (trixie-slim)",
+                    "scorecard_score": 8.0,
+                    "runtime_mode": "rootless",
+                    "runtime_user": "caddy",
+                },
+                {
+                    "name": "binfmt",
+                    "ci_status": "success",
+                    "build_date": "2026-12-13",
+                    "fixable_critical_high": 0,
+                    "signed": True,
+                    "slsa_provenance": True,
+                    "sbom": True,
+                    "architectures": ["linux/amd64", "linux/arm64"],
+                    "base_os": "scratch",
+                    "scorecard_score": 7.5,
+                    "runtime_mode": "root",
+                    "runtime_user": "root",
+                },
             ],
         }
         with tempfile.TemporaryDirectory() as tmp:
@@ -241,8 +274,26 @@ class CatalogParserTests(unittest.TestCase):
             self.assertEqual(cves["color"], "brightgreen")
             sc = json.loads((out / "badges" / "dosbox" / "supply-chain.json").read_text(encoding="utf-8"))
             self.assertEqual(sc["message"], "Cosign + SLSA L3 + SBOM")
+            rt_drop = json.loads((out / "badges" / "dosbox" / "rootless.json").read_text(encoding="utf-8"))
+            self.assertEqual(rt_drop["message"], "drops privileges")
+            self.assertEqual(rt_drop["color"], "007ec6")
+            rt_yes = json.loads((out / "badges" / "caddy" / "rootless.json").read_text(encoding="utf-8"))
+            self.assertEqual(rt_yes["message"], "yes (caddy)")
+            self.assertEqual(rt_yes["color"], "brightgreen")
+            rt_root = json.loads((out / "badges" / "binfmt" / "rootless.json").read_text(encoding="utf-8"))
+            self.assertEqual(rt_root["message"], "no (root)")
+            self.assertEqual(rt_root["color"], "fe7d37")
+            cat_rt = json.loads((out / "badges" / "catalog" / "rootless.json").read_text(encoding="utf-8"))
+            self.assertEqual(cat_rt["message"], "2/3 non-root (1 native)")
             cat_sum = json.loads((out / "badges" / "catalog" / "summary.json").read_text(encoding="utf-8"))
-            self.assertIn("1 repos", cat_sum["message"])
+            self.assertIn("3 repos", cat_sum["message"])
+
+    def test_short_runtime_user(self) -> None:
+        self.assertEqual(build_catalog.short_runtime_user("1000:1000"), "1000:1000")
+        self.assertEqual(build_catalog.short_runtime_user("65532:65532"), "65532:65532")
+        self.assertEqual(build_catalog.short_runtime_user("mysql:mysql"), "mysql")
+        self.assertEqual(build_catalog.short_runtime_user("stirlingpdfuser:stirlingpdfgroup"), "stirlingpdfuser")
+        self.assertEqual(build_catalog.short_runtime_user("caddy"), "caddy")
 
 
 class VerifyCatalogGateTests(unittest.TestCase):
@@ -258,6 +309,8 @@ class VerifyCatalogGateTests(unittest.TestCase):
             "image_digest": "dgcosenza/example@sha256:1234",
             "gitlab_url": "https://gitlab.com/dgcosenza/containers/container_registry/13089834",
             "gitlab_digest": "registry.gitlab.com/dgcosenza/containers/example@sha256:1234",
+            "runtime_mode": "rootless",
+            "runtime_user": "1000:1000",
         }
         img.update(overrides)
         return {

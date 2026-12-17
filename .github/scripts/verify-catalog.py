@@ -42,6 +42,10 @@ def verify_site(site: pathlib.Path, min_images: int = MIN_IMAGES) -> list[str]:
             errors.append(f"{name}: missing gitlab_url")
         if not img.get("gitlab_digest"):
             errors.append(f"{name}: missing gitlab_digest")
+        if img.get("runtime_mode") not in ("rootless", "drops-privileges", "root"):
+            errors.append(f"{name}: invalid or missing runtime_mode {img.get('runtime_mode')!r}")
+        if (site / "badges").is_dir() and not (site / "badges" / name / "rootless.json").is_file():
+            errors.append(f"{name}: missing badges/{name}/rootless.json")
 
     visible = re.sub(r"<script.*?</script>|<style.*?</style>|<[^>]+>", " ", page, flags=re.S)
     for word in FORBIDDEN_WORDS:
