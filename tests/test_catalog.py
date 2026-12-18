@@ -150,6 +150,10 @@ class CatalogParserTests(unittest.TestCase):
         self.assertIn('data-oss="1"', rendered)
         self.assertIn('data-filter="oss"', rendered)
         self.assertIn("Impact &amp; Metrics", rendered)
+        self.assertIn('class="eco-nav"', rendered)
+        self.assertIn('href="https://www.fnxlabs.net.ar/"', rendered)
+        self.assertIn('href="https://danielcosenza.com/"', rendered)
+        self.assertIn('"affiliation":{"@type":"Organization","name":"FNX Labs","url":"https://www.fnxlabs.net.ar/"}', rendered)
 
     def test_csp_hashes_match_inline_assets(self) -> None:
         import base64

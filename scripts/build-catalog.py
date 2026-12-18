@@ -784,6 +784,9 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 .skip-link:focus{left:0}
 .wrap{max-width:1380px;margin:0 auto;padding:2rem 1.25rem 3rem}
 header{margin-bottom:1.75rem}
+.eco-nav{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-bottom:1rem}
+.eco-link{display:inline-flex;align-items:center;padding:.35rem .75rem;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:.82rem;font-weight:600;line-height:1.25;text-decoration:none;transition:border-color .15s ease,background-color .15s ease}
+.eco-link:hover{border-color:var(--accent);background:var(--surface-2);color:var(--text);text-decoration:none}
 h1{margin:0 0 .4rem;font-size:1.85rem;letter-spacing:-.02em}
 .lead{margin:0;color:var(--muted);max-width:78ch}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.85rem;margin:1.5rem 0}
@@ -825,7 +828,7 @@ tr:last-child td{border-bottom:none}
 pre{margin:0;padding:.65rem .75rem;background:var(--bg);border:1px solid var(--border);border-radius:8px;overflow-x:auto;font-size:.78rem}
 footer{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);color:var(--muted);font-size:.84rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem}
 .lead a,.links a,footer a{text-decoration:underline;text-underline-offset:2px}
-@media (max-width:720px){.wrap{padding:1.25rem .85rem 2.25rem}h1{font-size:1.5rem}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}.search{flex:1 1 100%}.chip{min-height:36px}.result-count{width:100%;margin-left:0}}
+@media (max-width:720px){.wrap{padding:1.25rem .85rem 2.25rem}.eco-link{min-height:36px}h1{font-size:1.5rem}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}.search{flex:1 1 100%}.chip{min-height:36px}.result-count{width:100%;margin-left:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 """.strip()
 
@@ -872,13 +875,21 @@ footer{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);color
   <link rel="canonical" href="https://dgcosenza.github.io/">
   <meta name="theme-color" content="#0b1020" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f8fc" media="(prefers-color-scheme: light)">
-  <script type="application/ld+json">{{"@context":"https://schema.org","@type":"DataCatalog","name":"FNX Labs Container Image Catalog","url":"https://dgcosenza.github.io/","description":"Hardened, daily-rebuilt Debian 13 container images with Cosign OIDC signatures, SLSA Build L3 provenance, SBOMs, and zero fixable CVEs.","license":"https://opensource.org/licenses/MIT","creator":{{"@type":"Person","name":"Daniel G. Cosenza"}}}}</script>
+  <script type="application/ld+json">{{"@context":"https://schema.org","@type":"DataCatalog","name":"FNX Labs Container Image Catalog","url":"https://dgcosenza.github.io/","description":"Hardened, daily-rebuilt Debian 13 container images with Cosign OIDC signatures, SLSA Build L3 provenance, SBOMs, and zero fixable CVEs.","license":"https://opensource.org/licenses/MIT","creator":{{"@type":"Person","name":"Daniel G. Cosenza","url":"https://danielcosenza.com/","affiliation":{{"@type":"Organization","name":"FNX Labs","url":"https://www.fnxlabs.net.ar/"}},"sameAs":["https://danielcosenza.com/","https://www.fnxlabs.net.ar/","https://github.com/dgcosenza","https://hub.docker.com/u/dgcosenza","https://gitlab.com/dgcosenza/containers/container_registry"]}}}}</script>
   <style>{style_css}</style>
 </head>
 <body>
   <a class="skip-link" href="#catalog">Skip to catalog</a>
   <div class="wrap">
     <header>
+      <nav class="eco-nav" aria-label="FNX Labs Ecosystem">
+        <a class="eco-link" href="https://www.fnxlabs.net.ar/" target="_blank" rel="noopener">FNX Labs</a>
+        <a class="eco-link" href="https://danielcosenza.com/" target="_blank" rel="noopener">Engineering Blog</a>
+        <a class="eco-link" href="https://github.com/dgcosenza" target="_blank" rel="noopener">GitHub</a>
+        <a class="eco-link" href="https://hub.docker.com/u/dgcosenza" target="_blank" rel="noopener">Docker Hub</a>
+        <a class="eco-link" href="https://github.com/dgcosenza?tab=packages" target="_blank" rel="noopener">GHCR</a>
+        <a class="eco-link" href="https://gitlab.com/dgcosenza/containers/container_registry" target="_blank" rel="noopener">GitLab Registry</a>
+      </nav>
       <h1>FNX Labs Container Image Catalog</h1>
       <p class="lead">
         Hardened, daily-rebuilt Debian 13 (<code>trixie-slim</code>) container images maintained by
@@ -936,7 +947,7 @@ footer{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);color
     </main>
 
     <footer>
-      <div>Maintained by <strong>Daniel G. Cosenza from FNX Labs</strong> · Packaging licensed under MIT</div>
+      <div>Maintained by <strong>Daniel G. Cosenza</strong> from <a href="https://www.fnxlabs.net.ar/" target="_blank" rel="noopener">FNX Labs</a> · <a href="https://danielcosenza.com/" target="_blank" rel="noopener">danielcosenza.com</a> · Packaging licensed under MIT</div>
       <div>Snapshot {gen_at}{rebuild_note} · <a href="catalog.json">catalog.json</a> · <a href=".well-known/security.txt">security.txt</a> · <a href="https://github.com/dgcosenza/dgcosenza.github.io">Source</a></div>
     </footer>
   </div>
