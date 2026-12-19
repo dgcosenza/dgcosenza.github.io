@@ -799,12 +799,12 @@ h1{margin:0 0 .4rem;font-size:1.85rem;letter-spacing:-.02em}
 .chip.active{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
 .table-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow-x:auto;contain:layout style}
 table{width:100%;border-collapse:collapse;font-size:.9rem}
-th,td{padding:.8rem .85rem;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+th,td{padding:.7rem .55rem;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
 th{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:var(--surface-2);white-space:nowrap}
 tr:last-child td{border-bottom:none}
 .img-row:nth-of-type(n+12){content-visibility:auto;contain-intrinsic-size:auto 96px}
 .img-title{display:flex;align-items:center;gap:.5rem;font-weight:600;font-size:.98rem}
-.desc{color:var(--muted);font-size:.82rem;margin-top:.15rem;max-width:40ch}
+.desc{color:var(--muted);font-size:.82rem;margin-top:.15rem;max-width:30ch}
 .links{font-size:.78rem;color:var(--muted);margin-top:.25rem}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.84rem}
 .sub{display:block;font-size:.76rem;color:var(--muted);margin-top:.15rem}
@@ -816,7 +816,7 @@ tr:last-child td{border-bottom:none}
 .pill.info{background:var(--info-bg);color:var(--info-fg)}
 .pill.accent{background:var(--acc-bg);color:var(--acc-fg)}
 .pill.muted{background:var(--muted-bg);color:var(--muted)}
-.wrap-pills{min-width:145px}
+.wrap-pills{min-width:115px}
 .btn-verify,.btn-copy{padding:.2rem .55rem;border-radius:6px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:.74rem;cursor:pointer}
 .btn-verify:hover,.btn-copy:hover{border-color:var(--accent)}
 .btn-copy.copied{background:var(--ok-bg);color:var(--ok-fg);border-color:var(--ok-fg)}
