@@ -29,6 +29,8 @@ Central status, version, Cosign signature, SLSA Build L3 provenance, OpenSSF Sco
 - **Docker Hub Namespace:** <https://hub.docker.com/u/dgcosenza> (`dgcosenza/<image>`)
 - **GitHub Container Registry (GHCR):** <https://github.com/dgcosenza?tab=packages> (`ghcr.io/dgcosenza/<image>`)
 - **GitLab Container Registry:** <https://gitlab.com/dgcosenza/containers/container_registry> (`registry.gitlab.com/dgcosenza/containers/<image>`)
+- **FNX Labs:** <https://www.fnxlabs.net.ar/>
+- **Website:** <https://danielcosenza.com/>
 
 ## What It Publishes
 
