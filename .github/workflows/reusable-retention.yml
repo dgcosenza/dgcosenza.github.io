@@ -18,6 +18,11 @@ on:
         required: false
         type: string
         default: 'ghcr,dockerhub'
+      policy_ref:
+        description: 'Git ref or commit SHA of dgcosenza/dgcosenza.github.io to load policy/script from'
+        required: false
+        type: string
+        default: 'main'
     secrets:
       DOCKERHUB_USERNAME:
         required: false
@@ -46,7 +51,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: dgcosenza/dgcosenza.github.io
-          ref: ${{ github.workflow_sha }}
+          ref: ${{ inputs.policy_ref }}
           path: .retention-engine
           persist-credentials: false
           sparse-checkout: |
