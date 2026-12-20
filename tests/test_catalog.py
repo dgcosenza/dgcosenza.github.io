@@ -153,6 +153,10 @@ class CatalogParserTests(unittest.TestCase):
         self.assertIn('class="eco-nav"', rendered)
         self.assertIn('href="https://www.fnxlabs.net.ar/"', rendered)
         self.assertIn('href="https://danielcosenza.com/"', rendered)
+        self.assertIn('id="retention-policy"', rendered)
+        self.assertIn('href="#retention-policy"', rendered)
+        self.assertIn('href="retention-policy.json"', rendered)
+        self.assertIn("30 days", rendered)
         self.assertIn('"affiliation":{"@type":"Organization","name":"FNX Labs","url":"https://www.fnxlabs.net.ar/"}', rendered)
 
     def test_csp_hashes_match_inline_assets(self) -> None:
@@ -291,6 +295,9 @@ class CatalogParserTests(unittest.TestCase):
             self.assertEqual(cat_rt["message"], "2/3 non-root (1 native)")
             cat_sum = json.loads((out / "badges" / "catalog" / "summary.json").read_text(encoding="utf-8"))
             self.assertIn("3 repos", cat_sum["message"])
+            cat_ret = json.loads((out / "badges" / "catalog" / "retention.json").read_text(encoding="utf-8"))
+            self.assertEqual(cat_ret["label"], "retention policy")
+            self.assertIn("30d snapshots", cat_ret["message"])
 
     def test_short_runtime_user(self) -> None:
         self.assertEqual(build_catalog.short_runtime_user("1000:1000"), "1000:1000")

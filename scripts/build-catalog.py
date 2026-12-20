@@ -27,6 +27,59 @@ SCORECARD_BASE = "https://api.scorecard.dev/projects/github.com"
 BEST_PRACTICES_BASE = "https://www.bestpractices.dev"
 GITLAB_REGISTRY_API = "https://gitlab.com/api/v4/projects/{owner}%2Fcontainers/registry/repositories?per_page=100"
 PREVIOUS_CATALOG_URL = "https://dgcosenza.github.io/catalog.json"
+RETENTION_POLICY_PATH = pathlib.Path(__file__).resolve().parents[1] / "retention-policy.json"
+DEFAULT_RETENTION_POLICY: dict[str, Any] = {
+    "policy_version": "1.0",
+    "effective_date": "2026-12-19",
+    "maintainer": "Daniel G. Cosenza from FNX Labs",
+    "policy_url": "https://dgcosenza.github.io/#retention-policy",
+    "documentation_url": "https://github.com/dgcosenza/dgcosenza.github.io/blob/main/RETENTION.md",
+    "machine_readable_url": "https://dgcosenza.github.io/retention-policy.json",
+    "schedule": {
+        "frequency": "weekly",
+        "cadence": "Sundays 03:00-04:55 UTC",
+        "registries": ["Docker Hub", "GHCR", "GitLab Container Registry"],
+    },
+    "rules": {
+        "floating_and_series_tags": {
+            "retention": "indefinite",
+            "examples": ["latest", "11.8", "12.3", "8.4", "8", "2022-latest", "nightly"],
+        },
+        "upstream_version_tags": {
+            "retention": "current + 2 previous versions per track",
+            "min_age_days": 30,
+            "min_keep_versions": 3,
+        },
+        "daily_dated_snapshots": {
+            "pattern": "*-YYYYMMDD",
+            "max_age_days": 30,
+            "min_keep_per_track": 14,
+        },
+        "commit_sha_tags": {
+            "pattern": "sha-<short>, *-sha-<short>",
+            "max_age_days": 14,
+            "min_keep_per_track": 7,
+        },
+        "untagged_and_orphaned_referrers": {
+            "max_age_days": 14,
+            "protects_live_children_and_signatures": True,
+        },
+        "github_releases_and_sboms": {
+            "retention": "indefinite",
+        },
+    },
+}
+
+
+def load_retention_policy() -> dict[str, Any]:
+    if RETENTION_POLICY_PATH.is_file():
+        try:
+            data = json.loads(RETENTION_POLICY_PATH.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                return data
+        except Exception:
+            pass
+    return json.loads(json.dumps(DEFAULT_RETENTION_POLICY))
 # Completed-run conclusions that are a real verdict on the build. Cancelled or
 # skipped runs (e.g. superseded by a newer push) say nothing about image health.
 FINAL_CONCLUSIONS = {"success", "failure", "timed_out", "startup_failure", "action_required"}
@@ -826,6 +879,16 @@ tr:last-child td{border-bottom:none}
 .detail-label{font-size:.76rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .result-count{font-size:.82rem;color:var(--muted);margin-left:auto;white-space:nowrap}
 pre{margin:0;padding:.65rem .75rem;background:var(--bg);border:1px solid var(--border);border-radius:8px;overflow-x:auto;font-size:.78rem}
+.policy-card{margin-top:1.75rem;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.25rem 1.35rem}
+.policy-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.5rem;margin-bottom:.65rem}
+.policy-head h2{margin:0;font-size:1.15rem;letter-spacing:-.01em}
+.policy-lead{margin:0 0 1rem;color:var(--muted);font-size:.9rem;max-width:92ch}
+.policy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.75rem;margin-bottom:1rem}
+.policy-item{background:var(--surface-2);border:1px solid var(--border);border-radius:9px;padding:.75rem .9rem}
+.policy-title{font-weight:600;font-size:.88rem;margin-bottom:.25rem;display:flex;align-items:center;justify-content:space-between;gap:.4rem}
+.policy-desc{font-size:.81rem;color:var(--muted);margin:0}
+.policy-note{font-size:.82rem;color:var(--muted);margin:0}
+.policy-card a{text-decoration:underline;text-underline-offset:2px}
 footer{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);color:var(--muted);font-size:.84rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem}
 .lead a,.links a,footer a{text-decoration:underline;text-underline-offset:2px}
 @media (max-width:720px){.wrap{padding:1.25rem .85rem 2.25rem}.eco-link{min-height:36px}h1{font-size:1.5rem}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}.search{flex:1 1 100%}.chip{min-height:36px}.result-count{width:100%;margin-left:0}}
@@ -889,6 +952,7 @@ footer{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);color
         <a class="eco-link" href="https://hub.docker.com/u/dgcosenza" target="_blank" rel="noopener">Docker Hub</a>
         <a class="eco-link" href="https://github.com/dgcosenza?tab=packages" target="_blank" rel="noopener">GHCR</a>
         <a class="eco-link" href="https://gitlab.com/dgcosenza/containers/container_registry" target="_blank" rel="noopener">GitLab Registry</a>
+        <a class="eco-link" href="#retention-policy">Retention Policy</a>
       </nav>
       <h1>FNX Labs Container Image Catalog</h1>
       <p class="lead">
@@ -944,11 +1008,42 @@ footer{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);color
         <tbody id="rows">{''.join(rows_html)}</tbody>
       </table>
     </div>
+
+    <section id="retention-policy" class="policy-card" aria-labelledby="retention-heading">
+      <div class="policy-head">
+        <h2 id="retention-heading">Image Retention &amp; Cleanup Policy</h2>
+        <span class="pill info">Weekly cleanup · Sundays 03:00–04:55 UTC</span>
+      </div>
+      <p class="policy-lead">
+        Because every repository rebuilds daily with <code>--no-cache</code> across <strong>Docker Hub</strong>, <strong>GHCR</strong>, and <strong>GitLab Container Registry</strong>, automated weekly cleanup prunes expired historical snapshots while preserving all active tags, rollback floors, multi-arch child manifests, and Cosign/SBOM/SLSA attestations.
+      </p>
+      <div class="policy-grid">
+        <div class="policy-item">
+          <div class="policy-title"><span>Floating &amp; series tags</span><span class="pill ok">Kept forever</span></div>
+          <p class="policy-desc"><code>latest</code>, <code>11.8</code>, <code>12.3</code>, <code>8.4</code>, <code>8</code>, <code>2022-latest</code>, <code>nightly</code> — never deleted; updated daily after passing all security gates.</p>
+        </div>
+        <div class="policy-item">
+          <div class="policy-title"><span>Upstream version tags</span><span class="pill ok">Current + 2 prior</span></div>
+          <p class="policy-desc">Version tags (e.g. <code>35.0.4</code>, <code>2.4.0</code>, <code>qemu-v11.0.2</code>) retain at least the <strong>3 newest versions</strong> per track and minimum <strong>30 days</strong>.</p>
+        </div>
+        <div class="policy-item">
+          <div class="policy-title"><span>Daily dated snapshots</span><span class="pill info">30 days · min 14</span></div>
+          <p class="policy-desc">Date-stamped tags (<code>*-YYYYMMDD</code>) are pruned after <strong>30 days</strong>, always keeping at least the <strong>14 most recent</strong> daily builds per track.</p>
+        </div>
+        <div class="policy-item">
+          <div class="policy-title"><span>Commit SHA &amp; untagged</span><span class="pill info">14 days · min 7</span></div>
+          <p class="policy-desc">Staging tags (<code>sha-*</code>) expire after <strong>14 days</strong> (min 7 kept). Superseded untagged layers &amp; unreferenced referrers expire after <strong>14 days</strong>; live children &amp; signatures are protected.</p>
+        </div>
+      </div>
+      <p class="policy-note">
+        <strong>Consumer guidance:</strong> GitHub Releases (signed checksums, SPDX/CycloneDX SBOMs, and SLSA L3 bundles) are kept <strong>indefinitely</strong>. If you pin by immutable <code>@sha256:</code> digest for more than 30 days without rotating, mirror verified digests to a private registry. Full specification: <a href="https://github.com/dgcosenza/dgcosenza.github.io/blob/main/RETENTION.md" target="_blank" rel="noopener">RETENTION.md</a> · <a href="retention-policy.json">retention-policy.json</a>.
+      </p>
+    </section>
     </main>
 
     <footer>
       <div>Maintained by <strong>Daniel G. Cosenza</strong> from <a href="https://www.fnxlabs.net.ar/" target="_blank" rel="noopener">FNX Labs</a> · <a href="https://danielcosenza.com/" target="_blank" rel="noopener">danielcosenza.com</a> · Packaging licensed under MIT</div>
-      <div>Snapshot {gen_at}{rebuild_note} · <a href="catalog.json">catalog.json</a> · <a href=".well-known/security.txt">security.txt</a> · <a href="https://github.com/dgcosenza/dgcosenza.github.io">Source</a></div>
+      <div>Snapshot {gen_at}{rebuild_note} · <a href="catalog.json">catalog.json</a> · <a href="retention-policy.json">retention-policy.json</a> · <a href="https://github.com/dgcosenza/dgcosenza.github.io/blob/main/RETENTION.md" target="_blank" rel="noopener">Retention Policy</a> · <a href=".well-known/security.txt">security.txt</a> · <a href="https://github.com/dgcosenza/dgcosenza.github.io">Source</a></div>
     </footer>
   </div>
 
@@ -1171,11 +1266,13 @@ def main() -> int:
         "rebuilds_running": sum(1 for i in images if i["ci_rebuild_running"]),
     }
 
+    retention_policy = load_retention_policy()
     catalog = {
         "schema_version": 2,
         "maintainer": "Daniel G. Cosenza from FNX Labs",
         "owner": args.owner,
         "generated_at_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "retention_policy": retention_policy,
         "summary": summary,
         "images": images,
     }
@@ -1184,6 +1281,7 @@ def main() -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / ".nojekyll").write_text("", encoding="utf-8")
     (out_dir / "catalog.json").write_text(json.dumps(catalog, indent=2) + "\n", encoding="utf-8")
+    (out_dir / "retention-policy.json").write_text(json.dumps(retention_policy, indent=2) + "\n", encoding="utf-8")
     write_badges(out_dir, catalog)
     page_html = "\n".join(line.rstrip() for line in render_html(catalog).splitlines()) + "\n"
     (out_dir / "index.html").write_text(page_html, encoding="utf-8")
@@ -1314,6 +1412,12 @@ def write_badges(out_dir: pathlib.Path, catalog: dict) -> None:
         "rootless",
         f"{non_root_cnt}/{total} non-root ({rootless_cnt} native)",
         "brightgreen" if total > 0 and (non_root_cnt * 10 >= total * 8) else "yellowgreen",
+    )
+    _emit(
+        cat_dir / "retention.json",
+        "retention policy",
+        "30d snapshots · latest forever",
+        "0A7BBB",
     )
 
     for img in catalog.get("images") or []:

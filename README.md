@@ -13,6 +13,7 @@
 [![Supply Chain: Cosign + SLSA L3](https://img.shields.io/endpoint?url=https%3A%2F%2Fdgcosenza.github.io%2Fbadges%2Fcatalog%2Fsupply-chain.json)](https://dgcosenza.github.io/)
 [![OpenSSF Best Practices](https://img.shields.io/endpoint?url=https%3A%2F%2Fdgcosenza.github.io%2Fbadges%2Fcatalog%2Fbest-practices.json)](https://dgcosenza.github.io/)
 [![Rootless Runtime Posture](https://img.shields.io/endpoint?url=https%3A%2F%2Fdgcosenza.github.io%2Fbadges%2Fcatalog%2Frootless.json&logo=linux&logoColor=white)](https://dgcosenza.github.io/)
+[![Retention Policy](https://img.shields.io/endpoint?url=https%3A%2F%2Fdgcosenza.github.io%2Fbadges%2Fcatalog%2Fretention.json)](https://dgcosenza.github.io/#retention-policy)
 [![SBOM: SPDX + CycloneDX](https://img.shields.io/badge/SBOM-SPDX%20%2B%20CycloneDX-0A7BBB?logo=spdx&logoColor=white)](https://dgcosenza.github.io/)
 
 [![Renovate Enabled](https://img.shields.io/badge/renovate-enabled-1A1F6C?logo=renovate&logoColor=white)](https://github.com/dgcosenza/dgcosenza.github.io/blob/main/renovate.json)
@@ -26,6 +27,7 @@ Central status, version, Cosign signature, SLSA Build L3 provenance, OpenSSF Sco
 
 - **Live Catalog:** <https://dgcosenza.github.io/>
 - **Machine-Readable JSON:** <https://dgcosenza.github.io/catalog.json>
+- **Retention & Cleanup Policy:** [`RETENTION.md`](https://github.com/dgcosenza/dgcosenza.github.io/blob/main/RETENTION.md) · <https://dgcosenza.github.io/#retention-policy> · [`retention-policy.json`](https://dgcosenza.github.io/retention-policy.json)
 - **Docker Hub Namespace:** <https://hub.docker.com/u/dgcosenza> (`dgcosenza/<image>`)
 - **GitHub Container Registry (GHCR):** <https://github.com/dgcosenza?tab=packages> (`ghcr.io/dgcosenza/<image>`)
 - **GitLab Container Registry:** <https://gitlab.com/dgcosenza/containers/container_registry> (`registry.gitlab.com/dgcosenza/containers/<image>`)
@@ -43,6 +45,7 @@ Every hour at minute **17** (and on every push to `main` or manual dispatch), [`
 - **Vulnerability posture:** Blocking Trivy + Grype all-severity fixable CVE gate (`0` fixable findings of any severity) and count of tracked upstream-unfixed advisories.
 - **Runtime privilege posture:** Live inspection of every published OCI image's `config.User` and privilege-drop entrypoints (`rootless`, `drops-privileges`, or `root`), surfaced in the catalog UI, `catalog.json`, and per-image dynamic Shields.io endpoints (`badges/<image>/rootless.json`).
 - **Licenses & governance:** Verified `packaging: MIT` and upstream SPDX licenses.
+- **Image retention & cleanup:** Automated weekly pruning across **Docker Hub**, **GHCR**, and **GitLab Container Registry** via [`.github/workflows/reusable-retention.yml`](https://github.com/dgcosenza/dgcosenza.github.io/blob/main/.github/workflows/reusable-retention.yml) and [`scripts/registry-cleanup.py`](https://github.com/dgcosenza/dgcosenza.github.io/blob/main/scripts/registry-cleanup.py) — keeping floating/series tags (`latest`, `11.8`, `12.3`, `8.4`, `8`, etc.) and GitHub Releases **forever**, current + 2 previous upstream versions, **30 days** of daily `*-YYYYMMDD` snapshots (min 14 per track), and **14 days** of `sha-*` tags & unreferenced manifests (see [`RETENTION.md`](https://github.com/dgcosenza/dgcosenza.github.io/blob/main/RETENTION.md)).
 
 ## Quality & Security Gates
 

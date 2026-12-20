@@ -1,0 +1,82 @@
+name: Reusable Registry Retention & Cleanup
+
+on:
+  workflow_call:
+    inputs:
+      dry_run:
+        description: 'Preview pruning candidates without deleting tags or versions'
+        required: false
+        type: boolean
+        default: false
+      images:
+        description: 'Optional comma-separated OCI image slugs (defaults to auto-discovery from versions.json)'
+        required: false
+        type: string
+        default: ''
+      registries:
+        description: 'Comma-separated registries to enforce (ghcr,dockerhub)'
+        required: false
+        type: string
+        default: 'ghcr,dockerhub'
+    secrets:
+      DOCKERHUB_USERNAME:
+        required: false
+      DOCKERHUB_TOKEN:
+        required: false
+
+permissions: {}
+
+jobs:
+  retention-cleanup:
+    name: Enforce registry retention policy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout target repository metadata
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            versions.json
+
+      - name: Checkout pinned retention policy and cleanup engine
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: dgcosenza/dgcosenza.github.io
+          ref: ${{ github.workflow_sha }}
+          path: .retention-engine
+          persist-credentials: false
+          sparse-checkout: |
+            retention-policy.json
+            scripts/registry-cleanup.py
+
+      - name: Run deterministic registry retention cleanup
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+          REPO_OWNER: ${{ github.repository_owner }}
+          REPO_NAME: ${{ github.event.repository.name }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          INPUT_IMAGES: ${{ inputs.images }}
+          INPUT_REGISTRIES: ${{ inputs.registries }}
+        run: |
+          set -euo pipefail
+          ARGS=(
+            --owner "${REPO_OWNER}"
+            --repo-name "${REPO_NAME}"
+            --versions-json "versions.json"
+            --policy ".retention-engine/retention-policy.json"
+            --registries "${INPUT_REGISTRIES}"
+          )
+          if [ -n "${INPUT_IMAGES}" ]; then
+            ARGS+=(--images "${INPUT_IMAGES}")
+          fi
+          if [ "${INPUT_DRY_RUN}" != "true" ]; then
+            ARGS+=(--apply)
+          fi
+          python3 .retention-engine/scripts/registry-cleanup.py "${ARGS[@]}"

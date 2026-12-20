@@ -1,0 +1,53 @@
+{
+  "policy_version": "1.0",
+  "effective_date": "2026-12-19",
+  "maintainer": "Daniel G. Cosenza from FNX Labs",
+  "policy_url": "https://dgcosenza.github.io/#retention-policy",
+  "documentation_url": "https://github.com/dgcosenza/dgcosenza.github.io/blob/main/RETENTION.md",
+  "machine_readable_url": "https://dgcosenza.github.io/retention-policy.json",
+  "schedule": {
+    "frequency": "weekly",
+    "cadence": "Sundays 03:00-04:55 UTC",
+    "registries": [
+      "Docker Hub",
+      "GHCR",
+      "GitLab Container Registry"
+    ]
+  },
+  "rules": {
+    "floating_and_series_tags": {
+      "retention": "indefinite",
+      "examples": [
+        "latest",
+        "11.8",
+        "12.3",
+        "8.4",
+        "8",
+        "2022-latest",
+        "nightly"
+      ]
+    },
+    "upstream_version_tags": {
+      "retention": "current + 2 previous versions per track",
+      "min_age_days": 30,
+      "min_keep_versions": 3
+    },
+    "daily_dated_snapshots": {
+      "pattern": "*-YYYYMMDD",
+      "max_age_days": 30,
+      "min_keep_per_track": 14
+    },
+    "commit_sha_tags": {
+      "pattern": "sha-<short>, *-sha-<short>",
+      "max_age_days": 14,
+      "min_keep_per_track": 7
+    },
+    "untagged_and_orphaned_referrers": {
+      "max_age_days": 14,
+      "protects_live_children_and_signatures": true
+    },
+    "github_releases_and_sboms": {
+      "retention": "indefinite"
+    }
+  }
+}
