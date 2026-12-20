@@ -5,6 +5,7 @@ import datetime as dt
 import importlib.util
 import json
 import pathlib
+import sys
 import tempfile
 import unittest
 
@@ -15,6 +16,7 @@ def load_module(name: str, path: pathlib.Path):
     spec = importlib.util.spec_from_file_location(name, path)
     assert spec and spec.loader
     mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod
     spec.loader.exec_module(mod)
     return mod
 
