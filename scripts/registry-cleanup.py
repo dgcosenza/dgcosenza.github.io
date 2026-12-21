@@ -23,12 +23,30 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from collections import deque
 from dataclasses import dataclass, field
 from typing import Any
 
-USER_AGENT = "dgcosenza-registry-retention/1.0"
+USER_AGENT = "dgcosenza-registry-retention/1.1"
 GITHUB_API = "https://api.github.com"
 DOCKERHUB_API = "https://hub.docker.com/v2"
+GHCR_API = "https://ghcr.io"
+
+OCI_ACCEPT_ALL = ", ".join(
+    [
+        "application/vnd.oci.image.index.v1+json",
+        "application/vnd.docker.distribution.manifest.list.v2+json",
+        "application/vnd.oci.image.manifest.v1+json",
+        "application/vnd.docker.distribution.manifest.v2+json",
+    ]
+)
+OCI_INDEX_MEDIA_TYPES = frozenset(
+    {
+        "application/vnd.oci.image.index.v1+json",
+        "application/vnd.docker.distribution.manifest.list.v2+json",
+    }
+)
+NEXT_LINK_RE = re.compile(r'<([^>]+)>\s*;\s*rel="?next"?', re.IGNORECASE)
 
 FLOATING_RE = re.compile(
     r"^(?:latest|latest-[A-Za-z0-9._-]+|[A-Za-z0-9._-]+-latest|nightly|v?\d+(?:\.\d+)?)$"
@@ -85,6 +103,9 @@ class CleanupPlan:
     keep: list[str] = field(default_factory=list)
     prune: list[tuple[str, str]] = field(default_factory=list)
     skipped_reason: str = ""
+    attachments_protected: int = 0
+    attachments_missing: int = 0
+    attachments_restored: int = 0
 
 
 def parse_iso_utc(raw: str | None) -> dt.datetime:
@@ -270,42 +291,280 @@ def http_request(
     return 0, {}, b""
 
 
-def fetch_ghcr_child_digests(owner: str, slug: str, digest: str) -> set[str] | None:
-    """Return child manifest digests referenced by a GHCR OCI index (None on network error)."""
+def is_index_media_type(media_type: str | None) -> bool:
+    if not media_type:
+        return False
+    return media_type.split(";", 1)[0].strip().lower() in OCI_INDEX_MEDIA_TYPES
+
+
+def fetch_ghcr_pull_token(owner: str, slug: str) -> str | None:
+    """Acquire an anonymous GHCR pull bearer token once per package."""
     repo = f"{owner}/{slug}"
-    tok_url = f"https://ghcr.io/token?service=ghcr.io&scope=repository:{urllib.parse.quote(repo, safe='/')}:pull"
+    tok_url = f"{GHCR_API}/token?service=ghcr.io&scope=repository:{urllib.parse.quote(repo, safe='/')}:pull"
     try:
         st, _, raw = http_request(tok_url, timeout=20, attempts=3)
         if st != 200:
             return None
-        reg_tok = json.loads(raw.decode("utf-8")).get("token")
-        if not reg_tok:
-            return None
-        accept = ", ".join(
-            [
-                "application/vnd.oci.image.index.v1+json",
-                "application/vnd.docker.distribution.manifest.list.v2+json",
-                "application/vnd.oci.image.manifest.v1+json",
-                "application/vnd.docker.distribution.manifest.v2+json",
-            ]
-        )
-        st, _, mraw = http_request(
-            f"https://ghcr.io/v2/{repo}/manifests/{digest}",
-            headers={"Authorization": f"Bearer {reg_tok}", "Accept": accept},
+        tok = json.loads(raw.decode("utf-8")).get("token")
+        return str(tok) if tok else None
+    except Exception:
+        return None
+
+
+def _extract_manifest_descriptors(manifest: dict[str, Any]) -> list[tuple[str, str]]:
+    """Return list of (digest, mediaType) descriptors from an OCI index / manifest list."""
+    out: list[tuple[str, str]] = []
+    for sub in manifest.get("manifests") or []:
+        if not isinstance(sub, dict):
+            continue
+        dig = sub.get("digest")
+        if isinstance(dig, str) and dig.startswith("sha256:"):
+            mtype = str(sub.get("mediaType") or "")
+            out.append((dig, mtype))
+    return out
+
+
+def fetch_ghcr_manifest_descriptors(
+    owner: str,
+    slug: str,
+    reference: str,
+    reg_tok: str | None = None,
+    allow_not_found: bool = False,
+) -> tuple[str | None, list[tuple[str, str]]] | None:
+    """Fetch a GHCR manifest/index by digest or tag.
+
+    Returns (docker_content_digest, [(child_digest, media_type), ...]).
+    Returns (None, []) when allow_not_found=True and registry responds HTTP 404.
+    Returns None on any unexpected HTTP status or network/parse error (fail-closed).
+    """
+    tok = reg_tok or fetch_ghcr_pull_token(owner, slug)
+    if not tok:
+        return None
+    repo = f"{owner}/{slug}"
+    try:
+        st, hdrs, mraw = http_request(
+            f"{GHCR_API}/v2/{repo}/manifests/{reference}",
+            headers={"Authorization": f"Bearer {tok}", "Accept": OCI_ACCEPT_ALL},
             timeout=20,
             attempts=3,
         )
+        if st == 404 and allow_not_found:
+            return None, []
         if st != 200:
             return None
+        hdrs_lower = {k.lower(): v for k, v in hdrs.items()}
+        dcd = hdrs_lower.get("docker-content-digest")
+        if not (isinstance(dcd, str) and dcd.startswith("sha256:")):
+            dcd = reference if reference.startswith("sha256:") else None
         manifest = json.loads(mraw.decode("utf-8"))
-        children: set[str] = set()
-        for sub in manifest.get("manifests") or []:
-            dig = sub.get("digest")
-            if isinstance(dig, str) and dig.startswith("sha256:"):
-                children.add(dig)
-        return children
+        return dcd, _extract_manifest_descriptors(manifest)
     except Exception:
         return None
+
+
+def fetch_ghcr_child_digests(owner: str, slug: str, digest: str, reg_tok: str | None = None) -> set[str] | None:
+    """Return child manifest digests referenced by a GHCR OCI index (None on error)."""
+    res = fetch_ghcr_manifest_descriptors(owner, slug, digest, reg_tok=reg_tok, allow_not_found=False)
+    if res is None:
+        return None
+    _, descriptors = res
+    return {dig for dig, _ in descriptors}
+
+
+def fetch_ghcr_native_referrers(
+    owner: str,
+    slug: str,
+    digest: str,
+    reg_tok: str | None = None,
+) -> list[tuple[str, str]] | None:
+    """Query native OCI 1.1 /v2/<repo>/referrers/<digest> endpoint (with Link pagination).
+
+    Returns [] when the registry does not support native referrers (HTTP 404/405/501).
+    Returns None on auth/5xx/network errors so callers fail closed.
+    """
+    tok = reg_tok or fetch_ghcr_pull_token(owner, slug)
+    if not tok:
+        return None
+    repo = f"{owner}/{slug}"
+    url: str | None = f"{GHCR_API}/v2/{repo}/referrers/{digest}"
+    headers = {
+        "Authorization": f"Bearer {tok}",
+        "Accept": "application/vnd.oci.image.index.v1+json",
+    }
+    collected: list[tuple[str, str]] = []
+    seen_urls: set[str] = set()
+    try:
+        for _ in range(50):
+            if not url or url in seen_urls:
+                break
+            seen_urls.add(url)
+            st, hdrs, raw = http_request(url, headers=headers, timeout=20, attempts=3)
+            if st in (404, 405, 501):
+                return collected
+            if st != 200:
+                return None
+            doc = json.loads(raw.decode("utf-8"))
+            collected.extend(_extract_manifest_descriptors(doc))
+            hdrs_lower = {k.lower(): v for k, v in hdrs.items()}
+            link_hdr = hdrs_lower.get("link") or ""
+            m_next = NEXT_LINK_RE.search(link_hdr)
+            if m_next:
+                url = urllib.parse.urljoin(f"{GHCR_API}/", m_next.group(1))
+            else:
+                url = None
+        return collected
+    except Exception:
+        return None
+
+
+def fetch_ghcr_fallback_referrers(
+    owner: str,
+    slug: str,
+    subject_digest: str,
+    reg_tok: str | None = None,
+) -> tuple[str | None, list[tuple[str, str]]] | None:
+    """Query OCI 1.1 fallback referrer tag sha256-<hex> directly on GHCR.
+
+    Returns (fallback_index_digest, [(bundle_digest, media_type), ...]).
+    Returns (None, []) when no fallback tag exists (HTTP 404).
+    Returns None on any unexpected HTTP status or network error (fail-closed).
+    """
+    if not subject_digest.startswith("sha256:"):
+        return None, []
+    fb_tag = f"sha256-{subject_digest.split(':', 1)[1]}"
+    return fetch_ghcr_manifest_descriptors(owner, slug, fb_tag, reg_tok=reg_tok, allow_not_found=True)
+
+
+def ghcr_manifest_exists(
+    owner: str,
+    slug: str,
+    digest: str,
+    reg_tok: str | None = None,
+) -> bool | None:
+    """Check whether a digest currently resolves on GHCR via HEAD."""
+    tok = reg_tok or fetch_ghcr_pull_token(owner, slug)
+    if not tok:
+        return None
+    repo = f"{owner}/{slug}"
+    try:
+        st, _, _ = http_request(
+            f"{GHCR_API}/v2/{repo}/manifests/{digest}",
+            method="HEAD",
+            headers={"Authorization": f"Bearer {tok}", "Accept": OCI_ACCEPT_ALL},
+            timeout=20,
+            attempts=3,
+        )
+        if st == 200:
+            return True
+        if st == 404:
+            return False
+        return None
+    except Exception:
+        return None
+
+
+def list_ghcr_package_versions(
+    owner: str,
+    slug: str,
+    gh_headers: dict[str, str],
+    state: str = "active",
+) -> tuple[list[dict[str, Any]] | None, int, str]:
+    """List all GHCR package versions for a user-owned container package."""
+    versions: list[dict[str, Any]] = []
+    page = 1
+    pkg_enc = urllib.parse.quote(slug, safe="")
+    state_q = f"&state={urllib.parse.quote(state, safe='')}" if state != "active" else ""
+    while True:
+        url = f"{GITHUB_API}/users/{owner}/packages/container/{pkg_enc}/versions?per_page=100&page={page}{state_q}"
+        st, _, body = http_request(url, headers=gh_headers, attempts=3)
+        if st != 200:
+            msg = body.decode("utf-8", errors="ignore")[:180]
+            return None, st, msg
+        chunk = json.loads(body.decode("utf-8"))
+        if not isinstance(chunk, list) or not chunk:
+            break
+        versions.extend(chunk)
+        if len(chunk) < 100:
+            break
+        page += 1
+    return versions, 200, ""
+
+
+def restore_missing_ghcr_attachments(
+    owner: str,
+    slug: str,
+    gh_headers: dict[str, str],
+    reg_tok: str | None,
+    active_digests: set[str],
+    attachment_digests: set[str],
+    apply: bool,
+) -> tuple[int, int, list[str]]:
+    """Audit attachment digests referenced by active retained images and optionally restore 404 ones.
+
+    Returns (missing_count, restored_count, restored_digests).
+    """
+    missing: list[str] = []
+    for dig in sorted(attachment_digests):
+        if dig not in active_digests:
+            missing.append(dig)
+            continue
+        exists = ghcr_manifest_exists(owner, slug, dig, reg_tok=reg_tok)
+        if exists is False:
+            missing.append(dig)
+
+    if not missing:
+        return 0, 0, []
+
+    print(
+        f"  [GHCR] {owner}/{slug}: detected {len(missing)} missing OCI attachment(s) referenced by retained images.",
+        flush=True,
+    )
+    deleted_versions, st, err_msg = list_ghcr_package_versions(owner, slug, gh_headers, state="deleted")
+    if deleted_versions is None:
+        print(
+            f"  [GHCR] warning listing deleted versions for {owner}/{slug}: HTTP {st} {err_msg}",
+            flush=True,
+        )
+        return len(missing), 0, []
+
+    deleted_by_digest: dict[str, dict[str, Any]] = {}
+    for dv in deleted_versions:
+        dname = str(dv.get("name") or "")
+        if dname.startswith("sha256:") and dname not in deleted_by_digest:
+            deleted_by_digest[dname] = dv
+
+    pkg_enc = urllib.parse.quote(slug, safe="")
+    restored = 0
+    restored_digests: list[str] = []
+    for dig in missing:
+        dv = deleted_by_digest.get(dig)
+        if not dv:
+            print(f"  [GHCR] missing attachment NOT in deleted inventory: {dig}", flush=True)
+            continue
+        vid = int(dv["id"])
+        del_at = dv.get("deleted_at") or dv.get("updated_at") or ""
+        if not apply:
+            print(f"  [GHCR] [DRY-RUN] would restore deleted v{vid} {dig} (deleted_at={del_at})", flush=True)
+            continue
+        restore_url = f"{GITHUB_API}/users/{owner}/packages/container/{pkg_enc}/versions/{vid}/restore"
+        rst, _, rbody = http_request(restore_url, method="POST", headers=gh_headers, data=b"", attempts=3)
+        if rst in (200, 201, 204):
+            restored += 1
+            restored_digests.append(dig)
+            verified = False
+            for attempt in range(3):
+                if ghcr_manifest_exists(owner, slug, dig, reg_tok=reg_tok) is True:
+                    verified = True
+                    break
+                if attempt < 2:
+                    time.sleep(2)
+            vlabel = "HTTP 200 verified" if verified else "restore accepted (cache propagating)"
+            print(f"  [GHCR] restored v{vid} {dig} ({vlabel})", flush=True)
+        else:
+            rmsg = rbody.decode("utf-8", errors="ignore")[:180]
+            print(f"  [GHCR] warning restoring v{vid} {dig}: HTTP {rst} {rmsg}", flush=True)
+
+    return len(missing), restored, restored_digests
 
 
 def cleanup_ghcr(
@@ -315,6 +574,8 @@ def cleanup_ghcr(
     policy: RetentionPolicy,
     apply: bool,
     now: dt.datetime,
+    restore_missing_attachments: bool = False,
+    restore_only: bool = False,
 ) -> tuple[CleanupPlan, int]:
     """Plan (and optionally apply) retention cleanup for one GHCR container package."""
     plan = CleanupPlan(registry="GHCR", image=f"ghcr.io/{owner}/{slug}")
@@ -324,41 +585,44 @@ def cleanup_ghcr(
         "X-GitHub-Api-Version": "2022-11-28",
     }
 
-    versions: list[dict[str, Any]] = []
-    page = 1
-    pkg_enc = urllib.parse.quote(slug, safe="")
-    while True:
-        url = f"{GITHUB_API}/users/{owner}/packages/container/{pkg_enc}/versions?per_page=100&page={page}"
-        st, _, body = http_request(url, headers=gh_headers, attempts=3)
+    versions, st, _ = list_ghcr_package_versions(owner, slug, gh_headers, state="active")
+    if versions is None:
         if st == 404:
             plan.skipped_reason = "package not found on GHCR"
-            return plan, 0
-        if st in (401, 403):
+        elif st in (401, 403):
             plan.skipped_reason = f"GHCR API HTTP {st} (missing packages permission)"
-            return plan, 0
-        if st != 200:
+        else:
             plan.skipped_reason = f"GHCR list versions HTTP {st}"
-            return plan, 0
-        chunk = json.loads(body.decode("utf-8"))
-        if not isinstance(chunk, list) or not chunk:
-            break
-        versions.extend(chunk)
-        if len(chunk) < 100:
-            break
-        page += 1
+        return plan, 0
 
-    # Build tag entries for non-referrer tags across all package versions
+    pkg_enc = urllib.parse.quote(slug, safe="")
+
+    # Build tag entries for non-referrer tags and index referrer-tagged versions by target digest
     tag_entries: list[TagEntry] = []
     version_by_id: dict[int, dict[str, Any]] = {}
+    active_digests: set[str] = set()
+    referrer_versions_by_target: dict[str, list[dict[str, Any]]] = {}
+    recent_referrer_versions: list[dict[str, Any]] = []
     for v in versions:
         vid = int(v["id"])
         version_by_id[vid] = v
         tags = list(((v.get("metadata") or {}).get("container") or {}).get("tags") or [])
         updated = parse_iso_utc(v.get("updated_at") or v.get("created_at"))
+        age_days = (now - updated).total_seconds() / 86400.0
         digest = str(v.get("name") or "")
+        if digest.startswith("sha256:"):
+            active_digests.add(digest)
+        has_ref_tag = False
         for t in tags:
-            if not REFERRER_RE.match(t):
+            if REFERRER_RE.match(t):
+                has_ref_tag = True
+                tgt = extract_referrer_target_digest(t)
+                if tgt:
+                    referrer_versions_by_target.setdefault(tgt, []).append(v)
+            else:
                 tag_entries.append(TagEntry(name=t, updated_at=updated, digest=digest, version_id=vid))
+        if has_ref_tag and age_days < policy.untagged_max_age_days:
+            recent_referrer_versions.append(v)
 
     kept_tags, pruned_tags = plan_tag_retention(tag_entries, policy, now=now)
 
@@ -376,14 +640,123 @@ def cleanup_ghcr(
                 protected_digests.add(dig)
             plan.keep.append(f"v{vid} ({', '.join(sorted(non_ref_tags))})")
 
-    # Expand protected_digests with live multi-arch child manifests (fail-closed!)
+    # Recursively expand protected_digests across:
+    #   1) multi-arch image index children (amd64, arm64, BuildKit inline attestations)
+    #   2) native OCI 1.1 Referrers API (/v2/<repo>/referrers/<digest>)
+    #   3) OCI 1.1 fallback referrer tag indexes (sha256-<hex>) & legacy Cosign tags (.sig/.att/.sbom)
+    #   4) children of any nested referrer/attachment OCI indexes (fail-closed!)
     child_lookup_failed = False
-    for dig in sorted(protected_digests):
-        children = fetch_ghcr_child_digests(owner, slug, dig)
-        if children is None:
-            child_lookup_failed = True
-        else:
-            protected_digests.update(children)
+    reg_tok = fetch_ghcr_pull_token(owner, slug)
+    if reg_tok is None:
+        child_lookup_failed = True
+
+    attachment_digests: set[str] = set()
+    expanded_subjects: set[str] = set()
+    expanded_attachment_indexes: set[str] = set()
+    subject_queue: deque[str] = deque(sorted(protected_digests))
+    attachment_index_queue: deque[str] = deque()
+
+    def _record_attachment_descriptors(descriptors: list[tuple[str, str]]) -> None:
+        for cdig, mtype in descriptors:
+            protected_digests.add(cdig)
+            attachment_digests.add(cdig)
+            if is_index_media_type(mtype) and cdig not in expanded_attachment_indexes:
+                attachment_index_queue.append(cdig)
+
+    if reg_tok is not None:
+        while subject_queue or attachment_index_queue:
+            while subject_queue:
+                dig = subject_queue.popleft()
+                if dig in expanded_subjects:
+                    continue
+                expanded_subjects.add(dig)
+
+                # 1) Expand child manifests of this retained image index / manifest
+                children = fetch_ghcr_child_digests(owner, slug, dig, reg_tok=reg_tok)
+                if children is None:
+                    child_lookup_failed = True
+                else:
+                    for cdig in sorted(children):
+                        if cdig not in protected_digests:
+                            protected_digests.add(cdig)
+                        if cdig not in expanded_subjects:
+                            subject_queue.append(cdig)
+
+                # 2) Expand native OCI 1.1 /referrers/<digest>
+                native_refs = fetch_ghcr_native_referrers(owner, slug, dig, reg_tok=reg_tok)
+                if native_refs is None:
+                    child_lookup_failed = True
+                else:
+                    _record_attachment_descriptors(native_refs)
+
+                # 3) Expand all GHCR package versions with referrer tags pointing to dig
+                exact_fallback_tag = f"sha256-{dig.split(':', 1)[1]}" if dig.startswith("sha256:") else ""
+                saw_exact_fallback = False
+                for rv in referrer_versions_by_target.get(dig, []):
+                    rv_dig = str(rv.get("name") or "")
+                    rv_tags = list(((rv.get("metadata") or {}).get("container") or {}).get("tags") or [])
+                    if exact_fallback_tag and exact_fallback_tag in rv_tags:
+                        saw_exact_fallback = True
+                    if rv_dig.startswith("sha256:"):
+                        protected_digests.add(rv_dig)
+                        if rv_dig not in expanded_attachment_indexes:
+                            attachment_index_queue.append(rv_dig)
+
+                # 4) Belt-and-suspenders: probe direct OCI 1.1 fallback tag sha256-<hex> on GHCR
+                if exact_fallback_tag and not saw_exact_fallback:
+                    fb_res = fetch_ghcr_fallback_referrers(owner, slug, dig, reg_tok=reg_tok)
+                    if fb_res is None:
+                        child_lookup_failed = True
+                    else:
+                        fb_idx_dig, fb_descs = fb_res
+                        if fb_idx_dig:
+                            protected_digests.add(fb_idx_dig)
+                            expanded_attachment_indexes.add(fb_idx_dig)
+                        _record_attachment_descriptors(fb_descs)
+
+            while attachment_index_queue:
+                adig = attachment_index_queue.popleft()
+                if adig in expanded_attachment_indexes:
+                    continue
+                expanded_attachment_indexes.add(adig)
+                ares = fetch_ghcr_manifest_descriptors(owner, slug, adig, reg_tok=reg_tok, allow_not_found=False)
+                if ares is None:
+                    child_lookup_failed = True
+                else:
+                    _, adescs = ares
+                    _record_attachment_descriptors(adescs)
+
+        # Also protect children of recent (< untagged_max_age_days) referrer-tagged versions that will be kept
+        for rv in recent_referrer_versions:
+            rv_dig = str(rv.get("name") or "")
+            if rv_dig.startswith("sha256:") and rv_dig not in expanded_attachment_indexes:
+                expanded_attachment_indexes.add(rv_dig)
+                ares = fetch_ghcr_manifest_descriptors(owner, slug, rv_dig, reg_tok=reg_tok, allow_not_found=False)
+                if ares is None:
+                    child_lookup_failed = True
+                else:
+                    _, adescs = ares
+                    for cdig, _ in adescs:
+                        protected_digests.add(cdig)
+
+    plan.attachments_protected = len(attachment_digests)
+
+    if restore_missing_attachments and attachment_digests:
+        miss_n, rest_n, rest_digs = restore_missing_ghcr_attachments(
+            owner,
+            slug,
+            gh_headers,
+            reg_tok,
+            active_digests,
+            attachment_digests,
+            apply=apply,
+        )
+        plan.attachments_missing = miss_n
+        plan.attachments_restored = rest_n
+        active_digests.update(rest_digs)
+
+    if restore_only:
+        return plan, 0
 
     # Decide which package versions to delete
     delete_vids: list[tuple[int, str, str]] = []
@@ -396,9 +769,10 @@ def cleanup_ghcr(
         updated = parse_iso_utc(v.get("updated_at") or v.get("created_at"))
         age_days = (now - updated).total_seconds() / 86400.0
 
-        # Protect any version whose digest is referenced by a retained index
+        # Protect any version whose digest is referenced by a retained index or retained OCI attachment
         if dig in protected_digests:
-            plan.keep.append(f"v{vid} (child/shared digest {dig[:19]})")
+            kind_lbl = "attachment/bundle" if dig in attachment_digests else "child/shared digest"
+            plan.keep.append(f"v{vid} ({kind_lbl} {dig[:19]})")
             continue
 
         non_ref_tags = [t for t in tags if not REFERRER_RE.match(t)]
@@ -532,7 +906,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--repo-name", default="", help="Fallback repo name (e.g. nextcloud-docker)")
     parser.add_argument("--policy", default="", help="Path to retention-policy.json")
     parser.add_argument("--registries", default="ghcr,dockerhub", help="Comma-separated: ghcr,dockerhub")
-    parser.add_argument("--apply", action="store_true", help="Execute deletions (default is dry-run)")
+    parser.add_argument("--apply", action="store_true", help="Execute deletions/restorations (default is dry-run)")
+    parser.add_argument(
+        "--restore-missing-attachments",
+        action="store_true",
+        help="Audit active GHCR OCI referrers/fallback tags and restore any missing deleted bundle versions",
+    )
+    parser.add_argument(
+        "--restore-only",
+        action="store_true",
+        help="Only audit/restore missing GHCR OCI attachments without pruning any tags or versions",
+    )
     args = parser.parse_args(argv)
 
     policy_path = pathlib.Path(args.policy) if args.policy else None
@@ -558,7 +942,11 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     regs = {r.strip().lower() for r in args.registries.split(",") if r.strip()}
-    mode_label = "APPLY" if args.apply else "DRY-RUN"
+    if args.restore_only:
+        args.restore_missing_attachments = True
+    mode_label = "RESTORE-APPLY" if (args.restore_only and args.apply) else (
+        "RESTORE-DRY-RUN" if args.restore_only else ("APPLY" if args.apply else "DRY-RUN")
+    )
     print(
         f"==> Registry Retention Cleanup [{mode_label}] owner={args.owner} images={slugs} "
         f"(dated>{policy.dated_max_age_days}d/min={policy.dated_min_keep}, "
@@ -576,22 +964,37 @@ def main(argv: list[str] | None = None) -> int:
             print("Skipping GHCR: GH_TOKEN/GITHUB_TOKEN not set.", flush=True)
         else:
             for slug in slugs:
-                plan, deleted = cleanup_ghcr(args.owner, slug, gh_tok, policy, args.apply, now)
+                plan, deleted = cleanup_ghcr(
+                    args.owner,
+                    slug,
+                    gh_tok,
+                    policy,
+                    args.apply,
+                    now,
+                    restore_missing_attachments=args.restore_missing_attachments,
+                    restore_only=args.restore_only,
+                )
                 note = f" ({plan.skipped_reason})" if plan.skipped_reason else ""
+                att_info = f" attachments={plan.attachments_protected}"
+                if args.restore_missing_attachments:
+                    att_info += f" missing={plan.attachments_missing} restored={plan.attachments_restored}"
                 print(
                     f"[GHCR] {plan.image}: keep={len(plan.keep)} candidates={len(plan.prune)} "
-                    f"deleted={deleted}{note}",
+                    f"deleted={deleted}{att_info}{note}",
                     flush=True,
                 )
                 for lbl, rsn in plan.prune[:15]:
                     print(f"  - prune: {lbl} [{rsn}]", flush=True)
                 if len(plan.prune) > 15:
                     print(f"  ... and {len(plan.prune) - 15} more", flush=True)
+                status_col = plan.skipped_reason or mode_label
+                if args.restore_missing_attachments and plan.attachments_missing:
+                    status_col += f" (restored {plan.attachments_restored}/{plan.attachments_missing} attachments)"
                 summary_rows.append(
-                    f"| GHCR | `{args.owner}/{slug}` | {len(plan.keep)} | {len(plan.prune)} | {deleted} | {plan.skipped_reason or mode_label} |"
+                    f"| GHCR | `{args.owner}/{slug}` | {len(plan.keep)} | {len(plan.prune)} | {deleted} | {status_col} |"
                 )
 
-    if "dockerhub" in regs:
+    if "dockerhub" in regs and not args.restore_only:
         dh_user = os.environ.get("DOCKERHUB_USERNAME") or ""
         dh_tok = os.environ.get("DOCKERHUB_TOKEN") or ""
         if not (dh_user and dh_tok):

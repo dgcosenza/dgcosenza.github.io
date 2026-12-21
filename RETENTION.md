@@ -34,7 +34,7 @@ To keep all three registries fast, auditable, and free of unbounded historical b
 ## Safety Guarantees
 
 1. **Zero broken pulls on active tags:** Any digest referenced by a kept tag (`latest`, series tag, retained upstream version, or retained snapshot) is protected across all its child architecture manifests.
-2. **Zero broken signatures or attestations:** Cosign OIDC signatures, SPDX/CycloneDX SBOM attestations, and SLSA Build L3 referrers attached to any retained digest are never pruned.
+2. **Zero broken signatures or attestations:** Cosign OIDC signatures, SPDX/CycloneDX SBOM attestations, and SLSA Build L3 referrers attached to any retained multi-arch index or per-architecture manifest (`linux/amd64`, `linux/arm64`) are recursively traversed and protected across both the native OCI 1.1 Referrers API (`/v2/<repo>/referrers/<digest>`) and OCI 1.1 fallback referrer tag indexes (`sha256-<hex>`).
 3. **Fail-closed inspection:** If a registry manifest lookup fails transiently during cleanup, orphaned-manifest pruning is skipped automatically for that image rather than risking a false deletion.
 4. **Minimum rollback floors:** Even if upstream releases or rebuilds pause for more than 30 days, at least **14 daily snapshots** and **3 upstream versions** per track remain pullable.
 

@@ -23,6 +23,16 @@ on:
         required: false
         type: string
         default: 'main'
+      restore_missing_attachments:
+        description: 'Audit active GHCR referrer/fallback tags and restore any missing deleted OCI attachment bundles'
+        required: false
+        type: boolean
+        default: false
+      restore_only:
+        description: 'Only audit/restore missing GHCR OCI attachments without pruning tags or versions'
+        required: false
+        type: boolean
+        default: false
     secrets:
       DOCKERHUB_USERNAME:
         required: false
@@ -69,6 +79,8 @@ jobs:
           INPUT_DRY_RUN: ${{ inputs.dry_run }}
           INPUT_IMAGES: ${{ inputs.images }}
           INPUT_REGISTRIES: ${{ inputs.registries }}
+          INPUT_RESTORE_MISSING: ${{ inputs.restore_missing_attachments }}
+          INPUT_RESTORE_ONLY: ${{ inputs.restore_only }}
         run: |
           set -euo pipefail
           ARGS=(
@@ -80,6 +92,12 @@ jobs:
           )
           if [ -n "${INPUT_IMAGES}" ]; then
             ARGS+=(--images "${INPUT_IMAGES}")
+          fi
+          if [ "${INPUT_RESTORE_MISSING}" = "true" ]; then
+            ARGS+=(--restore-missing-attachments)
+          fi
+          if [ "${INPUT_RESTORE_ONLY}" = "true" ]; then
+            ARGS+=(--restore-only)
           fi
           if [ "${INPUT_DRY_RUN}" != "true" ]; then
             ARGS+=(--apply)
