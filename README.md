@@ -32,6 +32,7 @@ Central status, version, Cosign signature, SLSA Build L3 provenance, OpenSSF Sco
 - **GitHub Container Registry (GHCR):** <https://github.com/dgcosenza?tab=packages> (`ghcr.io/dgcosenza/<image>`)
 - **GitLab Container Registry:** <https://gitlab.com/dgcosenza/containers/container_registry> (`registry.gitlab.com/dgcosenza/containers/<image>`)
 - **FNX Labs:** <https://www.fnxlabs.net.ar/>
+- **Custom Hardened Images & Consulting:** <https://www.fnxlabs.net.ar/#contact>
 - **Website:** <https://danielcosenza.com/>
 
 ## What It Publishes

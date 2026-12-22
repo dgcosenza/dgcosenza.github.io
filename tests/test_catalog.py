@@ -152,6 +152,7 @@ class CatalogParserTests(unittest.TestCase):
         self.assertIn("Impact &amp; Metrics", rendered)
         self.assertIn('class="eco-nav"', rendered)
         self.assertIn('href="https://www.fnxlabs.net.ar/"', rendered)
+        self.assertIn('href="https://www.fnxlabs.net.ar/#contact"', rendered)
         self.assertIn('href="https://danielcosenza.com/"', rendered)
         self.assertIn('id="retention-policy"', rendered)
         self.assertIn('href="#retention-policy"', rendered)
