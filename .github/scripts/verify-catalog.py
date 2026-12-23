@@ -7,8 +7,8 @@ import pathlib
 import re
 import sys
 
-MIN_IMAGES = 63
-BESTPRACTICES_UNREGISTERED_ALLOWLIST = frozenset({"binfmt"})
+MIN_IMAGES = 64
+BESTPRACTICES_UNREGISTERED_ALLOWLIST = frozenset({"binfmt", "hugo"})
 FORBIDDEN_WORDS = ("pending", "in_progress", "in progress", "queued", "unknown")
 
 
