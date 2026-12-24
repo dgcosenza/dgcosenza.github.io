@@ -37,7 +37,7 @@ DEFAULT_RETENTION_POLICY: dict[str, Any] = {
     "machine_readable_url": "https://dgcosenza.github.io/retention-policy.json",
     "schedule": {
         "frequency": "weekly",
-        "cadence": "Sundays 03:00-04:55 UTC",
+        "cadence": "Sundays 03:00-05:10 UTC",
         "registries": ["Docker Hub", "GHCR", "GitLab Container Registry"],
     },
     "rules": {
@@ -624,6 +624,9 @@ def render_html(catalog: dict[str, Any]) -> str:
         if running
         else ""
     )
+    retention_sched = (catalog.get("retention_policy") or {}).get("schedule") or {}
+    raw_cadence = str(retention_sched.get("cadence") or "Sundays 03:00-05:10 UTC")
+    retention_cadence = html.escape(raw_cadence.replace("-", "–"))
 
     rows_html: list[str] = []
     for idx, item in enumerate(items):
@@ -671,7 +674,7 @@ def render_html(catalog: dict[str, Any]) -> str:
             zero_fix = False
         elif fixable == 0:
             zero_fix = True
-            unfix_note = f'<span class="sub">{unfixed} upstream-unfixed</span>' if unfixed is not None else ""
+            unfix_note = f'<span class="sub nowrap">{unfixed} upstream-unfixed</span>' if unfixed is not None else ""
             cve_html = f'<span class="pill ok">0 fixable (all sev)</span>{unfix_note}'
         else:
             zero_fix = False
@@ -747,7 +750,9 @@ def render_html(catalog: dict[str, Any]) -> str:
         )
 
         sizes = item.get("sizes_mb") or {}
-        size_line = ", ".join(f"{html.escape(str(k))}: {html.escape(str(v))} MB" for k, v in sizes.items())
+        size_line = ", ".join(
+            f'<span class="nowrap">{html.escape(str(k))}: {html.escape(str(v))} MB</span>' for k, v in sizes.items()
+        )
         size_sub = f'<span class="sub">{size_line}</span>' if size_line else ""
         bdate = html.escape(item["build_date"] or "—")
         rt_mode = str(item.get("runtime_mode") or "root")
@@ -846,8 +851,8 @@ h1{margin:0 0 .4rem;font-size:1.85rem;letter-spacing:-.02em}
 .lead{margin:0;color:var(--muted);max-width:none;text-wrap:pretty}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.85rem;margin:1.5rem 0}
 .kpi{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.95rem 1.1rem}
-.kpi-num{font-size:1.6rem;font-weight:700;letter-spacing:-.02em}
-.kpi-lbl{font-size:.82rem;color:var(--muted);margin-top:.15rem}
+.kpi-num{font-size:1.6rem;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.kpi-lbl{font-size:.82rem;color:var(--muted);margin-top:.15rem;text-wrap:balance}
 .toolbar{display:flex;flex-wrap:wrap;gap:.65rem;align-items:center;margin-bottom:1rem}
 .search{flex:1 1 260px;padding:.55rem .85rem;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:.95rem}
 .chip{padding:.45rem .8rem;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:.84rem;cursor:pointer}
@@ -858,9 +863,12 @@ th,td{padding:.65rem .42rem;text-align:left;border-bottom:1px solid var(--border
 th{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:var(--surface-2);white-space:nowrap}
 tr:last-child td{border-bottom:none}
 .img-row:nth-of-type(n+12){content-visibility:auto;contain-intrinsic-size:auto 96px}
-.img-title{display:flex;align-items:center;gap:.5rem;font-weight:600;font-size:.98rem}
-.desc{color:var(--muted);font-size:.79rem;margin-top:.15rem;max-width:26ch}
-.links{font-size:.78rem;color:var(--muted);margin-top:.25rem}
+.img-title{display:flex;align-items:center;gap:.5rem;font-weight:600;font-size:.98rem;white-space:nowrap}
+.desc{color:var(--muted);font-size:.8rem;margin-top:.2rem;max-width:38ch;text-wrap:pretty}
+.links{font-size:.78rem;color:var(--muted);margin-top:.25rem;max-width:44ch}
+p code,li code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em;color:var(--text);background:var(--surface-2);border:1px solid var(--border);border-radius:4px;padding:.05rem .3rem;white-space:nowrap}
+a code{color:var(--accent)}
+.policy-item code,.tier-card code{background:var(--bg)}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.84rem}
 .sub{display:block;font-size:.76rem;color:var(--muted);margin-top:.15rem}
 .nowrap{white-space:nowrap}
@@ -882,41 +890,43 @@ tr:last-child td{border-bottom:none}
 .result-count{font-size:.82rem;color:var(--muted);margin-left:auto;white-space:nowrap}
 pre{margin:0;padding:.65rem .75rem;background:var(--bg);border:1px solid var(--border);border-radius:8px;overflow-x:auto;font-size:.78rem}
 .policy-card{margin-top:1.75rem;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.25rem 1.35rem}
-.policy-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.5rem;margin-bottom:.65rem}
+.policy-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem .75rem;margin-bottom:.7rem}
 .policy-head h2{margin:0;font-size:1.15rem;letter-spacing:-.01em}
 .policy-lead{margin:0 0 1rem;color:var(--muted);font-size:.9rem;max-width:none;text-wrap:pretty}
-.policy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.75rem;margin-bottom:1rem}
-.policy-item{background:var(--surface-2);border:1px solid var(--border);border-radius:9px;padding:.75rem .9rem}
-.policy-title{font-weight:600;font-size:.88rem;margin-bottom:.25rem;display:flex;align-items:center;justify-content:space-between;gap:.4rem}
-.policy-desc{font-size:.81rem;color:var(--muted);margin:0}
-.policy-note{font-size:.82rem;color:var(--muted);margin:0}
+.policy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem;margin-bottom:1rem}
+.policy-item{min-width:0;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:.95rem 1.05rem}
+.policy-title{font-weight:600;font-size:.92rem;margin-bottom:.4rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.35rem .6rem}
+.policy-desc{font-size:.83rem;color:var(--muted);margin:0;line-height:1.5;text-wrap:pretty}
+.policy-note{font-size:.83rem;color:var(--muted);margin:0;line-height:1.5;text-wrap:pretty}
 .policy-card a{text-decoration:underline;text-underline-offset:2px}
 .commercial-card{margin-top:1.75rem;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.25rem 1.35rem}
-.commercial-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.5rem;margin-bottom:.65rem}
+.commercial-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem .75rem;margin-bottom:.7rem}
 .commercial-head h2{margin:0;font-size:1.15rem;letter-spacing:-.01em}
 .commercial-lead{margin:0 0 1rem;color:var(--muted);font-size:.9rem;max-width:none;text-wrap:pretty}
-.commercial-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:.85rem;margin-bottom:1rem}
-.tier-card{display:flex;flex-direction:column;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:1rem 1.05rem}
+.commercial-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.85rem;margin-bottom:1rem}
+.tier-card{min-width:0;display:flex;flex-direction:column;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:1.05rem 1.1rem}
 .tier-card.tier-featured{border-color:var(--accent);box-shadow:inset 0 2px 0 0 var(--accent)}
-.tier-top{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.4rem}
-.tier-top h3{margin:0;font-size:.96rem;font-weight:700;letter-spacing:-.01em}
+.tier-top{display:flex;flex-direction:column;align-items:flex-start;gap:.45rem;margin-bottom:.45rem}
+.tier-top h3{margin:0;font-size:.95rem;font-weight:700;letter-spacing:-.01em;line-height:1.25}
 .tier-price{font-size:1.45rem;font-weight:700;letter-spacing:-.02em;margin-bottom:.55rem}
 .tier-unit{font-size:.8rem;font-weight:500;color:var(--muted)}
 .tier-list{margin:0 0 1rem;padding-left:1.1rem;font-size:.82rem;color:var(--muted);flex:1}
-.tier-list li{margin-bottom:.35rem}
+.tier-list li{margin-bottom:.4rem;line-height:1.45;text-wrap:pretty}
 .tier-list li:last-child{margin-bottom:0}
 .tier-list strong{color:var(--text)}
 .tier-list a,.commercial-note a{text-decoration:underline;text-underline-offset:2px}
-.tier-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:auto}
-.btn-cta,.btn-cta-secondary{display:inline-flex;align-items:center;justify-content:center;padding:.45rem .8rem;min-height:36px;border-radius:8px;font-size:.8rem;font-weight:600;line-height:1.25;text-decoration:none;transition:border-color .15s ease,background-color .15s ease}
+.tier-actions{display:grid;grid-template-columns:1fr;gap:.45rem;margin-top:auto}
+.btn-cta,.btn-cta-secondary{display:inline-flex;align-items:center;justify-content:center;width:100%;padding:.48rem .85rem;min-height:38px;border-radius:8px;font-size:.8rem;font-weight:600;line-height:1.25;white-space:nowrap;text-decoration:none;transition:border-color .15s ease,background-color .15s ease}
 .btn-cta{background:#1d4ed8;border:1px solid #1d4ed8;color:#fff}
 .btn-cta:hover{background:#2563eb;border-color:#2563eb;color:#fff;text-decoration:none}
 .btn-cta-secondary{background:var(--surface);border:1px solid var(--border);color:var(--text)}
 .btn-cta-secondary:hover{border-color:var(--accent);background:var(--bg);color:var(--text);text-decoration:none}
-.commercial-note{font-size:.82rem;color:var(--muted);margin:0}
-footer{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);color:var(--muted);font-size:.84rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem}
+.commercial-note{font-size:.83rem;color:var(--muted);margin:0;line-height:1.5;text-wrap:pretty}
+footer{margin-top:2rem;padding-top:1.1rem;border-top:1px solid var(--border);color:var(--muted);font-size:.83rem;display:flex;flex-direction:column;gap:.45rem;text-wrap:pretty}
 .lead a,.links a,footer a{text-decoration:underline;text-underline-offset:2px}
-@media (max-width:720px){.wrap{padding:1.25rem .85rem 2.25rem}.eco-link{min-height:36px}h1{font-size:1.5rem}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}.search{flex:1 1 100%}.chip{min-height:36px}.result-count{width:100%;margin-left:0}.commercial-grid{grid-template-columns:1fr}.btn-cta,.btn-cta-secondary{min-height:40px}}
+.links a,footer a{white-space:nowrap}
+@media (max-width:1220px){.commercial-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:720px){.wrap{padding:1.25rem .85rem 2.25rem}.eco-link{min-height:36px}h1{font-size:1.5rem}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}.kpi:last-child:nth-child(odd){grid-column:1/-1}.search{flex:1 1 100%}.chip{min-height:36px}.result-count{width:100%;margin-left:0}.policy-card,.commercial-card{padding:1rem}.policy-grid,.commercial-grid{grid-template-columns:1fr}.btn-cta,.btn-cta-secondary{min-height:42px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 """.strip()
 
@@ -1046,8 +1056,8 @@ footer{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);color
       <div class="commercial-grid">
         <article class="tier-card">
           <div class="tier-top">
-            <h3>Community</h3>
             <span class="pill ok">Free · MIT</span>
+            <h3>Community</h3>
           </div>
           <div class="tier-price">$0 <span class="tier-unit">forever</span></div>
           <ul class="tier-list">
@@ -1063,12 +1073,12 @@ footer{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);color
         </article>
         <article class="tier-card tier-featured">
           <div class="tier-top">
-            <h3>Team Immutable Mirror</h3>
             <span class="pill info">Solves 30d Pruning</span>
+            <h3>Team Immutable Mirror</h3>
           </div>
           <div class="tier-price">$99 <span class="tier-unit">/ month</span></div>
           <ul class="tier-list">
-            <li>Private OCI mirror retaining pinned <code>@sha256:...</code> digests for <strong>12–24 months</strong></li>
+            <li>Private OCI mirror retaining pinned <code>@sha256:...</code> digests for <strong class="nowrap">12–24 months</strong></li>
             <li>Directly bridges the 30-day public pruning window documented in <a href="https://github.com/dgcosenza/dgcosenza.github.io/blob/main/RETENTION.md" target="_blank" rel="noopener"><code>RETENTION.md</code></a></li>
             <li>Proactive CVE &amp; upstream breaking-change advisories</li>
             <li>Preserves Cosign signatures, SBOMs &amp; SLSA L3 attestations</li>
@@ -1080,8 +1090,8 @@ footer{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);color
         </article>
         <article class="tier-card">
           <div class="tier-top">
-            <h3>Custom Hardened Image SLA</h3>
             <span class="pill accent">Up to 3 Images</span>
+            <h3>Custom Hardened Image SLA</h3>
           </div>
           <div class="tier-price">$450 <span class="tier-unit">/ month</span></div>
           <ul class="tier-list">
@@ -1097,8 +1107,8 @@ footer{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);color
         </article>
         <article class="tier-card">
           <div class="tier-top">
-            <h3>Supply-Chain Hardening Sprint</h3>
             <span class="pill ok">Fixed · 7–10 Days</span>
+            <h3>Supply-Chain Hardening Sprint</h3>
           </div>
           <div class="tier-price">$2,900 <span class="tier-unit">fixed</span></div>
           <ul class="tier-list">
@@ -1121,7 +1131,7 @@ footer{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);color
     <section id="retention-policy" class="policy-card" aria-labelledby="retention-heading">
       <div class="policy-head">
         <h2 id="retention-heading">Image Retention &amp; Cleanup Policy</h2>
-        <span class="pill info">Weekly cleanup · Sundays 03:00–04:55 UTC</span>
+        <span class="pill info">Weekly cleanup · {retention_cadence}</span>
       </div>
       <p class="policy-lead">
         Because every repository rebuilds daily with <code>--no-cache</code> across <strong>Docker Hub</strong>, <strong>GHCR</strong>, and <strong>GitLab Container Registry</strong>, automated weekly cleanup prunes expired historical snapshots while preserving all active tags, rollback floors, multi-arch child manifests, and Cosign/SBOM/SLSA attestations.
