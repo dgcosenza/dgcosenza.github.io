@@ -8,7 +8,7 @@ import re
 import sys
 
 MIN_IMAGES = 65
-BESTPRACTICES_UNREGISTERED_ALLOWLIST = frozenset({"binfmt", "ignis"})
+BESTPRACTICES_UNREGISTERED_ALLOWLIST = frozenset({"binfmt"})
 FORBIDDEN_WORDS = ("pending", "in_progress", "in progress", "queued", "unknown")
 
 
