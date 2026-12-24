@@ -55,4 +55,4 @@ To keep all three registries fast, auditable, and free of unbounded historical b
 
 ## License
 
-Licensed under the [MIT License](https://github.com/dgcosenza/dgcosenza.github.io/blob/main/LICENSE) — copyright **Daniel G. Cosenza from FNX Labs**.
+Licensed under the [MIT License](https://github.com/dgcosenza/dgcosenza.github.io/blob/main/LICENSE) - copyright **Daniel G. Cosenza from FNX Labs**.

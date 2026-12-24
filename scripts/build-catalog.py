@@ -642,7 +642,7 @@ def render_html(catalog: dict[str, Any]) -> str:
         ci_url = html.escape(item["ci_url"])
         sc_url = html.escape(item["scorecard_url"])
 
-        ver_esc = html.escape(item["upstream_version"] or "—")
+        ver_esc = html.escape(item["upstream_version"] or "-")
         if item["debian_version"]:
             deb_esc = f"Debian {html.escape(item['debian_version'])}"
         elif item.get("base_os"):
@@ -754,7 +754,7 @@ def render_html(catalog: dict[str, Any]) -> str:
             f'<span class="nowrap">{html.escape(str(k))}: {html.escape(str(v))} MB</span>' for k, v in sizes.items()
         )
         size_sub = f'<span class="sub">{size_line}</span>' if size_line else ""
-        bdate = html.escape(item["build_date"] or "—")
+        bdate = html.escape(item["build_date"] or "-")
         rt_mode = str(item.get("runtime_mode") or "root")
         rt_user = str(item.get("runtime_user") or "")
         rt_short = short_runtime_user(rt_user)
@@ -950,21 +950,21 @@ footer{margin-top:2rem;padding-top:1.1rem;border-top:1px solid var(--border);col
   <meta http-equiv="Content-Security-Policy" content="{csp_policy}">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>FNX Labs Container Image Catalog — Daniel G. Cosenza</title>
+  <title>FNX Labs Container Image Catalog - Daniel G. Cosenza</title>
   <meta name="author" content="Daniel G. Cosenza from FNX Labs">
   <meta name="robots" content="index, follow">
   <meta name="description" content="Hardened, daily-rebuilt Debian 13 container images with Cosign OIDC signatures, SLSA Build L3 provenance, SBOMs, and zero fixable CVEs of any severity.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://dgcosenza.github.io/">
-  <meta property="og:title" content="FNX Labs Container Image Catalog — Daniel G. Cosenza">
+  <meta property="og:title" content="FNX Labs Container Image Catalog - Daniel G. Cosenza">
   <meta property="og:description" content="Hardened, daily-rebuilt Debian 13 container images with Cosign OIDC signatures, SLSA Build L3 provenance, SBOMs, and zero fixable CVEs of any severity.">
   <meta property="og:image" content="https://dgcosenza.github.io/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="FNX Labs Container Image Catalog — Hardened Debian 13 Container Images">
+  <meta property="og:image:alt" content="FNX Labs Container Image Catalog - Hardened Debian 13 Container Images">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@dgcosenza">
-  <meta name="twitter:title" content="FNX Labs Container Image Catalog — Daniel G. Cosenza">
+  <meta name="twitter:title" content="FNX Labs Container Image Catalog - Daniel G. Cosenza">
   <meta name="twitter:description" content="Hardened, daily-rebuilt Debian 13 container images with Cosign OIDC signatures, SLSA Build L3 provenance, SBOMs, and zero fixable CVEs of any severity.">
   <meta name="twitter:image" content="https://dgcosenza.github.io/og-image.png">
   <link rel="icon" href="favicon.ico" sizes="32x32">
@@ -1016,7 +1016,7 @@ footer{margin-top:2rem;padding-top:1.1rem;border-top:1px solid var(--border);col
     </section>
 
     <div class="toolbar">
-      <input id="q" class="search" type="search" placeholder="Filter images by name or description..." title="Press / to focus" aria-label="Filter images">
+      <input id="q" class="search" type="search" placeholder="Filter images by name or description" title="Press / to focus" aria-label="Filter images">
       <button class="chip active" type="button" data-filter="all">All</button>
       <button class="chip" type="button" data-filter="passing">Passing CI</button>
       <button class="chip" type="button" data-filter="signed">Signed</button>
@@ -1124,7 +1124,7 @@ footer{margin-top:2rem;padding-top:1.1rem;border-top:1px solid var(--border);col
         </article>
       </div>
       <p class="commercial-note">
-        <strong>Direct inquiries &amp; sponsorship:</strong> <a href="mailto:support@fnxlabs.net.ar?subject=FNX%20Labs%20Commercial%20Support%20%26%20Sponsorship">support@fnxlabs.net.ar</a> · Fixed-scope B2B engineering &amp; SLAs at <a href="https://www.fnxlabs.net.ar/#services" target="_blank" rel="noopener">fnxlabs.net.ar/#services</a> · Zero recurring lock-in — all pipelines and Dockerfiles remain in your repositories.
+        <strong>Direct inquiries &amp; sponsorship:</strong> <a href="mailto:support@fnxlabs.net.ar?subject=FNX%20Labs%20Commercial%20Support%20%26%20Sponsorship">support@fnxlabs.net.ar</a> · Fixed-scope B2B engineering &amp; SLAs at <a href="https://www.fnxlabs.net.ar/#services" target="_blank" rel="noopener">fnxlabs.net.ar/#services</a> · Zero recurring lock-in - all pipelines and Dockerfiles remain in your repositories.
       </p>
     </section>
 
@@ -1139,7 +1139,7 @@ footer{margin-top:2rem;padding-top:1.1rem;border-top:1px solid var(--border);col
       <div class="policy-grid">
         <div class="policy-item">
           <div class="policy-title"><span>Floating &amp; series tags</span><span class="pill ok">Kept forever</span></div>
-          <p class="policy-desc"><code>latest</code>, <code>11.8</code>, <code>12.3</code>, <code>8.4</code>, <code>8</code>, <code>2022-latest</code>, <code>nightly</code> — never deleted; updated daily after passing all security gates.</p>
+          <p class="policy-desc"><code>latest</code>, <code>11.8</code>, <code>12.3</code>, <code>8.4</code>, <code>8</code>, <code>2022-latest</code>, <code>nightly</code> - never deleted; updated daily after passing all security gates.</p>
         </div>
         <div class="policy-item">
           <div class="policy-title"><span>Upstream version tags</span><span class="pill ok">Current + 2 prior</span></div>
@@ -1335,7 +1335,7 @@ def render_404_html() -> str:
         f"  <meta http-equiv=\"Content-Security-Policy\" content=\"{csp}\">\n"
         "  <meta name=\"referrer\" content=\"strict-origin-when-cross-origin\">\n"
         "  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
-        "  <title>404 — FNX Labs Container Image Catalog</title>\n"
+        "  <title>404 - FNX Labs Container Image Catalog</title>\n"
         "  <link rel=\"icon\" href=\"/favicon.ico\" sizes=\"32x32\">\n"
         "  <link rel=\"icon\" href=\"/favicon.svg\" type=\"image/svg+xml\">\n"
         f"  <style>{css}</style>\n"

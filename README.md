@@ -47,7 +47,7 @@ Every hour at minute **17** (and on every push to `main` or manual dispatch), [`
 - **Vulnerability posture:** Blocking Trivy + Grype all-severity fixable CVE gate (`0` fixable findings of any severity) and count of tracked upstream-unfixed advisories.
 - **Runtime privilege posture:** Live inspection of every published OCI image's `config.User` and privilege-drop entrypoints (`rootless`, `drops-privileges`, or `root`), surfaced in the catalog UI, `catalog.json`, and per-image dynamic Shields.io endpoints (`badges/<image>/rootless.json`).
 - **Licenses & governance:** Verified `packaging: MIT` and upstream SPDX licenses.
-- **Image retention & cleanup:** Automated weekly pruning across **Docker Hub**, **GHCR**, and **GitLab Container Registry** via [`.github/workflows/reusable-retention.yml`](https://github.com/dgcosenza/dgcosenza.github.io/blob/main/.github/workflows/reusable-retention.yml) and [`scripts/registry-cleanup.py`](https://github.com/dgcosenza/dgcosenza.github.io/blob/main/scripts/registry-cleanup.py) — keeping floating/series tags (`latest`, `11.8`, `12.3`, `8.4`, `8`, etc.) and GitHub Releases **forever**, current + 2 previous upstream versions, **30 days** of daily `*-YYYYMMDD` snapshots (min 14 per track), and **14 days** of `sha-*` tags & unreferenced manifests (see [`RETENTION.md`](https://github.com/dgcosenza/dgcosenza.github.io/blob/main/RETENTION.md)).
+- **Image retention & cleanup:** Automated weekly pruning across **Docker Hub**, **GHCR**, and **GitLab Container Registry** via [`.github/workflows/reusable-retention.yml`](https://github.com/dgcosenza/dgcosenza.github.io/blob/main/.github/workflows/reusable-retention.yml) and [`scripts/registry-cleanup.py`](https://github.com/dgcosenza/dgcosenza.github.io/blob/main/scripts/registry-cleanup.py) - keeping floating/series tags (`latest`, `11.8`, `12.3`, `8.4`, `8`, etc.) and GitHub Releases **forever**, current + 2 previous upstream versions, **30 days** of daily `*-YYYYMMDD` snapshots (min 14 per track), and **14 days** of `sha-*` tags & unreferenced manifests (see [`RETENTION.md`](https://github.com/dgcosenza/dgcosenza.github.io/blob/main/RETENTION.md)).
 
 ## Quality & Security Gates
 
@@ -65,4 +65,4 @@ python3 -m http.server --directory site 8000
 
 ## License
 
-Licensed under the [MIT License](https://github.com/dgcosenza/dgcosenza.github.io/blob/main/LICENSE) — copyright **Daniel G. Cosenza from FNX Labs**.
+Licensed under the [MIT License](https://github.com/dgcosenza/dgcosenza.github.io/blob/main/LICENSE) - copyright **Daniel G. Cosenza from FNX Labs**.
