@@ -843,7 +843,7 @@ header{margin-bottom:1.75rem}
 .eco-link.eco-cta{border-color:var(--accent);background:var(--info-bg);color:var(--text)}
 .eco-link.eco-cta:hover{border-color:var(--accent);background:var(--surface-2);color:var(--text)}
 h1{margin:0 0 .4rem;font-size:1.85rem;letter-spacing:-.02em}
-.lead{margin:0;color:var(--muted);max-width:78ch}
+.lead{margin:0;color:var(--muted);max-width:none;text-wrap:pretty}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.85rem;margin:1.5rem 0}
 .kpi{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.95rem 1.1rem}
 .kpi-num{font-size:1.6rem;font-weight:700;letter-spacing:-.02em}
@@ -884,7 +884,7 @@ pre{margin:0;padding:.65rem .75rem;background:var(--bg);border:1px solid var(--b
 .policy-card{margin-top:1.75rem;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.25rem 1.35rem}
 .policy-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.5rem;margin-bottom:.65rem}
 .policy-head h2{margin:0;font-size:1.15rem;letter-spacing:-.01em}
-.policy-lead{margin:0 0 1rem;color:var(--muted);font-size:.9rem;max-width:92ch}
+.policy-lead{margin:0 0 1rem;color:var(--muted);font-size:.9rem;max-width:none;text-wrap:pretty}
 .policy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.75rem;margin-bottom:1rem}
 .policy-item{background:var(--surface-2);border:1px solid var(--border);border-radius:9px;padding:.75rem .9rem}
 .policy-title{font-weight:600;font-size:.88rem;margin-bottom:.25rem;display:flex;align-items:center;justify-content:space-between;gap:.4rem}
@@ -894,7 +894,7 @@ pre{margin:0;padding:.65rem .75rem;background:var(--bg);border:1px solid var(--b
 .commercial-card{margin-top:1.75rem;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.25rem 1.35rem}
 .commercial-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.5rem;margin-bottom:.65rem}
 .commercial-head h2{margin:0;font-size:1.15rem;letter-spacing:-.01em}
-.commercial-lead{margin:0 0 1rem;color:var(--muted);font-size:.9rem;max-width:92ch}
+.commercial-lead{margin:0 0 1rem;color:var(--muted);font-size:.9rem;max-width:none;text-wrap:pretty}
 .commercial-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:.85rem;margin-bottom:1rem}
 .tier-card{display:flex;flex-direction:column;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:1rem 1.05rem}
 .tier-card.tier-featured{border-color:var(--accent);box-shadow:inset 0 2px 0 0 var(--accent)}
@@ -987,8 +987,7 @@ footer{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);color
         <strong>Daniel G. Cosenza from FNX Labs</strong>. Every published digest is gated on
         <strong>0 fixable CVEs of any severity</strong> (Trivy + Grype on SBOM), efficiency-checked with Dive,
         keyless-signed with <strong>Cosign OIDC</strong>, attested with <strong>SPDX &amp; CycloneDX SBOMs</strong>
-        and <strong>SLSA Build L3</strong> provenance, and mirrored with identical multi-arch digests to
-        <a href="https://hub.docker.com/u/dgcosenza" target="_blank" rel="noopener">Docker Hub</a>,
+        and <strong>SLSA Build L3</strong> provenance, and mirrored with identical multi-arch digests to <a href="https://hub.docker.com/u/dgcosenza" target="_blank" rel="noopener">Docker Hub</a>,
         <a href="https://github.com/dgcosenza?tab=packages" target="_blank" rel="noopener">GHCR</a>, and
         <a href="https://gitlab.com/dgcosenza/containers/container_registry" target="_blank" rel="noopener">GitLab Container Registry</a>
         (<a href="https://github.com/dgcosenza/dgcosenza/blob/main/IMPACT.md" target="_blank" rel="noopener">Impact &amp; Metrics</a>).
