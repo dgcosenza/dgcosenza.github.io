@@ -7,7 +7,7 @@
   "machine_readable_url": "https://dgcosenza.github.io/retention-policy.json",
   "schedule": {
     "frequency": "weekly",
-    "cadence": "Sundays 03:00-04:55 UTC",
+    "cadence": "Sundays 03:00-05:10 UTC",
     "registries": [
       "Docker Hub",
       "GHCR",

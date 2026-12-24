@@ -23,7 +23,7 @@ To keep all three registries fast, auditable, and free of unbounded historical b
 
 ## Cleanup Cadence & Enforcement
 
-- **Schedule:** Automated cleanup runs **every Sunday between `03:00` and `04:55 UTC`** (staggered per repository across all 64 repositories) plus GitLab's native weekly Container Registry cleanup policy and background garbage collection.
+- **Schedule:** Automated cleanup runs **every Sunday between `03:00` and `05:10 UTC`** (staggered per repository across all 65 repositories) plus GitLab's native weekly Container Registry cleanup policy and background garbage collection.
 - **Registries covered:**
   - **GitHub Container Registry (GHCR):** automated weekly pruning via least-privilege `GITHUB_TOKEN` (`packages: write`) with live OCI manifest-index inspection so no retained multi-arch child manifest (`linux/amd64`, `linux/arm64`) or active Cosign/SBOM/SLSA referrer is ever removed.
   - **Docker Hub:** automated weekly tag pruning following identical rules and retention floors.
