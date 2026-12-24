@@ -176,6 +176,13 @@ class CatalogParserTests(unittest.TestCase):
         self.assertNotIn("style=", rendered)
         self.assertIn('"affiliation":{"@type":"Organization","name":"FNX Labs","url":"https://www.fnxlabs.net.ar/"}', rendered)
 
+    def test_sanitize_text_enforces_house_typography(self) -> None:
+        self.assertEqual(
+            build_catalog.sanitize_text("Hardened image \u2014 rootless, 0 fixable CVEs\u2026"),
+            "Hardened image - rootless, 0 fixable CVEs",
+        )
+        self.assertEqual(build_catalog.sanitize_text("Loading..."), "Loading")
+
     def test_csp_hashes_match_inline_assets(self) -> None:
         import base64
         import hashlib

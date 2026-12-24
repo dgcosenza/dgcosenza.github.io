@@ -257,12 +257,22 @@ def load_forbidden_regex() -> re.Pattern[str] | None:
 FORBIDDEN_RE = load_forbidden_regex()
 
 
+TYPO_DASH_RE = re.compile(r"\s*[\u2014\u2015]\s*")
+TYPO_ELLIPSIS_RE = re.compile(r"\s*(?:\u2026|(?<![./])\.{3}(?![./]))")
+
+
+def normalize_typography(val: str) -> str:
+    """House style: hyphens instead of em dashes, and no ellipses in visible text."""
+    val = TYPO_DASH_RE.sub(" - ", val)
+    return TYPO_ELLIPSIS_RE.sub("", val)
+
+
 def sanitize_text(val: str | None) -> str:
     if not val:
         return ""
     if FORBIDDEN_RE and FORBIDDEN_RE.search(val):
         return ""
-    return val.strip()
+    return normalize_typography(val).strip()
 
 
 def http_get_json(
