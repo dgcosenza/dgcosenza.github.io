@@ -931,17 +931,29 @@ pre{margin:0;padding:.65rem .75rem;background:var(--bg);border:1px solid var(--b
 .btn-cta:hover{background:#2563eb;border-color:#2563eb;color:#fff;text-decoration:none}
 .btn-cta-secondary{background:var(--surface);border:1px solid var(--border);color:var(--text)}
 .btn-cta-secondary:hover{border-color:var(--accent);background:var(--bg);color:var(--text);text-decoration:none}
+.pay-bar{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:.9rem 1.05rem;margin-bottom:1rem;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem}
+.pay-block{min-width:0;display:flex;flex-direction:column;gap:.45rem}
+.pay-block+.pay-block{border-left:1px solid var(--border);padding-left:.85rem}
+.pay-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.35rem .5rem}
+.pay-head h3{margin:0;font-size:.9rem;font-weight:700;letter-spacing:-.01em;line-height:1.25}
+.pay-desc,.pay-warn{margin:0;font-size:.8rem;color:var(--muted);line-height:1.45;text-wrap:pretty}
+.pay-bar a:not(.btn-cta){text-decoration:underline;text-underline-offset:2px}
+.pay-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:auto}
+.pay-cta{width:auto;padding:.42rem .95rem;min-height:36px}
+.pay-addr-row{display:flex;align-items:center;gap:.5rem;min-width:0}
+.pay-addr{flex:1 1 auto;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.78rem;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:.4rem .6rem;white-space:normal;overflow-wrap:anywhere;word-break:break-all;line-height:1.35}
+.btn-copy-addr{flex:0 0 auto;padding:.4rem .75rem;min-height:34px;font-size:.78rem;font-weight:600;background:var(--surface)}
 .commercial-note{font-size:.83rem;color:var(--muted);margin:0;line-height:1.5;text-wrap:pretty}
 footer{margin-top:2rem;padding-top:1.1rem;border-top:1px solid var(--border);color:var(--muted);font-size:.83rem;display:flex;flex-direction:column;gap:.45rem;text-wrap:pretty}
 .lead a,.links a,footer a{text-decoration:underline;text-underline-offset:2px}
 .links a,footer a{white-space:nowrap}
 @media (max-width:1220px){.commercial-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:720px){.wrap{padding:1.25rem .85rem 2.25rem}.eco-link{min-height:36px}h1{font-size:1.5rem}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}.kpi:last-child:nth-child(odd){grid-column:1/-1}.search{flex:1 1 100%}.chip{min-height:36px}.result-count{width:100%;margin-left:0}.policy-card,.commercial-card{padding:1rem}.policy-grid,.commercial-grid{grid-template-columns:1fr}.btn-cta,.btn-cta-secondary{min-height:42px}}
+@media (max-width:720px){.wrap{padding:1.25rem .85rem 2.25rem}.eco-link{min-height:36px}h1{font-size:1.5rem}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}.kpi:last-child:nth-child(odd){grid-column:1/-1}.search{flex:1 1 100%}.chip{min-height:36px}.result-count{width:100%;margin-left:0}.policy-card,.commercial-card{padding:1rem}.policy-grid,.commercial-grid,.pay-bar{grid-template-columns:1fr}.pay-block+.pay-block{border-left:none;border-top:1px solid var(--border);padding-left:0;padding-top:.85rem}.btn-cta,.btn-cta-secondary{min-height:42px}.pay-cta{width:100%}.pay-addr-row{flex-wrap:wrap}.pay-addr{flex:1 1 100%}.btn-copy-addr{min-height:38px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 """.strip()
 
     script_js = """
-(function(){let activeFilter="all";const q=document.getElementById("q"),countEl=document.getElementById("result-count"),toolbar=document.querySelector(".toolbar"),tbody=document.getElementById("rows");let rows=null;function getRows(){return rows||(rows=tbody.querySelectorAll("tr.img-row"))}function apply(){const term=(q.value||"").trim().toLowerCase(),list=getRows();let shown=0;for(let i=0;i<list.length;i++){const tr=list[i],detBtn=tr.querySelector(".btn-verify"),det=detBtn?document.getElementById(detBtn.dataset.target):null;let ok=true;if(term&&!(tr.dataset.name.includes(term)||tr.dataset.desc.includes(term)))ok=false;if(activeFilter==="passing"&&tr.dataset.ci!=="success")ok=false;if(activeFilter==="signed"&&tr.dataset.signed!=="1")ok=false;if(activeFilter==="multi"&&tr.dataset.multi!=="1")ok=false;if(activeFilter==="zero"&&tr.dataset.zero!=="1")ok=false;if(activeFilter==="oss"&&tr.dataset.oss!=="1")ok=false;if(activeFilter==="rootless"&&tr.dataset.runtime!=="rootless")ok=false;tr.hidden=!ok;if(ok)shown+=1;if(!ok&&det){det.hidden=true;if(detBtn)detBtn.setAttribute("aria-expanded","false")}}if(countEl)countEl.textContent="Showing "+shown+" of "+list.length+" repositories"}q.addEventListener("input",apply);document.addEventListener("keydown",function(ev){if(ev.key==="/"&&document.activeElement!==q&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey){const tag=(document.activeElement&&document.activeElement.tagName)||"";if(tag!=="INPUT"&&tag!=="TEXTAREA"){ev.preventDefault();q.focus()}}else if(ev.key==="Escape"&&document.activeElement===q&&q.value){q.value="";apply()}});toolbar.addEventListener("click",function(ev){const btn=ev.target.closest(".chip");if(!btn)return;toolbar.querySelectorAll(".chip").forEach(function(c){c.classList.remove("active")});btn.classList.add("active");activeFilter=btn.dataset.filter;apply()});tbody.addEventListener("click",function(ev){const vBtn=ev.target.closest(".btn-verify");if(vBtn){const det=document.getElementById(vBtn.dataset.target);if(!det)return;const next=!det.hidden;det.hidden=next;vBtn.setAttribute("aria-expanded",String(!next));return}const cBtn=ev.target.closest(".btn-copy");if(cBtn){const box=cBtn.closest(".detail-head");const pre=box&&box.nextElementSibling;const code=pre?pre.querySelector("code"):null;if(!code)return;const text=code.textContent||"";const done=function(){cBtn.textContent="Copied";cBtn.classList.add("copied");window.setTimeout(function(){cBtn.textContent="Copy";cBtn.classList.remove("copied")},1600)};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done).catch(function(){})}})})();
+(function(){let activeFilter="all";const q=document.getElementById("q"),countEl=document.getElementById("result-count"),toolbar=document.querySelector(".toolbar"),tbody=document.getElementById("rows");let rows=null;function getRows(){return rows||(rows=tbody.querySelectorAll("tr.img-row"))}function copyText(cBtn,text){if(!text)return;const done=function(){cBtn.textContent="Copied";cBtn.classList.add("copied");window.setTimeout(function(){cBtn.textContent="Copy";cBtn.classList.remove("copied")},1600)};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done).catch(function(){})}function apply(){const term=(q.value||"").trim().toLowerCase(),list=getRows();let shown=0;for(let i=0;i<list.length;i++){const tr=list[i],detBtn=tr.querySelector(".btn-verify"),det=detBtn?document.getElementById(detBtn.dataset.target):null;let ok=true;if(term&&!(tr.dataset.name.includes(term)||tr.dataset.desc.includes(term)))ok=false;if(activeFilter==="passing"&&tr.dataset.ci!=="success")ok=false;if(activeFilter==="signed"&&tr.dataset.signed!=="1")ok=false;if(activeFilter==="multi"&&tr.dataset.multi!=="1")ok=false;if(activeFilter==="zero"&&tr.dataset.zero!=="1")ok=false;if(activeFilter==="oss"&&tr.dataset.oss!=="1")ok=false;if(activeFilter==="rootless"&&tr.dataset.runtime!=="rootless")ok=false;tr.hidden=!ok;if(ok)shown+=1;if(!ok&&det){det.hidden=true;if(detBtn)detBtn.setAttribute("aria-expanded","false")}}if(countEl)countEl.textContent="Showing "+shown+" of "+list.length+" repositories"}q.addEventListener("input",apply);document.addEventListener("keydown",function(ev){if(ev.key==="/"&&document.activeElement!==q&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey){const tag=(document.activeElement&&document.activeElement.tagName)||"";if(tag!=="INPUT"&&tag!=="TEXTAREA"){ev.preventDefault();q.focus()}}else if(ev.key==="Escape"&&document.activeElement===q&&q.value){q.value="";apply()}});toolbar.addEventListener("click",function(ev){const btn=ev.target.closest(".chip");if(!btn)return;toolbar.querySelectorAll(".chip").forEach(function(c){c.classList.remove("active")});btn.classList.add("active");activeFilter=btn.dataset.filter;apply()});document.addEventListener("click",function(ev){const vBtn=ev.target.closest(".btn-verify");if(vBtn){const det=document.getElementById(vBtn.dataset.target);if(!det)return;const next=!det.hidden;det.hidden=next;vBtn.setAttribute("aria-expanded",String(!next));return}const cBtn=ev.target.closest(".btn-copy");if(cBtn){if(cBtn.dataset.copy){copyText(cBtn,cBtn.dataset.copy);return}const box=cBtn.closest(".detail-head");const pre=box&&box.nextElementSibling;const code=pre?pre.querySelector("code"):null;if(code)copyText(cBtn,code.textContent||"")}})})();
 """.strip()
 
     style_hash = base64.b64encode(hashlib.sha256(style_css.encode("utf-8")).digest()).decode("ascii")
@@ -983,7 +995,7 @@ footer{margin-top:2rem;padding-top:1.1rem;border-top:1px solid var(--border);col
   <link rel="canonical" href="https://dgcosenza.github.io/">
   <meta name="theme-color" content="#0b1020" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f8fc" media="(prefers-color-scheme: light)">
-  <script type="application/ld+json">{{"@context":"https://schema.org","@type":"DataCatalog","name":"FNX Labs Container Image Catalog","url":"https://dgcosenza.github.io/","description":"Hardened, daily-rebuilt Debian 13 container images with Cosign OIDC signatures, SLSA Build L3 provenance, SBOMs, and zero fixable CVEs.","license":"https://opensource.org/licenses/MIT","creator":{{"@type":"Person","name":"Daniel G. Cosenza","url":"https://danielcosenza.com/","affiliation":{{"@type":"Organization","name":"FNX Labs","url":"https://www.fnxlabs.net.ar/"}},"sameAs":["https://danielcosenza.com/","https://www.fnxlabs.net.ar/","https://github.com/dgcosenza","https://hub.docker.com/u/dgcosenza","https://gitlab.com/dgcosenza/containers/container_registry"]}}}}</script>
+  <script type="application/ld+json">{{"@context":"https://schema.org","@type":"DataCatalog","name":"FNX Labs Container Image Catalog","url":"https://dgcosenza.github.io/","description":"Hardened, daily-rebuilt Debian 13 container images with Cosign OIDC signatures, SLSA Build L3 provenance, SBOMs, and zero fixable CVEs.","license":"https://opensource.org/licenses/MIT","creator":{{"@type":"Person","name":"Daniel G. Cosenza","jobTitle":"IT Professional • SysAdmin • SRE • DevSecOps • Containers • Geek • Retro Gamer","url":"https://danielcosenza.com/","affiliation":{{"@type":"Organization","name":"FNX Labs","url":"https://www.fnxlabs.net.ar/"}},"sameAs":["https://danielcosenza.com/","https://www.fnxlabs.net.ar/","https://github.com/dgcosenza","https://hub.docker.com/u/dgcosenza","https://gitlab.com/dgcosenza/containers/container_registry","https://ko-fi.com/dgcosenza","https://x.com/dgcosenza","https://www.reddit.com/user/dgcosenza/","https://www.linkedin.com/in/dgcosenza","https://www.instagram.com/dgcosenza/"]}}}}</script>
   <style>{style_css}</style>
 </head>
 <body>
@@ -999,6 +1011,7 @@ footer{margin-top:2rem;padding-top:1.1rem;border-top:1px solid var(--border);col
         <a class="eco-link" href="https://gitlab.com/dgcosenza/containers/container_registry" target="_blank" rel="noopener">GitLab Registry</a>
         <a class="eco-link" href="#retention-policy">Retention Policy</a>
         <a class="eco-link eco-cta" href="#commercial">Commercial SLA &amp; Mirrors</a>
+        <a class="eco-link" href="https://ko-fi.com/dgcosenza" target="_blank" rel="noopener">Support on Ko-fi</a>
         <a class="eco-link" href="https://www.fnxlabs.net.ar/#services" target="_blank" rel="noopener">Custom Images &amp; Consulting</a>
       </nav>
       <h1>FNX Labs Container Image Catalog</h1>
@@ -1088,7 +1101,7 @@ footer{margin-top:2rem;padding-top:1.1rem;border-top:1px solid var(--border);col
           </div>
           <div class="tier-price">$99 <span class="tier-unit">/ month</span></div>
           <ul class="tier-list">
-            <li>Private OCI mirror retaining pinned <code>@sha256:...</code> digests for <strong class="nowrap">12–24 months</strong></li>
+            <li>Private OCI mirror retaining pinned <code>@sha256:</code> digests for <strong class="nowrap">12–24 months</strong></li>
             <li>Directly bridges the 30-day public pruning window documented in <a href="https://github.com/dgcosenza/dgcosenza.github.io/blob/main/RETENTION.md" target="_blank" rel="noopener"><code>RETENTION.md</code></a></li>
             <li>Proactive CVE &amp; upstream breaking-change advisories</li>
             <li>Preserves Cosign signatures, SBOMs &amp; SLSA L3 attestations</li>
@@ -1133,6 +1146,29 @@ footer{margin-top:2rem;padding-top:1.1rem;border-top:1px solid var(--border);col
           </div>
         </article>
       </div>
+      <div class="pay-bar">
+        <div class="pay-block">
+          <div class="pay-head">
+            <h3>Sponsor via Ko-fi (PayPal / Card)</h3>
+            <span class="pill info">One-time or Monthly</span>
+          </div>
+          <p class="pay-desc">Support daily hardened image maintenance via Ko-fi (PayPal or card). Direct PayPal USD invoicing is also available for commercial SLA tiers &amp; hardening sprints.</p>
+          <div class="pay-actions">
+            <a class="btn-cta pay-cta" href="https://ko-fi.com/dgcosenza" target="_blank" rel="noopener">Support on Ko-fi</a>
+          </div>
+        </div>
+        <div class="pay-block">
+          <div class="pay-head">
+            <h3>Crypto (USDC · USDT · BTC (BTCB) · ADA)</h3>
+            <span class="pill warn">BNB Smart Chain (BEP20) only</span>
+          </div>
+          <div class="pay-addr-row">
+            <code class="pay-addr">0x4B8b80F6718B3Fdf7a20B3F7884701877093EC51</code>
+            <button class="btn-copy btn-copy-addr" type="button" data-copy="0x4B8b80F6718B3Fdf7a20B3F7884701877093EC51" aria-label="Copy BNB Smart Chain BEP20 address">Copy</button>
+          </div>
+          <p class="pay-warn">Send on BNB Smart Chain (BEP20) network only. Need a native BTC or native ADA address? <a href="mailto:support@fnxlabs.net.ar?subject=FNX%20Labs%20Native%20BTC%20%2F%20ADA%20Address%20Request">Request by email</a>.</p>
+        </div>
+      </div>
       <p class="commercial-note">
         <strong>Direct inquiries &amp; sponsorship:</strong> <a href="mailto:support@fnxlabs.net.ar?subject=FNX%20Labs%20Commercial%20Support%20%26%20Sponsorship">support@fnxlabs.net.ar</a> · Fixed-scope B2B engineering &amp; SLAs at <a href="https://www.fnxlabs.net.ar/#services" target="_blank" rel="noopener">fnxlabs.net.ar/#services</a> · Zero recurring lock-in - all pipelines and Dockerfiles remain in your repositories.
       </p>
@@ -1171,7 +1207,7 @@ footer{margin-top:2rem;padding-top:1.1rem;border-top:1px solid var(--border);col
     </main>
 
     <footer>
-      <div>Maintained by <strong>Daniel G. Cosenza</strong> from <a href="https://www.fnxlabs.net.ar/" target="_blank" rel="noopener">FNX Labs</a> · <a href="#commercial">Commercial SLA &amp; Mirrors</a> · <a href="https://www.fnxlabs.net.ar/#services" target="_blank" rel="noopener">B2B Services</a> · <a href="https://www.fnxlabs.net.ar/#contact" target="_blank" rel="noopener">Contact</a> · <a href="https://danielcosenza.com/" target="_blank" rel="noopener">danielcosenza.com</a> · Packaging licensed under MIT</div>
+      <div>Maintained by <strong>Daniel G. Cosenza</strong> from <a href="https://www.fnxlabs.net.ar/" target="_blank" rel="noopener">FNX Labs</a> · <a href="#commercial">Commercial SLA &amp; Mirrors</a> · <a href="https://ko-fi.com/dgcosenza" target="_blank" rel="noopener">Support on Ko-fi</a> · <a href="https://www.fnxlabs.net.ar/#services" target="_blank" rel="noopener">B2B Services</a> · <a href="https://www.fnxlabs.net.ar/#contact" target="_blank" rel="noopener">Contact</a> · <a href="https://danielcosenza.com/" target="_blank" rel="noopener">danielcosenza.com</a> · Packaging licensed under MIT</div>
       <div>Snapshot {gen_at}{rebuild_note} · <a href="catalog.json">catalog.json</a> · <a href="retention-policy.json">retention-policy.json</a> · <a href="https://github.com/dgcosenza/dgcosenza.github.io/blob/main/RETENTION.md" target="_blank" rel="noopener">Retention Policy</a> · <a href=".well-known/security.txt">security.txt</a> · <a href="https://github.com/dgcosenza/dgcosenza.github.io">Source</a></div>
     </footer>
   </div>
