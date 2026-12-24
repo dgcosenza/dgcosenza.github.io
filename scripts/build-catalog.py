@@ -840,6 +840,8 @@ header{margin-bottom:1.75rem}
 .eco-nav{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-bottom:1rem}
 .eco-link{display:inline-flex;align-items:center;padding:.35rem .75rem;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:.82rem;font-weight:600;line-height:1.25;text-decoration:none;transition:border-color .15s ease,background-color .15s ease}
 .eco-link:hover{border-color:var(--accent);background:var(--surface-2);color:var(--text);text-decoration:none}
+.eco-link.eco-cta{border-color:var(--accent);background:var(--info-bg);color:var(--text)}
+.eco-link.eco-cta:hover{border-color:var(--accent);background:var(--surface-2);color:var(--text)}
 h1{margin:0 0 .4rem;font-size:1.85rem;letter-spacing:-.02em}
 .lead{margin:0;color:var(--muted);max-width:78ch}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.85rem;margin:1.5rem 0}
@@ -889,9 +891,32 @@ pre{margin:0;padding:.65rem .75rem;background:var(--bg);border:1px solid var(--b
 .policy-desc{font-size:.81rem;color:var(--muted);margin:0}
 .policy-note{font-size:.82rem;color:var(--muted);margin:0}
 .policy-card a{text-decoration:underline;text-underline-offset:2px}
+.commercial-card{margin-top:1.75rem;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.25rem 1.35rem}
+.commercial-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.5rem;margin-bottom:.65rem}
+.commercial-head h2{margin:0;font-size:1.15rem;letter-spacing:-.01em}
+.commercial-lead{margin:0 0 1rem;color:var(--muted);font-size:.9rem;max-width:92ch}
+.commercial-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:.85rem;margin-bottom:1rem}
+.tier-card{display:flex;flex-direction:column;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:1rem 1.05rem}
+.tier-card.tier-featured{border-color:var(--accent);box-shadow:inset 0 2px 0 0 var(--accent)}
+.tier-top{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.4rem}
+.tier-top h3{margin:0;font-size:.96rem;font-weight:700;letter-spacing:-.01em}
+.tier-price{font-size:1.45rem;font-weight:700;letter-spacing:-.02em;margin-bottom:.55rem}
+.tier-unit{font-size:.8rem;font-weight:500;color:var(--muted)}
+.tier-list{margin:0 0 1rem;padding-left:1.1rem;font-size:.82rem;color:var(--muted);flex:1}
+.tier-list li{margin-bottom:.35rem}
+.tier-list li:last-child{margin-bottom:0}
+.tier-list strong{color:var(--text)}
+.tier-list a,.commercial-note a{text-decoration:underline;text-underline-offset:2px}
+.tier-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:auto}
+.btn-cta,.btn-cta-secondary{display:inline-flex;align-items:center;justify-content:center;padding:.45rem .8rem;min-height:36px;border-radius:8px;font-size:.8rem;font-weight:600;line-height:1.25;text-decoration:none;transition:border-color .15s ease,background-color .15s ease}
+.btn-cta{background:#1d4ed8;border:1px solid #1d4ed8;color:#fff}
+.btn-cta:hover{background:#2563eb;border-color:#2563eb;color:#fff;text-decoration:none}
+.btn-cta-secondary{background:var(--surface);border:1px solid var(--border);color:var(--text)}
+.btn-cta-secondary:hover{border-color:var(--accent);background:var(--bg);color:var(--text);text-decoration:none}
+.commercial-note{font-size:.82rem;color:var(--muted);margin:0}
 footer{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);color:var(--muted);font-size:.84rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem}
 .lead a,.links a,footer a{text-decoration:underline;text-underline-offset:2px}
-@media (max-width:720px){.wrap{padding:1.25rem .85rem 2.25rem}.eco-link{min-height:36px}h1{font-size:1.5rem}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}.search{flex:1 1 100%}.chip{min-height:36px}.result-count{width:100%;margin-left:0}}
+@media (max-width:720px){.wrap{padding:1.25rem .85rem 2.25rem}.eco-link{min-height:36px}h1{font-size:1.5rem}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}.search{flex:1 1 100%}.chip{min-height:36px}.result-count{width:100%;margin-left:0}.commercial-grid{grid-template-columns:1fr}.btn-cta,.btn-cta-secondary{min-height:40px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 """.strip()
 
@@ -953,7 +978,8 @@ footer{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);color
         <a class="eco-link" href="https://github.com/dgcosenza?tab=packages" target="_blank" rel="noopener">GHCR</a>
         <a class="eco-link" href="https://gitlab.com/dgcosenza/containers/container_registry" target="_blank" rel="noopener">GitLab Registry</a>
         <a class="eco-link" href="#retention-policy">Retention Policy</a>
-        <a class="eco-link" href="https://www.fnxlabs.net.ar/#contact" target="_blank" rel="noopener">Custom Images &amp; Consulting</a>
+        <a class="eco-link eco-cta" href="#commercial">Commercial SLA &amp; Mirrors</a>
+        <a class="eco-link" href="https://www.fnxlabs.net.ar/#services" target="_blank" rel="noopener">Custom Images &amp; Consulting</a>
       </nav>
       <h1>FNX Labs Container Image Catalog</h1>
       <p class="lead">
@@ -1010,6 +1036,89 @@ footer{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);color
       </table>
     </div>
 
+    <section id="commercial" class="commercial-card" aria-labelledby="commercial-heading">
+      <div class="commercial-head">
+        <h2 id="commercial-heading">Commercial Support, Immutable Mirrors &amp; Custom Images</h2>
+        <span class="pill accent">FNX Labs · Commercial SLA &amp; B2B Engineering</span>
+      </div>
+      <p class="commercial-lead">
+        All {summary['total_images']} public repositories remain <strong>MIT-licensed and free to pull forever</strong>. For engineering teams requiring multi-year digest immutability, guaranteed CVE response SLAs, or hardened builds for proprietary stacks, <strong>FNX Labs</strong> delivers fixed-scope commercial options with zero vendor lock-in.
+      </p>
+      <div class="commercial-grid">
+        <article class="tier-card">
+          <div class="tier-top">
+            <h3>Community</h3>
+            <span class="pill ok">Free · MIT</span>
+          </div>
+          <div class="tier-price">$0 <span class="tier-unit">forever</span></div>
+          <ul class="tier-list">
+            <li><strong>{summary['total_images']} repos / {summary.get('total_hub_images', summary['total_images'])} images</strong> across Docker Hub, GHCR &amp; GitLab</li>
+            <li><code>latest</code> &amp; series tags kept forever · daily <code>--no-cache</code> rebuilds</li>
+            <li><strong>30-day rolling</strong> snapshot retention (<a href="#retention-policy">Retention Policy</a>)</li>
+            <li>Keyless Cosign OIDC, SPDX/CycloneDX SBOM &amp; SLSA L3</li>
+          </ul>
+          <div class="tier-actions">
+            <a class="btn-cta-secondary" href="#catalog">Browse Public Images</a>
+            <a class="btn-cta-secondary" href="https://github.com/dgcosenza/dgcosenza.github.io/blob/main/RETENTION.md" target="_blank" rel="noopener">RETENTION.md</a>
+          </div>
+        </article>
+        <article class="tier-card tier-featured">
+          <div class="tier-top">
+            <h3>Team Immutable Mirror</h3>
+            <span class="pill info">Solves 30d Pruning</span>
+          </div>
+          <div class="tier-price">$99 <span class="tier-unit">/ month</span></div>
+          <ul class="tier-list">
+            <li>Private OCI mirror retaining pinned <code>@sha256:...</code> digests for <strong>12–24 months</strong></li>
+            <li>Directly bridges the 30-day public pruning window documented in <a href="https://github.com/dgcosenza/dgcosenza.github.io/blob/main/RETENTION.md" target="_blank" rel="noopener"><code>RETENTION.md</code></a></li>
+            <li>Proactive CVE &amp; upstream breaking-change advisories</li>
+            <li>Preserves Cosign signatures, SBOMs &amp; SLSA L3 attestations</li>
+          </ul>
+          <div class="tier-actions">
+            <a class="btn-cta" href="mailto:support@fnxlabs.net.ar?subject=FNX%20Labs%20Team%20Immutable%20Mirror%20(%2499%2Fmo)">Request Mirror Access</a>
+            <a class="btn-cta-secondary" href="https://www.fnxlabs.net.ar/#services" target="_blank" rel="noopener">Service Details</a>
+          </div>
+        </article>
+        <article class="tier-card">
+          <div class="tier-top">
+            <h3>Custom Hardened Image SLA</h3>
+            <span class="pill accent">Up to 3 Images</span>
+          </div>
+          <div class="tier-price">$450 <span class="tier-unit">/ month</span></div>
+          <ul class="tier-list">
+            <li>Dedicated multi-arch (<code>amd64</code> + <code>arm64</code>) hardened builds for your stack</li>
+            <li><strong>&lt;48h critical CVE rebuild SLA</strong> with blocking Trivy + Grype gates</li>
+            <li>Audit-ready SPDX/CycloneDX SBOM &amp; SLSA Build L3 bundles</li>
+            <li>Private OCI registry delivery &amp; direct maintainer channel</li>
+          </ul>
+          <div class="tier-actions">
+            <a class="btn-cta" href="mailto:support@fnxlabs.net.ar?subject=FNX%20Labs%20Custom%20Hardened%20Image%20SLA%20(%24450%2Fmo)">Inquire About SLA</a>
+            <a class="btn-cta-secondary" href="https://www.fnxlabs.net.ar/#services" target="_blank" rel="noopener">Service Details</a>
+          </div>
+        </article>
+        <article class="tier-card">
+          <div class="tier-top">
+            <h3>Supply-Chain Hardening Sprint</h3>
+            <span class="pill ok">Fixed · 7–10 Days</span>
+          </div>
+          <div class="tier-price">$2,900 <span class="tier-unit">fixed</span></div>
+          <ul class="tier-list">
+            <li>Harden up to <strong>6 of your own production images</strong> in 7–10 business days via FNX Labs</li>
+            <li>Rootless Debian 13 / <code>scratch</code> refactor, 0 fixable CVEs &amp; Dive &gt;=95%</li>
+            <li>Automated Cosign OIDC, SBOMs, SLSA L3 &amp; SHA-pinned CI workflows</li>
+            <li>Complete handoff documentation &amp; OpenSSF Scorecard uplift</li>
+          </ul>
+          <div class="tier-actions">
+            <a class="btn-cta" href="mailto:support@fnxlabs.net.ar?subject=FNX%20Labs%20Supply-Chain%20Hardening%20Sprint%20(%242%2C900)">Book Hardening Sprint</a>
+            <a class="btn-cta-secondary" href="https://www.fnxlabs.net.ar/#services" target="_blank" rel="noopener">View All Sprints</a>
+          </div>
+        </article>
+      </div>
+      <p class="commercial-note">
+        <strong>Direct inquiries &amp; sponsorship:</strong> <a href="mailto:support@fnxlabs.net.ar?subject=FNX%20Labs%20Commercial%20Support%20%26%20Sponsorship">support@fnxlabs.net.ar</a> · Fixed-scope B2B engineering &amp; SLAs at <a href="https://www.fnxlabs.net.ar/#services" target="_blank" rel="noopener">fnxlabs.net.ar/#services</a> · Zero recurring lock-in — all pipelines and Dockerfiles remain in your repositories.
+      </p>
+    </section>
+
     <section id="retention-policy" class="policy-card" aria-labelledby="retention-heading">
       <div class="policy-head">
         <h2 id="retention-heading">Image Retention &amp; Cleanup Policy</h2>
@@ -1037,13 +1146,13 @@ footer{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--border);color
         </div>
       </div>
       <p class="policy-note">
-        <strong>Consumer guidance:</strong> GitHub Releases (signed checksums, SPDX/CycloneDX SBOMs, and SLSA L3 bundles) are kept <strong>indefinitely</strong>. If you pin by immutable <code>@sha256:</code> digest for more than 30 days without rotating, mirror verified digests to a private registry. Full specification: <a href="https://github.com/dgcosenza/dgcosenza.github.io/blob/main/RETENTION.md" target="_blank" rel="noopener">RETENTION.md</a> · <a href="retention-policy.json">retention-policy.json</a>.
+        <strong>Consumer guidance:</strong> GitHub Releases (signed checksums, SPDX/CycloneDX SBOMs, and SLSA L3 bundles) are kept <strong>indefinitely</strong>. If you pin by immutable <code>@sha256:</code> digest for more than 30 days without rotating, mirror verified digests to a private registry or use the <a href="#commercial">Team Immutable Mirror</a> (12–24 month digest retention). Full specification: <a href="https://github.com/dgcosenza/dgcosenza.github.io/blob/main/RETENTION.md" target="_blank" rel="noopener">RETENTION.md</a> · <a href="retention-policy.json">retention-policy.json</a>.
       </p>
     </section>
     </main>
 
     <footer>
-      <div>Maintained by <strong>Daniel G. Cosenza</strong> from <a href="https://www.fnxlabs.net.ar/" target="_blank" rel="noopener">FNX Labs</a> · <a href="https://www.fnxlabs.net.ar/#contact" target="_blank" rel="noopener">Custom Images &amp; Consulting</a> · <a href="https://danielcosenza.com/" target="_blank" rel="noopener">danielcosenza.com</a> · Packaging licensed under MIT</div>
+      <div>Maintained by <strong>Daniel G. Cosenza</strong> from <a href="https://www.fnxlabs.net.ar/" target="_blank" rel="noopener">FNX Labs</a> · <a href="#commercial">Commercial SLA &amp; Mirrors</a> · <a href="https://www.fnxlabs.net.ar/#services" target="_blank" rel="noopener">B2B Services</a> · <a href="https://www.fnxlabs.net.ar/#contact" target="_blank" rel="noopener">Contact</a> · <a href="https://danielcosenza.com/" target="_blank" rel="noopener">danielcosenza.com</a> · Packaging licensed under MIT</div>
       <div>Snapshot {gen_at}{rebuild_note} · <a href="catalog.json">catalog.json</a> · <a href="retention-policy.json">retention-policy.json</a> · <a href="https://github.com/dgcosenza/dgcosenza.github.io/blob/main/RETENTION.md" target="_blank" rel="noopener">Retention Policy</a> · <a href=".well-known/security.txt">security.txt</a> · <a href="https://github.com/dgcosenza/dgcosenza.github.io">Source</a></div>
     </footer>
   </div>
