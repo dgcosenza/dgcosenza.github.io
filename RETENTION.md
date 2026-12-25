@@ -23,7 +23,7 @@ To keep all three registries fast, auditable, and free of unbounded historical b
 
 ## Cleanup Cadence & Enforcement
 
-- **Schedule:** Automated cleanup runs **every Sunday between `03:00` and `05:10 UTC`** (staggered per repository across all 65 repositories) plus GitLab's native weekly Container Registry cleanup policy and background garbage collection.
+- **Schedule:** Automated cleanup runs **every Sunday between `03:00` and `05:15 UTC`** (staggered per repository across all 67 repositories) plus GitLab's native weekly Container Registry cleanup policy and background garbage collection.
 - **Registries covered:**
   - **GitHub Container Registry (GHCR):** automated weekly pruning via least-privilege `GITHUB_TOKEN` (`packages: write`) with live OCI manifest-index inspection so no retained multi-arch child manifest (`linux/amd64`, `linux/arm64`) or active Cosign/SBOM/SLSA referrer is ever removed.
   - **Docker Hub:** automated weekly tag pruning following identical rules and retention floors.
@@ -43,7 +43,7 @@ To keep all three registries fast, auditable, and free of unbounded historical b
 ## Guidance for Consumers
 
 - **Tracking daily security updates:** Pull `:latest` or a release-series tag (such as `:11.8`, `:12.3`, `:8.4`, or `:8`) and verify Cosign OIDC + SLSA Build L3 provenance before deployment.
-- **Pinning by immutable digest (`@sha256:...`):**
+- **Pinning by immutable digest (`@sha256:<digest>`):**
   - If your deployment automation promotes verified digests at least once every **30 days**, pinning directly against Docker Hub, GHCR, or GitLab Container Registry works seamlessly within the rolling retention window.
   - If you require **multi-month or indefinite immutability** for a specific historical digest, mirror the verified digest into your own private OCI registry (such as Harbor or a pull-through cache).
 - **Machine-readable policy:** Consumers and automation tools can inspect the active policy programmatically at:

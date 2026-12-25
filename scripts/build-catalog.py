@@ -37,7 +37,7 @@ DEFAULT_RETENTION_POLICY: dict[str, Any] = {
     "machine_readable_url": "https://dgcosenza.github.io/retention-policy.json",
     "schedule": {
         "frequency": "weekly",
-        "cadence": "Sundays 03:00-05:10 UTC",
+        "cadence": "Sundays 03:00-05:15 UTC",
         "registries": ["Docker Hub", "GHCR", "GitLab Container Registry"],
     },
     "rules": {
@@ -635,8 +635,8 @@ def render_html(catalog: dict[str, Any]) -> str:
         else ""
     )
     retention_sched = (catalog.get("retention_policy") or {}).get("schedule") or {}
-    raw_cadence = str(retention_sched.get("cadence") or "Sundays 03:00-05:10 UTC")
-    retention_cadence = html.escape(raw_cadence.replace("-", "–"))
+    raw_cadence = str(retention_sched.get("cadence") or "Sundays 03:00-05:15 UTC")
+    retention_cadence = html.escape(raw_cadence)
 
     rows_html: list[str] = []
     for idx, item in enumerate(items):
@@ -937,7 +937,7 @@ pre{margin:0;padding:.65rem .75rem;background:var(--bg);border:1px solid var(--b
 .pay-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.35rem .5rem}
 .pay-head h3{margin:0;font-size:.9rem;font-weight:700;letter-spacing:-.01em;line-height:1.25}
 .pay-desc,.pay-warn{margin:0;font-size:.8rem;color:var(--muted);line-height:1.45;text-wrap:pretty}
-.pay-bar a:not(.btn-cta){text-decoration:underline;text-underline-offset:2px}
+.pay-bar a:not(.btn-cta):not(.btn-cta-secondary){text-decoration:underline;text-underline-offset:2px}
 .pay-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:auto}
 .pay-cta{width:auto;padding:.42rem .95rem;min-height:36px}
 .pay-addr-row{display:flex;align-items:center;gap:.5rem;min-width:0}
@@ -998,7 +998,7 @@ footer{margin-top:2rem;padding-top:1.1rem;border-top:1px solid var(--border);col
   <link rel="canonical" href="https://dgcosenza.github.io/">
   <meta name="theme-color" content="#0b1020" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f8fc" media="(prefers-color-scheme: light)">
-  <script type="application/ld+json">{{"@context":"https://schema.org","@type":"DataCatalog","name":"FNX Labs Container Image Catalog","url":"https://dgcosenza.github.io/","description":"Hardened, daily-rebuilt Debian 13 container images with Cosign OIDC signatures, SLSA Build L3 provenance, SBOMs, and zero fixable CVEs.","license":"https://opensource.org/licenses/MIT","creator":{{"@type":"Person","name":"Daniel G. Cosenza","jobTitle":"IT Professional • SysAdmin • SRE • DevSecOps • Containers • Geek • Retro Gamer","url":"https://danielcosenza.com/","affiliation":{{"@type":"Organization","name":"FNX Labs","url":"https://www.fnxlabs.net.ar/"}},"sameAs":["https://danielcosenza.com/","https://www.fnxlabs.net.ar/","https://github.com/dgcosenza","https://hub.docker.com/u/dgcosenza","https://gitlab.com/dgcosenza/containers/container_registry","https://ko-fi.com/dgcosenza","https://x.com/dgcosenza","https://www.reddit.com/user/dgcosenza/","https://www.linkedin.com/in/dgcosenza","https://www.instagram.com/dgcosenza/"]}}}}</script>
+  <script type="application/ld+json">{{"@context":"https://schema.org","@type":"DataCatalog","name":"FNX Labs Container Image Catalog","url":"https://dgcosenza.github.io/","description":"Hardened, daily-rebuilt Debian 13 container images with Cosign OIDC signatures, SLSA Build L3 provenance, SBOMs, and zero fixable CVEs.","license":"https://opensource.org/licenses/MIT","creator":{{"@type":"Person","name":"Daniel G. Cosenza","jobTitle":"IT Professional • SysAdmin • SRE • DevSecOps • Containers • Geek • Retro Gamer","url":"https://danielcosenza.com/","affiliation":{{"@type":"Organization","name":"FNX Labs","url":"https://www.fnxlabs.net.ar/"}},"sameAs":["https://danielcosenza.com/","https://www.fnxlabs.net.ar/","https://github.com/dgcosenza","https://hub.docker.com/u/dgcosenza","https://gitlab.com/dgcosenza/containers/container_registry","https://ko-fi.com/dgcosenza","https://www.patreon.com/c/dgcosenza","https://www.paypal.me/dgcosenza","https://www.youtube.com/@DanielGCosenza","https://x.com/dgcosenza","https://www.reddit.com/user/dgcosenza/","https://www.linkedin.com/in/dgcosenza","https://www.instagram.com/dgcosenza/"]}}}}</script>
   <style>{style_css}</style>
 </head>
 <body>
@@ -1152,12 +1152,14 @@ footer{margin-top:2rem;padding-top:1.1rem;border-top:1px solid var(--border);col
       <div class="pay-bar">
         <div class="pay-block">
           <div class="pay-head">
-            <h3>Sponsor via Ko-fi (PayPal / Card)</h3>
+            <h3>Sponsor via Ko-fi, Patreon or PayPal.Me</h3>
             <span class="pill info">One-time or Monthly</span>
           </div>
-          <p class="pay-desc">Support daily hardened image maintenance via Ko-fi (PayPal or card). Direct PayPal USD invoicing is also available for commercial SLA tiers &amp; hardening sprints.</p>
+          <p class="pay-desc">Support daily hardened image maintenance via Ko-fi (PayPal or card), Patreon, or PayPal.Me. Direct PayPal USD invoicing is also available for commercial SLA tiers &amp; hardening sprints.</p>
           <div class="pay-actions">
             <a class="btn-cta pay-cta" href="https://ko-fi.com/dgcosenza" target="_blank" rel="noopener">Support on Ko-fi</a>
+            <a class="btn-cta-secondary pay-cta" href="https://www.patreon.com/c/dgcosenza" target="_blank" rel="noopener">Patreon</a>
+            <a class="btn-cta-secondary pay-cta" href="https://www.paypal.me/dgcosenza" target="_blank" rel="noopener">PayPal.Me</a>
           </div>
         </div>
         <div class="pay-block">
@@ -1210,7 +1212,7 @@ footer{margin-top:2rem;padding-top:1.1rem;border-top:1px solid var(--border);col
     </main>
 
     <footer>
-      <div>Maintained by <strong>Daniel G. Cosenza</strong> from <a href="https://www.fnxlabs.net.ar/" target="_blank" rel="noopener">FNX Labs</a> · <a href="#commercial">Commercial SLA &amp; Mirrors</a> · <a href="https://ko-fi.com/dgcosenza" target="_blank" rel="noopener">Support on Ko-fi</a> · <a href="https://www.fnxlabs.net.ar/#services" target="_blank" rel="noopener">B2B Services</a> · <a href="https://www.fnxlabs.net.ar/#contact" target="_blank" rel="noopener">Contact</a> · <a href="https://danielcosenza.com/" target="_blank" rel="noopener">danielcosenza.com</a> · Packaging licensed under MIT</div>
+      <div>Maintained by <strong>Daniel G. Cosenza</strong> from <a href="https://www.fnxlabs.net.ar/" target="_blank" rel="noopener">FNX Labs</a> · <a href="#commercial">Commercial SLA &amp; Mirrors</a> · <a href="https://ko-fi.com/dgcosenza" target="_blank" rel="noopener">Ko-fi</a> · <a href="https://www.patreon.com/c/dgcosenza" target="_blank" rel="noopener">Patreon</a> · <a href="https://www.paypal.me/dgcosenza" target="_blank" rel="noopener">PayPal.Me</a> · <a href="https://www.fnxlabs.net.ar/#services" target="_blank" rel="noopener">B2B Services</a> · <a href="https://www.fnxlabs.net.ar/#contact" target="_blank" rel="noopener">Contact</a> · <a href="https://danielcosenza.com/" target="_blank" rel="noopener">danielcosenza.com</a> · Packaging licensed under MIT</div>
       <div>Snapshot {gen_at}{rebuild_note} · <a href="catalog.json">catalog.json</a> · <a href="retention-policy.json">retention-policy.json</a> · <a href="https://github.com/dgcosenza/dgcosenza.github.io/blob/main/RETENTION.md" target="_blank" rel="noopener">Retention Policy</a> · <a href=".well-known/security.txt">security.txt</a> · <a href="https://github.com/dgcosenza/dgcosenza.github.io">Source</a></div>
     </footer>
   </div>
