@@ -575,9 +575,33 @@ def handle_reconcile_all(owner: str, token: str | None, dry_run: bool = False) -
     return 0
 
 
+def handle_repo_latest(
+    owner: str,
+    repo: str,
+    token: str | None,
+    cooldown: int = 0,
+    dry_run: bool = False,
+) -> int:
+    latest, active = get_latest_completed_run(owner, repo, "daily.yml", token)
+    if not latest:
+        print(f"No completed daily.yml run found on main for {owner}/{repo}.")
+        return 0
+    if active and latest.get("conclusion") != "success":
+        print(f"A newer daily.yml run is already active for {owner}/{repo}; skipping self-heal action.")
+        return 0
+    return handle_single_run(
+        owner,
+        repo,
+        int(latest["id"]),
+        token,
+        cooldown=cooldown,
+        dry_run=dry_run,
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Self-healing GitHub Actions CI reconciler.")
-    parser.add_argument("--mode", choices=("single-run", "reconcile-all"), required=True)
+    parser.add_argument("--mode", choices=("single-run", "repo-latest", "reconcile-all"), required=True)
     parser.add_argument("--owner", default="dgcosenza")
     parser.add_argument("--repo", default="")
     parser.add_argument("--run-id", type=int, default=0)
@@ -594,6 +618,17 @@ def main(argv: list[str] | None = None) -> int:
             args.owner,
             args.repo,
             args.run_id,
+            token or None,
+            cooldown=args.cooldown,
+            dry_run=args.dry_run,
+        )
+    if args.mode == "repo-latest":
+        if not args.repo:
+            print("ERROR: --repo is required for repo-latest mode.", file=sys.stderr)
+            return 2
+        return handle_repo_latest(
+            args.owner,
+            args.repo,
             token or None,
             cooldown=args.cooldown,
             dry_run=args.dry_run,

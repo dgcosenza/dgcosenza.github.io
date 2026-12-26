@@ -4,9 +4,10 @@ on:
   workflow_call:
     inputs:
       run_id:
-        description: 'Workflow run ID of the completed daily.yml run to inspect'
-        required: true
+        description: 'Optional workflow run ID of daily.yml to inspect (defaults to latest completed run on main)'
+        required: false
         type: string
+        default: ''
       policy_ref:
         description: 'Pinned commit SHA of dgcosenza/dgcosenza.github.io to load self-heal-ci.py from'
         required: false
@@ -16,7 +17,7 @@ on:
         description: 'Seconds to wait before triggering rerun-failed-jobs on transient failure'
         required: false
         type: number
-        default: 30
+        default: 15
       dry_run:
         description: 'Classify only without rerunning jobs or modifying issues'
         required: false
@@ -56,13 +57,22 @@ jobs:
           INPUT_DRY_RUN: ${{ inputs.dry_run }}
         run: |
           set -euo pipefail
-          ARGS=(
-            --mode single-run
-            --owner "${REPO_OWNER}"
-            --repo "${REPO_NAME}"
-            --run-id "${RUN_ID}"
-            --cooldown "${COOLDOWN}"
-          )
+          if [ -n "${RUN_ID}" ]; then
+            ARGS=(
+              --mode single-run
+              --owner "${REPO_OWNER}"
+              --repo "${REPO_NAME}"
+              --run-id "${RUN_ID}"
+              --cooldown "${COOLDOWN}"
+            )
+          else
+            ARGS=(
+              --mode repo-latest
+              --owner "${REPO_OWNER}"
+              --repo "${REPO_NAME}"
+              --cooldown "${COOLDOWN}"
+            )
+          fi
           if [ "${INPUT_DRY_RUN}" = "true" ]; then
             ARGS+=(--dry-run)
           fi
