@@ -7,8 +7,8 @@ import pathlib
 import re
 import sys
 
-MIN_IMAGES = 67
-BESTPRACTICES_UNREGISTERED_ALLOWLIST = frozenset({"binfmt"})
+MIN_IMAGES = 68
+BESTPRACTICES_UNREGISTERED_ALLOWLIST = frozenset({"wormhole"})
 FORBIDDEN_WORDS = ("pending", "in_progress", "in progress", "queued", "unknown")
 
 

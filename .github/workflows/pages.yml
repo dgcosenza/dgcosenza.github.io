@@ -39,7 +39,7 @@ jobs:
       - name: Generate catalog site from live repository metadata
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/build-catalog.py --owner dgcosenza --out site --min-repos 67
+        run: python3 scripts/build-catalog.py --owner dgcosenza --out site --min-repos 68
 
       - name: Verify catalog publishes only completed, final states
         run: python3 .github/scripts/verify-catalog.py site
