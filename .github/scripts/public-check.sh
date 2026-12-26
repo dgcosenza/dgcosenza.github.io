@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Public-content check: fails if deployment-specific or personal details appear
+# Public-content check: fails if private host, network, or personal details appear
 # in tracked files or generated site output, and verifies LICENSE + attribution.
 set -euo pipefail
 ATTRIBUTION='Daniel G. Cosenza from FNX Labs'
