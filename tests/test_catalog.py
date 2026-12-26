@@ -7,6 +7,7 @@ import pathlib
 import tempfile
 from html.parser import HTMLParser
 import unittest
+from unittest import mock
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
@@ -390,10 +391,11 @@ class VerifyCatalogGateTests(unittest.TestCase):
     def test_verify_accepts_allowlisted_new_image(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             p = pathlib.Path(tmp)
-            cat = self._sample_catalog(name="wormhole", bestpractices_level="", bestpractices_url="")
+            cat = self._sample_catalog(name="demo", bestpractices_level="", bestpractices_url="")
             (p / "catalog.json").write_text(json.dumps(cat), encoding="utf-8")
             (p / "index.html").write_text("<html><body>passing Scorecard 7.0</body></html>", encoding="utf-8")
-            self.assertEqual(verify_catalog.verify_site(p, min_images=1), [])
+            with mock.patch.object(verify_catalog, "BESTPRACTICES_UNREGISTERED_ALLOWLIST", frozenset({"demo"})):
+                self.assertEqual(verify_catalog.verify_site(p, min_images=1), [])
 
     def test_verify_rejects_unregistered_image(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
