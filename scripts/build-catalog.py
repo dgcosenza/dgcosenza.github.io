@@ -109,6 +109,67 @@ def short_runtime_user(user: str) -> str:
     return u
 
 
+class _StripAuthOnSameOriginRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        new_req = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if new_req:
+            old_p = urllib.parse.urlsplit(req.full_url)
+            new_p = urllib.parse.urlsplit(newurl)
+            same_origin = (
+                old_p.scheme.lower() == new_p.scheme.lower()
+                and (old_p.hostname or "").lower() == (new_p.hostname or "").lower()
+                and old_p.port == new_p.port
+            )
+            if not same_origin:
+                new_req.headers.pop("Authorization", None)
+                new_req.unredirected_hdrs.pop("Authorization", None)
+        return new_req
+
+
+_HTTP_OPENER = urllib.request.build_opener(_StripAuthOnSameOriginRedirect())
+
+
+def _safe_https_url(url: str | None, fallback: str) -> str:
+    val = (url or "").strip()
+    if val:
+        parsed = urllib.parse.urlsplit(val)
+        if parsed.scheme == "https" and parsed.netloc:
+            return val
+    return fallback
+
+
+def _is_retryable_http_error(exc: urllib.error.HTTPError) -> bool:
+    if exc.code in (429, 500, 502, 503, 504):
+        return True
+    if exc.code == 403 and exc.headers:
+        if exc.headers.get("Retry-After") is not None:
+            return True
+        if str(exc.headers.get("X-RateLimit-Remaining", "")).strip() == "0":
+            return True
+    return False
+
+
+def _retry_delay_seconds(exc: urllib.error.HTTPError, attempt: int) -> float:
+    default_delay = float(min(30, 2 ** attempt))
+    if exc.headers:
+        ra = exc.headers.get("Retry-After")
+        if ra is not None:
+            try:
+                return max(1.0, min(60.0, float(ra.strip())))
+            except ValueError:
+                pass
+        if str(exc.headers.get("X-RateLimit-Remaining", "")).strip() == "0":
+            reset = exc.headers.get("X-RateLimit-Reset")
+            if reset is not None:
+                try:
+                    delta = float(reset.strip()) - time.time() + 1.0
+                    if delta > 0:
+                        return max(1.0, min(60.0, delta))
+                except ValueError:
+                    pass
+    return default_delay
+
+
 def _fetch_ghcr_oci_config(repo: str, digest_or_tag: str, attempts: int = 3) -> dict[str, Any] | None:
     """Fetch the linux/amd64 (or first linux) OCI image config JSON anonymously from GHCR."""
     tok_url = f"https://ghcr.io/token?service=ghcr.io&scope=repository:{urllib.parse.quote(repo, safe='/')}:pull"
@@ -128,7 +189,7 @@ def _fetch_ghcr_oci_config(repo: str, digest_or_tag: str, attempts: int = 3) -> 
                 f"https://ghcr.io/v2/{repo}/manifests/{digest_or_tag}",
                 headers={"Authorization": f"Bearer {reg_tok}", "Accept": accept, "User-Agent": USER_AGENT},
             )
-            with urllib.request.urlopen(m_req, timeout=15) as resp:
+            with _HTTP_OPENER.open(m_req, timeout=15) as resp:
                 manifest = json.loads(resp.read().decode("utf-8"))
             if isinstance(manifest.get("manifests"), list):
                 chosen = None
@@ -149,7 +210,7 @@ def _fetch_ghcr_oci_config(repo: str, digest_or_tag: str, attempts: int = 3) -> 
                     f"https://ghcr.io/v2/{repo}/manifests/{chosen}",
                     headers={"Authorization": f"Bearer {reg_tok}", "Accept": accept, "User-Agent": USER_AGENT},
                 )
-                with urllib.request.urlopen(sub_req, timeout=15) as resp:
+                with _HTTP_OPENER.open(sub_req, timeout=15) as resp:
                     manifest = json.loads(resp.read().decode("utf-8"))
             cfg_dig = (manifest.get("config") or {}).get("digest")
             if not cfg_dig:
@@ -158,7 +219,7 @@ def _fetch_ghcr_oci_config(repo: str, digest_or_tag: str, attempts: int = 3) -> 
                 f"https://ghcr.io/v2/{repo}/blobs/{cfg_dig}",
                 headers={"Authorization": f"Bearer {reg_tok}", "User-Agent": USER_AGENT},
             )
-            with urllib.request.urlopen(cfg_req, timeout=15) as resp:
+            with _HTTP_OPENER.open(cfg_req, timeout=15) as resp:
                 return json.loads(resp.read().decode("utf-8"))
         except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError):
             if attempt < attempts:
@@ -292,16 +353,18 @@ def http_get_json(
         headers["X-GitHub-Api-Version"] = "2022-11-28"
     for attempt in range(1, max(1, attempts) + 1):
         req = urllib.request.Request(url, headers=headers)
+        delay: float | None = None
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
+            with _HTTP_OPENER.open(req, timeout=timeout) as resp:
                 return json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
-            if exc.code == 404 or (exc.code < 500 and exc.code != 429):
+            if not _is_retryable_http_error(exc):
                 return None
+            delay = _retry_delay_seconds(exc, attempt)
         except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError):
-            pass
-        if attempt < attempts:
-            time.sleep(min(30, 2 ** attempt))
+            delay = float(min(30, 2 ** attempt))
+        if attempt < attempts and delay is not None:
+            time.sleep(delay)
     return None
 
 
@@ -680,15 +743,18 @@ def render_html(catalog: dict[str, Any]) -> str:
     for idx, item in enumerate(items):
         name_esc = html.escape(item["name"])
         desc_esc = html.escape(item["description"] or "Hardened Debian 13 container image")
-        repo_url = html.escape(item["repo_url"])
-        hub_url = html.escape(item["hub_url"])
-        ghcr_url = html.escape(item["ghcr_url"])
+        repo_url = html.escape(_safe_https_url(item.get("repo_url"), f"https://github.com/{catalog['owner']}/{item['repo_name']}"))
+        hub_url = html.escape(_safe_https_url(item.get("hub_url"), f"https://hub.docker.com/u/{catalog['owner']}"))
+        ghcr_url = html.escape(_safe_https_url(item.get("ghcr_url"), f"https://github.com/{catalog['owner']}?tab=packages"))
         gitlab_url = html.escape(
-            item.get("gitlab_url") or f"https://gitlab.com/{catalog['owner']}/containers/container_registry"
+            _safe_https_url(
+                item.get("gitlab_url"),
+                f"https://gitlab.com/{catalog['owner']}/containers/container_registry",
+            )
         )
-        rel_url = html.escape(item["release_url"])
-        ci_url = html.escape(item["ci_url"])
-        sc_url = html.escape(item["scorecard_url"])
+        rel_url = html.escape(_safe_https_url(item.get("release_url"), f"https://github.com/{catalog['owner']}/{item['repo_name']}/releases"))
+        ci_url = html.escape(_safe_https_url(item.get("ci_url"), f"https://github.com/{catalog['owner']}/{item['repo_name']}/actions"))
+        sc_url = html.escape(_safe_https_url(item.get("scorecard_url"), f"https://scorecard.dev/viewer/?uri=github.com/{catalog['owner']}/{item['repo_name']}"))
 
         ver_esc = html.escape(item["upstream_version"] or "-")
         if item["debian_version"]:
@@ -751,10 +817,11 @@ def render_html(catalog: dict[str, Any]) -> str:
         else:
             scorecard_html = f'<a class="pill muted" href="{sc_url}" target="_blank" rel="noopener">Scorecard N/A</a>'
         bp_level = item.get("bestpractices_level") or ""
-        if item.get("bestpractices_url") and bp_level:
+        bp_url = _safe_https_url(item.get("bestpractices_url"), "")
+        if bp_url and bp_level:
             bp_cls = "ok" if bp_level in ("passing", "silver", "gold") else "muted"
             scorecard_html += (
-                f' <a class="pill {bp_cls}" href="{html.escape(item["bestpractices_url"])}" target="_blank" '
+                f' <a class="pill {bp_cls}" href="{html.escape(bp_url)}" target="_blank" '
                 f'rel="noopener">Best Practices: {html.escape(bp_level)}</a>'
             )
         else:
@@ -838,7 +905,7 @@ def render_html(catalog: dict[str, Any]) -> str:
                 for h in hub_imgs
             )
             gl_links = " / ".join(
-                f'<a href="{html.escape(gl_urls_map.get(h) or gitlab_url)}" target="_blank" rel="noopener">{html.escape(h)}</a>'
+                f'<a href="{html.escape(_safe_https_url(gl_urls_map.get(h), gitlab_url))}" target="_blank" rel="noopener">{html.escape(h)}</a>'
                 for h in hub_imgs
             )
             hub_link_html = f"Docker Hub ({hub_links})"
@@ -1251,7 +1318,7 @@ footer{margin-top:2rem;padding-top:1.1rem;border-top:1px solid var(--border);col
 
     <footer>
       <div>Maintained by <strong>Daniel G. Cosenza</strong> from <a href="https://www.fnxlabs.net.ar/" target="_blank" rel="noopener">FNX Labs</a> · <a href="#commercial">Commercial SLA &amp; Mirrors</a> · <a href="https://ko-fi.com/dgcosenza" target="_blank" rel="noopener">Ko-fi</a> · <a href="https://www.patreon.com/c/dgcosenza" target="_blank" rel="noopener">Patreon</a> · <a href="https://www.paypal.me/dgcosenza" target="_blank" rel="noopener">PayPal.Me</a> · <a href="https://www.fnxlabs.net.ar/#services" target="_blank" rel="noopener">B2B Services</a> · <a href="https://www.fnxlabs.net.ar/#contact" target="_blank" rel="noopener">Contact</a> · <a href="https://danielcosenza.com/" target="_blank" rel="noopener">danielcosenza.com</a> · Packaging licensed under MIT</div>
-      <div>Snapshot {gen_at}{rebuild_note} · <a href="catalog.json">catalog.json</a> · <a href="retention-policy.json">retention-policy.json</a> · <a href="https://github.com/dgcosenza/dgcosenza.github.io/blob/main/RETENTION.md" target="_blank" rel="noopener">Retention Policy</a> · <a href=".well-known/security.txt">security.txt</a> · <a href="https://github.com/dgcosenza/dgcosenza.github.io">Source</a></div>
+      <div>Snapshot {gen_at}{rebuild_note} · <a href="catalog.json">catalog.json</a> · <a href="retention-policy.json">retention-policy.json</a> · <a href="https://github.com/dgcosenza/dgcosenza.github.io/blob/main/RETENTION.md" target="_blank" rel="noopener">Retention Policy</a> · <a href=".well-known/security.txt">security.txt</a> · <a href="https://github.com/dgcosenza/dgcosenza.github.io" target="_blank" rel="noopener">Source</a></div>
     </footer>
   </div>
 
@@ -1418,7 +1485,8 @@ def render_404_html() -> str:
     sh = base64.b64encode(hashlib.sha256(css.encode("utf-8")).digest()).decode("ascii")
     csp = (
         f"default-src 'none'; style-src 'sha256-{sh}'; img-src 'self' data:; "
-        "base-uri 'self'; form-action 'none'; object-src 'none'; upgrade-insecure-requests"
+        "base-uri 'self'; form-action 'none'; object-src 'none'; "
+        "script-src-attr 'none'; style-src-attr 'none'; upgrade-insecure-requests"
     )
     return (
         "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n"

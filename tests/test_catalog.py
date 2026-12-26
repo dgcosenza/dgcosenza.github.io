@@ -404,6 +404,30 @@ class VerifyCatalogGateTests(unittest.TestCase):
             errors = verify_catalog.verify_site(p, min_images=1)
             self.assertTrue(any("Best Practices" in e for e in errors), errors)
 
+    def test_safe_https_url_blocks_non_https_schemes(self) -> None:
+        self.assertEqual(
+            build_catalog._safe_https_url("https://github.com/dgcosenza/demo", "https://fallback.example"),
+            "https://github.com/dgcosenza/demo",
+        )
+        self.assertEqual(
+            build_catalog._safe_https_url("javascript:alert(1)", "https://fallback.example"),
+            "https://fallback.example",
+        )
+        self.assertEqual(
+            build_catalog._safe_https_url("http://insecure.example", "https://fallback.example"),
+            "https://fallback.example",
+        )
+
+    def test_verify_rejects_em_dash_and_ellipsis(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            p = pathlib.Path(tmp)
+            (p / "catalog.json").write_text(json.dumps(self._sample_catalog()), encoding="utf-8")
+            (p / "index.html").write_text("<html><body>Hardened \u2014 loading...</body></html>", encoding="utf-8")
+            errs = verify_catalog.verify_site(p, min_images=1)
+            joined = "\n".join(errs)
+            self.assertIn("em dash", joined)
+            self.assertIn("ellipsis", joined)
+
     def test_verify_rejects_na_and_missing_signals(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             p = pathlib.Path(tmp)

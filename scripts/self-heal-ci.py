@@ -72,16 +72,53 @@ TRANSIENT_LOG_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
 ]
 
 
+def _is_github_api_url(url: str) -> bool:
+    parsed = urllib.parse.urlsplit(url)
+    return parsed.scheme == "https" and (parsed.hostname or "").lower() == "api.github.com" and parsed.port in (None, 443)
+
+
 class _StripAuthOnCrossHostRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         new_req = super().redirect_request(req, fp, code, msg, headers, newurl)
-        if new_req and not newurl.startswith(API_BASE):
+        if new_req and not _is_github_api_url(newurl):
             new_req.headers.pop("Authorization", None)
             new_req.unredirected_hdrs.pop("Authorization", None)
         return new_req
 
 
 _OPENER = urllib.request.build_opener(_StripAuthOnCrossHostRedirect())
+
+
+def _is_retryable_http_error(exc: urllib.error.HTTPError) -> bool:
+    if exc.code in (429, 500, 502, 503, 504):
+        return True
+    if exc.code == 403 and exc.headers:
+        if exc.headers.get("Retry-After") is not None:
+            return True
+        if str(exc.headers.get("X-RateLimit-Remaining", "")).strip() == "0":
+            return True
+    return False
+
+
+def _retry_delay_seconds(exc: urllib.error.HTTPError, attempt: int) -> float:
+    default_delay = float(BACKOFF_SECONDS[min(attempt, len(BACKOFF_SECONDS) - 1)])
+    if exc.headers:
+        ra = exc.headers.get("Retry-After")
+        if ra is not None:
+            try:
+                return max(1.0, min(60.0, float(ra.strip())))
+            except ValueError:
+                pass
+        if str(exc.headers.get("X-RateLimit-Remaining", "")).strip() == "0":
+            reset = exc.headers.get("X-RateLimit-Reset")
+            if reset is not None:
+                try:
+                    delta = float(reset.strip()) - time.time() + 1.0
+                    if delta > 0:
+                        return max(1.0, min(60.0, delta))
+                except ValueError:
+                    pass
+    return default_delay
 
 
 def gh_request(
@@ -119,8 +156,8 @@ def gh_request(
         except urllib.error.HTTPError as exc:
             last_status = exc.code
             raw = exc.read()
-            if exc.code in (429, 500, 502, 503, 504) and attempt < len(BACKOFF_SECONDS):
-                time.sleep(BACKOFF_SECONDS[attempt])
+            if _is_retryable_http_error(exc) and attempt < len(BACKOFF_SECONDS):
+                time.sleep(_retry_delay_seconds(exc, attempt))
                 continue
             if expect_text:
                 return exc.code, raw.decode("utf-8", errors="replace")

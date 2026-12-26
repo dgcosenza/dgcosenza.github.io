@@ -261,6 +261,68 @@ def resolve_images_from_versions_json(versions_path: pathlib.Path, default_slug:
     return images
 
 
+class _StripAuthOnSameOriginRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        new_req = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if new_req:
+            old_p = urllib.parse.urlsplit(req.full_url)
+            new_p = urllib.parse.urlsplit(newurl)
+            same_origin = (
+                old_p.scheme.lower() == new_p.scheme.lower()
+                and (old_p.hostname or "").lower() == (new_p.hostname or "").lower()
+                and old_p.port == new_p.port
+            )
+            if not same_origin:
+                new_req.headers.pop("Authorization", None)
+                new_req.unredirected_hdrs.pop("Authorization", None)
+        return new_req
+
+
+_HTTP_OPENER = urllib.request.build_opener(_StripAuthOnSameOriginRedirect())
+
+
+def _is_same_origin(url: str, base_url: str) -> bool:
+    u = urllib.parse.urlsplit(url)
+    b = urllib.parse.urlsplit(base_url)
+    return (
+        u.scheme.lower() == b.scheme.lower()
+        and (u.hostname or "").lower() == (b.hostname or "").lower()
+        and u.port == b.port
+    )
+
+
+def _is_retryable_http_error(exc: urllib.error.HTTPError) -> bool:
+    if exc.code in (429, 500, 502, 503, 504):
+        return True
+    if exc.code == 403 and exc.headers:
+        if exc.headers.get("Retry-After") is not None:
+            return True
+        if str(exc.headers.get("X-RateLimit-Remaining", "")).strip() == "0":
+            return True
+    return False
+
+
+def _retry_delay_seconds(exc: urllib.error.HTTPError, attempt: int) -> float:
+    default_delay = float(2 * attempt)
+    if exc.headers:
+        ra = exc.headers.get("Retry-After")
+        if ra is not None:
+            try:
+                return max(1.0, min(60.0, float(ra.strip())))
+            except ValueError:
+                pass
+        if str(exc.headers.get("X-RateLimit-Remaining", "")).strip() == "0":
+            reset = exc.headers.get("X-RateLimit-Reset")
+            if reset is not None:
+                try:
+                    delta = float(reset.strip()) - time.time() + 1.0
+                    if delta > 0:
+                        return max(1.0, min(60.0, delta))
+                except ValueError:
+                    pass
+    return default_delay
+
+
 def http_request(
     url: str,
     method: str = "GET",
@@ -275,12 +337,12 @@ def http_request(
     for attempt in range(1, max(1, attempts) + 1):
         req = urllib.request.Request(url, data=data, headers=hdrs, method=method)
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
+            with _HTTP_OPENER.open(req, timeout=timeout) as resp:
                 return resp.status, dict(resp.headers.items()), resp.read()
         except urllib.error.HTTPError as exc:
             body = exc.read()
-            if exc.code in (429, 500, 502, 503, 504) and attempt < attempts:
-                time.sleep(2 * attempt)
+            if _is_retryable_http_error(exc) and attempt < attempts:
+                time.sleep(_retry_delay_seconds(exc, attempt))
                 continue
             return exc.code, dict(exc.headers.items()), body
         except (urllib.error.URLError, TimeoutError, OSError):
@@ -409,7 +471,10 @@ def fetch_ghcr_native_referrers(
             link_hdr = hdrs_lower.get("link") or ""
             m_next = NEXT_LINK_RE.search(link_hdr)
             if m_next:
-                url = urllib.parse.urljoin(f"{GHCR_API}/", m_next.group(1))
+                candidate = urllib.parse.urljoin(f"{GHCR_API}/", m_next.group(1))
+                if not _is_same_origin(candidate, GHCR_API):
+                    return None
+                url = candidate
             else:
                 url = None
         return collected
@@ -869,7 +934,14 @@ def cleanup_dockerhub(
             updated = parse_iso_utc(item.get("tag_last_pushed") or item.get("last_updated"))
             digest = str(item.get("digest") or "")
             entries.append(TagEntry(name=tname, updated_at=updated, digest=digest))
-        next_url = data.get("next")
+        raw_next = data.get("next")
+        if raw_next:
+            if not isinstance(raw_next, str) or not _is_same_origin(raw_next, DOCKERHUB_API):
+                plan.skipped_reason = "Docker Hub returned cross-origin pagination URL"
+                return plan, 0, False
+            next_url = raw_next
+        else:
+            next_url = None
 
     kept, pruned = plan_tag_retention(entries, policy, now=now)
     plan.keep.extend(sorted(kept))
@@ -888,7 +960,7 @@ def cleanup_dockerhub(
                 lacks_delete = True
                 plan.skipped_reason = "Docker Hub token lacks Delete scope (Read & Write only)"
                 print(
-                    f"  [Docker Hub] HTTP {st} on delete for {owner}/{slug}:{tag} — "
+                    f"  [Docker Hub] HTTP {st} on delete for {owner}/{slug}:{tag} - "
                     "token lacks Delete scope; skipping remaining Hub deletions cleanly.",
                     flush=True,
                 )
@@ -986,7 +1058,7 @@ def main(argv: list[str] | None = None) -> int:
                 for lbl, rsn in plan.prune[:15]:
                     print(f"  - prune: {lbl} [{rsn}]", flush=True)
                 if len(plan.prune) > 15:
-                    print(f"  ... and {len(plan.prune) - 15} more", flush=True)
+                    print(f"  (and {len(plan.prune) - 15} more)", flush=True)
                 status_col = plan.skipped_reason or mode_label
                 if args.restore_missing_attachments and plan.attachments_missing:
                     status_col += f" (restored {plan.attachments_restored}/{plan.attachments_missing} attachments)"
@@ -1020,7 +1092,7 @@ def main(argv: list[str] | None = None) -> int:
                     for lbl, rsn in plan.prune[:15]:
                         print(f"  - prune: {lbl} [{rsn}]", flush=True)
                     if len(plan.prune) > 15:
-                        print(f"  ... and {len(plan.prune) - 15} more", flush=True)
+                        print(f"  (and {len(plan.prune) - 15} more)", flush=True)
                     summary_rows.append(
                         f"| Docker Hub | `{args.owner}/{slug}` | {len(plan.keep)} | {len(plan.prune)} | {deleted} | {plan.skipped_reason or mode_label} |"
                     )

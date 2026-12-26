@@ -115,6 +115,40 @@ class SelfHealClassifierTests(unittest.TestCase):
         self.assertEqual(len(non_tr), 1)
 
 
+    def test_redirect_handler_strips_auth_on_prefix_spoof_host(self) -> None:
+        import urllib.request
+
+        self.assertTrue(self_heal._is_github_api_url("https://api.github.com/repos/dgcosenza/demo"))
+        self.assertFalse(self_heal._is_github_api_url("https://api.github.com.evil.example/steal"))
+        self.assertFalse(self_heal._is_github_api_url("http://api.github.com/downgrade"))
+        handler = self_heal._StripAuthOnCrossHostRedirect()
+        req = urllib.request.Request(
+            "https://api.github.com/repos/dgcosenza/demo/actions/jobs/1/logs",
+            headers={"Authorization": "Bearer secret-tok"},
+        )
+        redirected = handler.redirect_request(
+            req, None, 302, "Found", {}, "https://api.github.com.evil.example/logs"
+        )
+        self.assertIsNotNone(redirected)
+        self.assertNotIn("Authorization", redirected.headers)
+        self.assertNotIn("Authorization", redirected.unredirected_hdrs)
+
+    def test_rate_limit_403_and_retry_after_detection(self) -> None:
+        import email.message
+        import urllib.error
+
+        hdrs = email.message.Message()
+        hdrs["X-RateLimit-Remaining"] = "0"
+        hdrs["Retry-After"] = "7"
+        exc = urllib.error.HTTPError("https://api.github.com/x", 403, "Forbidden", hdrs, None)
+        self.assertTrue(self_heal._is_retryable_http_error(exc))
+        self.assertEqual(self_heal._retry_delay_seconds(exc, 0), 7.0)
+
+        hdrs_perm = email.message.Message()
+        exc_perm = urllib.error.HTTPError("https://api.github.com/x", 403, "Forbidden", hdrs_perm, None)
+        self.assertFalse(self_heal._is_retryable_http_error(exc_perm))
+
+
 class CatalogAtomicGuardTests(unittest.TestCase):
     def test_rejects_empty_or_degraded_catalog(self) -> None:
         prev = {f"repo-{i}-docker": {"name": f"repo-{i}"} for i in range(67)}

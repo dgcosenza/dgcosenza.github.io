@@ -53,6 +53,10 @@ def verify_site(site: pathlib.Path, min_images: int = MIN_IMAGES) -> list[str]:
             errors.append(f"index.html renders a transient state: {word!r}")
     if re.search(r"(?<![A-Za-z0-9/])N/A(?![A-Za-z0-9/])", visible):
         errors.append("index.html renders a partial/missing state: 'N/A'")
+    if re.search(r"[\u2014\u2015]", visible):
+        errors.append("index.html contains a forbidden em dash")
+    if re.search(r"\u2026|(?<![./])\.{3}(?![./])", visible):
+        errors.append("index.html contains a forbidden ellipsis")
 
     return errors
 

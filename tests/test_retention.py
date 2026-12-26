@@ -423,6 +423,31 @@ class GhcrAttachmentProtectionTests(unittest.TestCase):
         self.assertEqual(del_app, 0)
         self.assertEqual(sorted(restored_vids), ["501", "502"])
 
+    def test_rejects_cross_origin_pagination_link_for_referrers_and_dockerhub(self) -> None:
+        idx_dig = "sha256:" + "a" * 64
+
+        def fake_http(url: str, method: str = "GET", headers=None, data=None, timeout=30, attempts=3):
+            if url.startswith(f"{rc.GHCR_API}/token"):
+                return 200, {}, json.dumps({"token": "pull-tok"}).encode()
+            if "/referrers/" in url:
+                return 200, {"Link": '<https://evil.example/steal>; rel="next"'}, json.dumps({"manifests": []}).encode()
+            if url.startswith(f"{rc.DOCKERHUB_API}/repositories/"):
+                return 200, {}, json.dumps({"results": [], "next": "https://evil.example/steal"}).encode()
+            raise AssertionError(f"Unexpected HTTP {method} {url}")
+
+        orig_http = rc.http_request
+        rc.http_request = fake_http
+        try:
+            self.assertIsNone(rc.fetch_ghcr_native_referrers("dgcosenza", "demo", idx_dig))
+            plan, deleted, _ = rc.cleanup_dockerhub(
+                "dgcosenza", "demo", "jwt-tok", rc.RetentionPolicy(), apply=False,
+                now=dt.datetime(2026, 12, 21, 12, 0, tzinfo=dt.timezone.utc),
+            )
+            self.assertEqual(deleted, 0)
+            self.assertIn("cross-origin", plan.skipped_reason)
+        finally:
+            rc.http_request = orig_http
+
 
 if __name__ == "__main__":
     unittest.main()
