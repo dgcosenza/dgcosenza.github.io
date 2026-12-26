@@ -1,0 +1,47 @@
+name: Self-Healing CI Reconciler
+
+on:
+  schedule:
+    # Twice daily after primary daily build waves to catch and recover transient failures.
+    - cron: '30 7,19 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Audit and classify without triggering reruns or closing issues'
+        required: false
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: self-heal-ci
+  cancel-in-progress: false
+
+jobs:
+  reconcile:
+    name: Reconcile CI health and heal transient failures
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: write
+      issues: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run self-healing CI reconciler across all container repositories
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.SELF_HEAL_TOKEN || secrets.CATALOG_TOKEN || github.token }}
+          INPUT_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run == true }}
+        run: |
+          set -euo pipefail
+          ARGS=(--mode reconcile-all --owner dgcosenza)
+          if [ "${INPUT_DRY_RUN}" = "true" ]; then
+            ARGS+=(--dry-run)
+          fi
+          python3 scripts/self-heal-ci.py "${ARGS[@]}"

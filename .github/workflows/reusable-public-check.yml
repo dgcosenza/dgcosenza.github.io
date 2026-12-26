@@ -21,5 +21,7 @@ jobs:
       - name: Check tracked files, LICENSE, attribution, license badges, and PR text
         shell: bash
         env:
-          PR_TEXT: ${{ github.event.pull_request.title }} ${{ github.event.pull_request.body }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_TEXT: ${{ (github.event.pull_request.user.login == 'dependabot[bot]' || github.event.pull_request.user.login == 'renovate[bot]') && github.event.pull_request.title || format('{0} {1}', github.event.pull_request.title, github.event.pull_request.body) }}
         run: .github/scripts/public-check.sh

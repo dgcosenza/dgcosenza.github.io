@@ -301,7 +301,7 @@ def http_get_json(
         except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError):
             pass
         if attempt < attempts:
-            time.sleep(2 * attempt)
+            time.sleep(min(30, 2 ** attempt))
     return None
 
 
@@ -343,8 +343,13 @@ def list_docker_repos(owner: str, token: str | None) -> list[dict[str, Any]]:
         data = http_get_json(
             f"{API_BASE}/users/{owner}/repos?type=public&per_page=100&page={page}&sort=full_name",
             token=token,
+            attempts=4,
         )
-        if not isinstance(data, list) or not data:
+        if data is None:
+            raise RuntimeError(f"GitHub API failed while listing public repos for {owner} (page {page})")
+        if not isinstance(data, list):
+            raise RuntimeError(f"Unexpected GitHub API payload while listing repos (page {page})")
+        if not data:
             break
         for r in data:
             name = r.get("name") or ""
@@ -355,6 +360,39 @@ def list_docker_repos(owner: str, token: str | None) -> list[dict[str, Any]]:
         page += 1
     repos.sort(key=lambda r: r["name"])
     return repos
+
+
+def validate_catalog_completeness(
+    images: list[dict[str, Any]],
+    previous: dict[str, dict[str, Any]] | None = None,
+    min_repos: int = 0,
+    max_drop: int = 2,
+    allow_shrink: bool = False,
+) -> list[str]:
+    """Fail-closed guard preventing degraded or partial repo counts from overwriting catalog.json."""
+    errors: list[str] = []
+    count = len(images)
+    if count == 0:
+        errors.append("refusing to write empty catalog (0 repositories)")
+        return errors
+    if min_repos > 0 and count < min_repos:
+        errors.append(f"catalog count {count} is below required minimum {min_repos}")
+    prev_count = len(previous) if previous else 0
+    if not allow_shrink and prev_count >= 10 and count < prev_count - max_drop:
+        errors.append(
+            f"catalog count dropped from {prev_count} to {count} (exceeds max allowed drop of {max_drop})"
+        )
+    return errors
+
+
+def _atomic_write_text(path: pathlib.Path, content: str) -> None:
+    tmp_path = path.with_name(f".{path.name}.tmp.{os.getpid()}")
+    try:
+        tmp_path.write_text(content, encoding="utf-8")
+        os.replace(tmp_path, path)
+    finally:
+        if tmp_path.exists():
+            tmp_path.unlink(missing_ok=True)
 
 
 def parse_versions(vdata: dict[str, Any] | None, slug: str, owner: str) -> dict[str, Any]:
@@ -449,7 +487,7 @@ def fetch_repo_record(owner: str, repo: dict[str, Any], token: str | None) -> di
 
     # 1. versions.json
     vdata = None
-    vresp = http_get_json(f"{API_BASE}/repos/{full_name}/contents/versions.json", token=token)
+    vresp = http_get_json(f"{API_BASE}/repos/{full_name}/contents/versions.json", token=token, attempts=3)
     if isinstance(vresp, dict) and vresp.get("content"):
         try:
             vdata = json.loads(base64.b64decode(vresp["content"]).decode("utf-8"))
@@ -460,7 +498,7 @@ def fetch_repo_record(owner: str, repo: dict[str, Any], token: str | None) -> di
     # 2. Upstream license fallback from README badge if not in versions.json
     upstream_license = parsed.get("upstream_license") or ""
     if not upstream_license:
-        rresp = http_get_json(f"{API_BASE}/repos/{full_name}/readme", token=token)
+        rresp = http_get_json(f"{API_BASE}/repos/{full_name}/readme", token=token, attempts=3)
         if isinstance(rresp, dict) and rresp.get("content"):
             try:
                 readme_txt = base64.b64decode(rresp["content"]).decode("utf-8", errors="ignore")
@@ -500,7 +538,7 @@ def fetch_repo_record(owner: str, repo: dict[str, Any], token: str | None) -> di
     rel_signed = False
     rel_provenance = False
     rel_sbom = False
-    rel = http_get_json(f"{API_BASE}/repos/{full_name}/releases/latest", token=token)
+    rel = http_get_json(f"{API_BASE}/repos/{full_name}/releases/latest", token=token, attempts=3)
     if isinstance(rel, dict) and rel.get("tag_name"):
         rel_tag = str(rel["tag_name"])
         rel_url = str(rel.get("html_url") or rel_url)
@@ -1406,12 +1444,18 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Build FNX Labs container catalog site.")
     parser.add_argument("--owner", default="dgcosenza")
     parser.add_argument("--out", default="site")
+    parser.add_argument("--min-repos", type=int, default=0)
+    parser.add_argument("--allow-shrink", action="store_true")
     args = parser.parse_args()
 
     token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
     PREVIOUS.update(load_previous_catalog())
     GITLAB_REPO_URLS.update(load_gitlab_repo_urls(args.owner))
-    repos = list_docker_repos(args.owner, token)
+    try:
+        repos = list_docker_repos(args.owner, token)
+    except RuntimeError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
     if not repos:
         print("ERROR: no public *-docker repositories found.", file=sys.stderr)
         return 1
@@ -1420,6 +1464,17 @@ def main() -> int:
         futs = [pool.submit(fetch_repo_record, args.owner, r, token) for r in repos]
         images = [f.result() for f in futs]
     images.sort(key=lambda x: x["name"])
+
+    guard_errors = validate_catalog_completeness(
+        images,
+        previous=PREVIOUS,
+        min_repos=args.min_repos,
+        allow_shrink=args.allow_shrink,
+    )
+    if guard_errors:
+        for err in guard_errors:
+            print(f"ERROR: atomic catalog guard rejected build: {err}", file=sys.stderr)
+        return 1
 
     summary = {
         "total_images": len(images),
@@ -1451,13 +1506,13 @@ def main() -> int:
 
     out_dir = pathlib.Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / ".nojekyll").write_text("", encoding="utf-8")
-    (out_dir / "catalog.json").write_text(json.dumps(catalog, indent=2) + "\n", encoding="utf-8")
-    (out_dir / "retention-policy.json").write_text(json.dumps(retention_policy, indent=2) + "\n", encoding="utf-8")
+    _atomic_write_text(out_dir / ".nojekyll", "")
+    _atomic_write_text(out_dir / "catalog.json", json.dumps(catalog, indent=2) + "\n")
+    _atomic_write_text(out_dir / "retention-policy.json", json.dumps(retention_policy, indent=2) + "\n")
     write_badges(out_dir, catalog)
     page_html = "\n".join(line.rstrip() for line in render_html(catalog).splitlines()) + "\n"
-    (out_dir / "index.html").write_text(page_html, encoding="utf-8")
-    (out_dir / "404.html").write_text(render_404_html(), encoding="utf-8")
+    _atomic_write_text(out_dir / "index.html", page_html)
+    _atomic_write_text(out_dir / "404.html", render_404_html())
     base_url = "https://dgcosenza.github.io/"
     (out_dir / "favicon.svg").write_text(
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Catalog icon">'

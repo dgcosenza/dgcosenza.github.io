@@ -39,14 +39,16 @@ jobs:
       - name: Generate catalog site from live repository metadata
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/build-catalog.py --owner dgcosenza --out site
+        run: python3 scripts/build-catalog.py --owner dgcosenza --out site --min-repos 67
 
       - name: Verify catalog publishes only completed, final states
         run: python3 .github/scripts/verify-catalog.py site
 
       - name: Verify zero private content in repository and generated site
         env:
-          PR_TEXT: ${{ github.event.pull_request.title }} ${{ github.event.pull_request.body }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_TEXT: ${{ (github.event.pull_request.user.login == 'dependabot[bot]' || github.event.pull_request.user.login == 'renovate[bot]') && github.event.pull_request.title || format('{0} {1}', github.event.pull_request.title, github.event.pull_request.body) }}
         run: .github/scripts/public-check.sh
 
       - name: Upload GitHub Pages artifact

@@ -79,7 +79,7 @@ jobs:
           set -euo pipefail
           VER="1.33.1"
           SHA="3e6a301c7a820a2501915f5a9de8c0486da82bdec7965f068477538a98743d43"
-          curl -fsSLo /tmp/zizmor.tar.gz "https://github.com/zizmorcore/zizmor/releases/download/v${VER}/zizmor-x86_64-unknown-linux-gnu.tar.gz"
+          curl --retry 4 --retry-delay 5 --retry-all-errors --connect-timeout 15 --max-time 120 -fsSLo /tmp/zizmor.tar.gz "https://github.com/zizmorcore/zizmor/releases/download/v${VER}/zizmor-x86_64-unknown-linux-gnu.tar.gz"
           echo "${SHA}  /tmp/zizmor.tar.gz" | sha256sum -c -
           tar -xzf /tmp/zizmor.tar.gz -C /tmp zizmor
           install -m 0755 /tmp/zizmor /usr/local/bin/zizmor

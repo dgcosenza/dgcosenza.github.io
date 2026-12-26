@@ -35,7 +35,8 @@ jobs:
           set -euo pipefail
           VER="0.22.1"
           SHA="0ab7a1d6932a213aed964ce97666c3077fe691c8606413674a8b3e0b9ec4cda0"
-          curl -fsSLo /tmp/crane.tar.gz "https://github.com/google/go-containerregistry/releases/download/v${VER}/go-containerregistry_Linux_x86_64.tar.gz"
+          curl --retry 4 --retry-delay 5 --retry-all-errors --connect-timeout 15 --max-time 120 \
+            -fsSLo /tmp/crane.tar.gz "https://github.com/google/go-containerregistry/releases/download/v${VER}/go-containerregistry_Linux_x86_64.tar.gz"
           echo "${SHA}  /tmp/crane.tar.gz" | sha256sum -c -
           tar -xzf /tmp/crane.tar.gz -C /tmp crane
           install -m 0755 /tmp/crane /usr/local/bin/crane
@@ -45,21 +46,67 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          printf '%s' "${GITLAB_TOKEN}" | crane auth login registry.gitlab.com -u "${GITLAB_USERNAME}" --password-stdin
+          for _a in 1 2 3 4; do
+            if printf '%s' "${GITLAB_TOKEN}" | crane auth login registry.gitlab.com -u "${GITLAB_USERNAME}" --password-stdin; then
+              exit 0
+            fi
+            case "$_a" in
+              1) _delay=10 ;;
+              2) _delay=25 ;;
+              3) _delay=60 ;;
+              *) exit 1 ;;
+            esac
+            echo "GitLab registry login attempt ${_a} failed; retrying in ${_delay}s" >&2
+            sleep "$_delay"
+          done
 
       - name: Mirror shard images and verify bit-for-bit digest parity
         shell: bash
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import json, os, subprocess, urllib.request
+          import json, os, subprocess, time, urllib.request
+
+          BACKOFFS = (10, 25, 60)
+
+          def run_retry(cmd, capture=False, allow_fail=False):
+              last_exc = None
+              for attempt in range(len(BACKOFFS) + 1):
+                  try:
+                      if capture:
+                          return subprocess.check_output(cmd, stderr=subprocess.DEVNULL if allow_fail else None).decode().strip()
+                      subprocess.run(cmd, check=True)
+                      return ""
+                  except Exception as exc:
+                      last_exc = exc
+                      if allow_fail:
+                          return ""
+                      if attempt < len(BACKOFFS):
+                          delay = BACKOFFS[attempt]
+                          print(f"WARN: command {' '.join(cmd[:3])} attempt {attempt + 1} failed; retrying in {delay}s", flush=True)
+                          time.sleep(delay)
+              raise last_exc
+
+          def fetch_catalog(url):
+              last_exc = None
+              for attempt in range(len(BACKOFFS) + 1):
+                  try:
+                      req = urllib.request.Request(url, headers={"User-Agent": "dgcosenza-mirror-sync/1.1"})
+                      with urllib.request.urlopen(req, timeout=30) as r:
+                          return json.loads(r.read().decode())
+                  except Exception as exc:
+                      last_exc = exc
+                      if attempt < len(BACKOFFS):
+                          delay = BACKOFFS[attempt]
+                          print(f"WARN: catalog fetch attempt {attempt + 1} failed; retrying in {delay}s", flush=True)
+                          time.sleep(delay)
+              raise last_exc
 
           shard = int(os.environ["SHARD"])
           total = int(os.environ["TOTAL_SHARDS"])
           gl_ns = os.environ.get("GITLAB_NAMESPACE") or "dgcosenza/containers"
 
-          with urllib.request.urlopen("https://dgcosenza.github.io/catalog.json", timeout=30) as r:
-              cat = json.loads(r.read().decode())
+          cat = fetch_catalog("https://dgcosenza.github.io/catalog.json")
 
           tasks = []
           for img in cat["images"]:
@@ -98,23 +145,19 @@ jobs:
 
           for slug, primary_tag, extra_tags in my_tasks:
               src_ref = f"index.docker.io/dgcosenza/{slug}:{primary_tag}"
-              src_dig = subprocess.check_output(["crane", "digest", src_ref]).decode().strip()
+              src_dig = run_retry(["crane", "digest", src_ref], capture=True)
               for reg_label, dst_prefix in [
                   ("GitLab", f"registry.gitlab.com/{gl_ns}"),
               ]:
                   dst_repo = f"{dst_prefix}/{slug}"
-                  cur_dig = ""
-                  try:
-                      cur_dig = subprocess.check_output(["crane", "digest", f"{dst_repo}:{primary_tag}"], stderr=subprocess.DEVNULL).decode().strip()
-                  except Exception:
-                      pass
+                  cur_dig = run_retry(["crane", "digest", f"{dst_repo}:{primary_tag}"], capture=True, allow_fail=True)
                   if cur_dig != src_dig:
                       print(f"==> [{reg_label}] Copying {src_ref} ({src_dig}) -> {dst_repo}:{primary_tag}", flush=True)
-                      subprocess.run(["crane", "copy", f"index.docker.io/dgcosenza/{slug}@{src_dig}", f"{dst_repo}:{primary_tag}"], check=True)
-                      cur_dig = subprocess.check_output(["crane", "digest", f"{dst_repo}:{primary_tag}"]).decode().strip()
+                      run_retry(["crane", "copy", f"index.docker.io/dgcosenza/{slug}@{src_dig}", f"{dst_repo}:{primary_tag}"])
+                      cur_dig = run_retry(["crane", "digest", f"{dst_repo}:{primary_tag}"], capture=True)
                       assert cur_dig == src_dig, f"Digest mismatch on {dst_repo}:{primary_tag}: {cur_dig} != {src_dig}"
                   for et in extra_tags:
                       if et:
-                          subprocess.run(["crane", "tag", f"{dst_repo}@{src_dig}", et], check=True)
+                          run_retry(["crane", "tag", f"{dst_repo}@{src_dig}", et])
                   print(f"VERIFIED [{reg_label}] {dst_repo}:{primary_tag} -> {src_dig}", flush=True)
           PY
