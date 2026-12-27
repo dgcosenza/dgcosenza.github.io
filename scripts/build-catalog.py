@@ -979,7 +979,7 @@ th{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--mu
 tr:last-child td{border-bottom:none}
 .img-row:nth-of-type(n+8){content-visibility:auto;contain-intrinsic-size:auto 96px}
 .img-title{display:flex;align-items:center;gap:.5rem;font-weight:600;font-size:.98rem;white-space:nowrap}
-.desc{color:var(--muted);font-size:.8rem;margin-top:.2rem;max-width:38ch;text-wrap:pretty}
+.desc{color:var(--muted);font-size:.8rem;margin-top:.2rem;max-width:38ch}
 .links{font-size:.78rem;color:var(--muted);margin-top:.25rem;max-width:44ch}
 p code,li code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em;color:var(--text);background:var(--surface-2);border:1px solid var(--border);border-radius:4px;padding:.05rem .3rem;white-space:nowrap}
 a code{color:var(--accent)}
