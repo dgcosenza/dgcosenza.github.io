@@ -160,7 +160,7 @@ class CatalogParserTests(unittest.TestCase):
         self.assertIn('id="retention-policy"', rendered)
         self.assertIn('href="#retention-policy"', rendered)
         self.assertIn('href="retention-policy.json"', rendered)
-        self.assertIn("Weekly cleanup · Sundays 03:00-05:15 UTC", rendered)
+        self.assertIn("Weekly cleanup · Sundays 03:00-06:15 UTC", rendered)
         self.assertIn("30 days", rendered)
         self.assertIn('id="commercial"', rendered)
         self.assertIn('href="#commercial"', rendered)

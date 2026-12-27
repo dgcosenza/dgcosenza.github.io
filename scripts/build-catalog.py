@@ -37,7 +37,7 @@ DEFAULT_RETENTION_POLICY: dict[str, Any] = {
     "machine_readable_url": "https://dgcosenza.github.io/retention-policy.json",
     "schedule": {
         "frequency": "weekly",
-        "cadence": "Sundays 03:00-05:15 UTC",
+        "cadence": "Sundays 03:00-06:15 UTC",
         "registries": ["Docker Hub", "GHCR", "GitLab Container Registry"],
     },
     "rules": {
@@ -736,7 +736,7 @@ def render_html(catalog: dict[str, Any]) -> str:
         else ""
     )
     retention_sched = (catalog.get("retention_policy") or {}).get("schedule") or {}
-    raw_cadence = str(retention_sched.get("cadence") or "Sundays 03:00-05:15 UTC")
+    raw_cadence = str(retention_sched.get("cadence") or "Sundays 03:00-06:15 UTC")
     retention_cadence = html.escape(raw_cadence)
 
     rows_html: list[str] = []
