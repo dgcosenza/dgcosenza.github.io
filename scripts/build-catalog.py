@@ -26,6 +26,8 @@ API_BASE = "https://api.github.com"
 SCORECARD_BASE = "https://api.scorecard.dev/projects/github.com"
 BEST_PRACTICES_BASE = "https://www.bestpractices.dev"
 GITLAB_REGISTRY_API = "https://gitlab.com/api/v4/projects/{owner}%2Fcontainers/registry/repositories?per_page=100"
+GITLAB_PROJECT_API = "https://gitlab.com/api/v4/projects/{owner}%2Fcontainers"
+DOCKERHUB_REPOS_API = "https://hub.docker.com/v2/repositories/{owner}/?page_size=100"
 PREVIOUS_CATALOG_URL = "https://dgcosenza.github.io/catalog.json"
 RETENTION_POLICY_PATH = pathlib.Path(__file__).resolve().parents[1] / "retention-policy.json"
 DEFAULT_RETENTION_POLICY: dict[str, Any] = {
@@ -374,6 +376,9 @@ def load_previous_catalog() -> dict[str, dict[str, Any]]:
     data = http_get_json(PREVIOUS_CATALOG_URL, attempts=3)
     if not isinstance(data, dict):
         return {}
+    if isinstance(data.get("summary"), dict):
+        PREVIOUS_SUMMARY.clear()
+        PREVIOUS_SUMMARY.update(data["summary"])
     return {
         str(i.get("repo_name")): i
         for i in data.get("images") or []
@@ -382,7 +387,58 @@ def load_previous_catalog() -> dict[str, dict[str, Any]]:
 
 
 PREVIOUS: dict[str, dict[str, Any]] = {}
+PREVIOUS_SUMMARY: dict[str, Any] = {}
 GITLAB_REPO_URLS: dict[str, str] = {}
+DOCKERHUB_STATS: dict[str, dict[str, int]] = {}
+GITHUB_ACCOUNT_STARS: int | None = None
+
+
+def format_compact_count(value: int) -> str:
+    """Format large counters cleanly for Shields.io badges (e.g. 478.0k, 1.2M)."""
+    n = max(0, int(value))
+    if n >= 1_000_000:
+        return f"{n / 1_000_000:.1f}M"
+    if n >= 1_000:
+        return f"{n / 1_000:.1f}k"
+    return str(n)
+
+
+def load_dockerhub_stats(owner: str) -> tuple[dict[str, dict[str, int]], int | None, int | None]:
+    """Fetch per-repo and account-wide Docker Hub stars and pulls via public API."""
+    stats: dict[str, dict[str, int]] = {}
+    url: str | None = DOCKERHUB_REPOS_API.format(owner=urllib.parse.quote(owner, safe=""))
+    total_stars = 0
+    total_pulls = 0
+    pages = 0
+    while url and pages < 20:
+        parsed_u = urllib.parse.urlsplit(url)
+        if parsed_u.scheme.lower() != "https" or (parsed_u.hostname or "").lower() != "hub.docker.com":
+            break
+        data = http_get_json(url, attempts=3)
+        if not isinstance(data, dict):
+            return (stats, None, None) if not stats else (stats, total_stars, total_pulls)
+        for entry in data.get("results") or []:
+            if not isinstance(entry, dict) or not entry.get("name"):
+                continue
+            slug = str(entry["name"])
+            stars = int(entry.get("star_count") or 0)
+            pulls = int(entry.get("pull_count") or 0)
+            stats[slug] = {"stars": stars, "pulls": pulls}
+            total_stars += stars
+            total_pulls += pulls
+        nxt = data.get("next")
+        url = nxt if isinstance(nxt, str) and nxt else None
+        pages += 1
+    return stats, total_stars, total_pulls
+
+
+def load_gitlab_project_stars(owner: str) -> int | None:
+    """Fetch star_count for the owner's public GitLab containers project."""
+    url = GITLAB_PROJECT_API.format(owner=urllib.parse.quote(owner, safe=""))
+    data = http_get_json(url, attempts=3)
+    if isinstance(data, dict) and isinstance(data.get("star_count"), int):
+        return int(data["star_count"])
+    return None
 
 
 def load_gitlab_repo_urls(owner: str) -> dict[str, str]:
@@ -400,7 +456,9 @@ def load_gitlab_repo_urls(owner: str) -> dict[str, str]:
 
 
 def list_docker_repos(owner: str, token: str | None) -> list[dict[str, Any]]:
+    global GITHUB_ACCOUNT_STARS
     repos: list[dict[str, Any]] = []
+    account_stars = 0
     page = 1
     while True:
         data = http_get_json(
@@ -415,12 +473,15 @@ def list_docker_repos(owner: str, token: str | None) -> list[dict[str, Any]]:
         if not data:
             break
         for r in data:
+            if not r.get("private"):
+                account_stars += int(r.get("stargazers_count") or 0)
             name = r.get("name") or ""
             if name.endswith("-docker") and not r.get("archived") and not r.get("private"):
                 repos.append(r)
         if len(data) < 100:
             break
         page += 1
+    GITHUB_ACCOUNT_STARS = account_stars
     repos.sort(key=lambda r: r["name"])
     return repos
 
@@ -674,12 +735,22 @@ def fetch_repo_record(owner: str, repo: dict[str, Any], token: str | None) -> di
     runtime_mode, runtime_user = classify_runtime_posture(
         owner, name, hub_slug, sanitize_text(parsed.get("ghcr_digest")), token, prev
     )
+    github_stars = int(repo.get("stargazers_count") or 0)
+    if DOCKERHUB_STATS:
+        dockerhub_stars = sum(int((DOCKERHUB_STATS.get(h) or {}).get("stars") or 0) for h in hub_images)
+        dockerhub_pulls = sum(int((DOCKERHUB_STATS.get(h) or {}).get("pulls") or 0) for h in hub_images)
+    else:
+        dockerhub_stars = int(prev.get("dockerhub_stars") or 0)
+        dockerhub_pulls = int(prev.get("dockerhub_pulls") or 0)
 
     return {
         "name": slug,
         "repo_name": name,
         "repo_url": repo["html_url"],
         "description": sanitize_text(repo.get("description")),
+        "github_stars": github_stars,
+        "dockerhub_stars": dockerhub_stars,
+        "dockerhub_pulls": dockerhub_pulls,
         "image": image_ref,
         "hub_images": hub_images,
         "hub_url": f"https://hub.docker.com/r/{owner}/{hub_slug}",
@@ -916,12 +987,23 @@ def render_html(catalog: dict[str, Any]) -> str:
             ghcr_link_html = f'<a href="{ghcr_url}" target="_blank" rel="noopener">GHCR</a>'
             gl_link_html = f'<a href="{gitlab_url}" target="_blank" rel="noopener">GitLab</a>'
 
+        gh_stars = int(item.get("github_stars") or 0)
+        dh_stars = int(item.get("dockerhub_stars") or 0)
+        row_stars = gh_stars + dh_stars
+        star_pill = (
+            f'<span class="pill warn" title="GitHub: {gh_stars} · Docker Hub: {dh_stars}" '
+            f'aria-label="{row_stars} stars (GitHub {gh_stars}, Docker Hub {dh_stars})">&#9733; {row_stars}</span>'
+            if row_stars > 0
+            else ""
+        )
+
         rows_html.append(
             f'<tr class="img-row" data-name="{name_esc.lower()}" data-desc="{desc_esc.lower()}" '
             f'data-ci="{html.escape(ci)}" data-signed="{"1" if item["signed"] else "0"}" '
             f'data-multi="{"1" if multi else "0"}" data-zero="{"1" if zero_fix else "0"}" '
             f'data-oss="{"1" if is_oss else "0"}" data-runtime="{html.escape(rt_mode)}">'
             f'<td><div class="img-title"><a href="{repo_url}" target="_blank" rel="noopener">{name_esc}</a>'
+            f'{star_pill}'
             f'<button class="btn-verify" type="button" data-target="det-{idx}" aria-expanded="false">Verify</button></div>'
             f'<div class="desc">{desc_esc}</div>'
             f'<div class="links">{hub_link_html} · {ghcr_link_html} · {gl_link_html} · '
@@ -964,8 +1046,8 @@ header{margin-bottom:1.75rem}
 .eco-link.eco-cta:hover{border-color:var(--accent);background:var(--surface-2);color:var(--text)}
 h1{margin:0 0 .4rem;font-size:1.85rem;letter-spacing:-.02em}
 .lead{margin:0;color:var(--muted);max-width:none;text-wrap:pretty}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.85rem;margin:1.5rem 0}
-.kpi{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.95rem 1.1rem}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.85rem;margin:1.5rem 0}
+.kpi{min-width:0;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.95rem 1.1rem}
 .kpi-num{font-size:1.6rem;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
 .kpi-lbl{font-size:.82rem;color:var(--muted);margin-top:.15rem;text-wrap:balance}
 .toolbar{display:flex;flex-wrap:wrap;gap:.65rem;align-items:center;margin-bottom:1rem}
@@ -1144,6 +1226,7 @@ footer{margin-top:2rem;padding-top:1.1rem;border-top:1px solid var(--border);col
       <div class="kpi"><div class="kpi-num">{summary['multi_arch_images']}</div><div class="kpi-lbl">Multi-Arch (amd64 + arm64)</div></div>
       <div class="kpi"><div class="kpi-num">{summary['best_practices_passing']}</div><div class="kpi-lbl">OpenSSF Best Practices Passing</div></div>
       <div class="kpi"><div class="kpi-num">{summary.get('rootless_images', 0)} / {summary['total_images']}</div><div class="kpi-lbl">Native Rootless (+{summary.get('drops_privileges_images', 0)} drop privs)</div></div>
+      <div class="kpi"><div class="kpi-num">{summary.get('total_stars', 0)}</div><div class="kpi-lbl">Stars (GH {summary.get('github_stars', 0)} · Hub {summary.get('dockerhub_stars', 0)} · GL {summary.get('gitlab_stars', 0)})</div></div>
     </section>
 
     <div class="toolbar">
@@ -1519,6 +1602,10 @@ def main() -> int:
     token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
     PREVIOUS.update(load_previous_catalog())
     GITLAB_REPO_URLS.update(load_gitlab_repo_urls(args.owner))
+    dh_stats, dh_total_stars, dh_total_pulls = load_dockerhub_stats(args.owner)
+    DOCKERHUB_STATS.clear()
+    DOCKERHUB_STATS.update(dh_stats)
+    gitlab_stars_live = load_gitlab_project_stars(args.owner)
     try:
         repos = list_docker_repos(args.owner, token)
     except RuntimeError as exc:
@@ -1544,6 +1631,27 @@ def main() -> int:
             print(f"ERROR: atomic catalog guard rejected build: {err}", file=sys.stderr)
         return 1
 
+    gh_stars_total = (
+        GITHUB_ACCOUNT_STARS
+        if GITHUB_ACCOUNT_STARS is not None
+        else sum(int(i.get("github_stars") or 0) for i in images)
+    )
+    dh_stars_total = (
+        dh_total_stars
+        if dh_total_stars is not None
+        else int(PREVIOUS_SUMMARY.get("dockerhub_stars") or sum(int(i.get("dockerhub_stars") or 0) for i in images))
+    )
+    dh_pulls_total = (
+        dh_total_pulls
+        if dh_total_pulls is not None
+        else int(PREVIOUS_SUMMARY.get("dockerhub_pulls") or sum(int(i.get("dockerhub_pulls") or 0) for i in images))
+    )
+    gl_stars_total = (
+        gitlab_stars_live
+        if gitlab_stars_live is not None
+        else int(PREVIOUS_SUMMARY.get("gitlab_stars") or 0)
+    )
+
     summary = {
         "total_images": len(images),
         "total_hub_images": sum(len(i.get("hub_images") or [i["name"]]) for i in images),
@@ -1559,6 +1667,11 @@ def main() -> int:
         "drops_privileges_images": sum(1 for i in images if i.get("runtime_mode") == "drops-privileges"),
         "root_images": sum(1 for i in images if i.get("runtime_mode") == "root"),
         "rebuilds_running": sum(1 for i in images if i["ci_rebuild_running"]),
+        "github_stars": gh_stars_total,
+        "dockerhub_stars": dh_stars_total,
+        "gitlab_stars": gl_stars_total,
+        "total_stars": gh_stars_total + dh_stars_total + gl_stars_total,
+        "dockerhub_pulls": dh_pulls_total,
     }
 
     retention_policy = load_retention_policy()
@@ -1714,6 +1827,26 @@ def write_badges(out_dir: pathlib.Path, catalog: dict) -> None:
         "30d snapshots · latest forever",
         "0A7BBB",
     )
+    gh_stars = int(summary.get("github_stars") or 0)
+    dh_stars = int(summary.get("dockerhub_stars") or 0)
+    gl_stars = int(summary.get("gitlab_stars") or 0)
+    total_stars = int(summary.get("total_stars") or (gh_stars + dh_stars + gl_stars))
+    dh_pulls = int(summary.get("dockerhub_pulls") or 0)
+    _emit(
+        cat_dir / "stars.json",
+        "stars",
+        f"{total_stars} (GH {gh_stars} · Hub {dh_stars} · GL {gl_stars})",
+        "eab308" if total_stars > 0 else "64748b",
+    )
+    _emit(cat_dir / "github-stars.json", "GitHub stars", str(gh_stars), "181717")
+    _emit(cat_dir / "dockerhub-stars.json", "Docker Hub stars", str(dh_stars), "2496ED")
+    _emit(cat_dir / "gitlab-stars.json", "GitLab stars", str(gl_stars), "FC6D26")
+    _emit(
+        cat_dir / "dockerhub-pulls.json",
+        "Docker Hub pulls",
+        format_compact_count(dh_pulls),
+        "2496ED",
+    )
 
     for img in catalog.get("images") or []:
         name = str(img.get("name") or "").strip()
@@ -1773,6 +1906,14 @@ def write_badges(out_dir: pathlib.Path, catalog: dict) -> None:
             _emit(idir / "rootless.json", "rootless", "drops privileges", "007ec6")
         else:
             _emit(idir / "rootless.json", "rootless", "no (root)", "fe7d37")
+
+        img_stars = int(img.get("github_stars") or 0) + int(img.get("dockerhub_stars") or 0)
+        _emit(
+            idir / "stars.json",
+            "stars",
+            str(img_stars),
+            "eab308" if img_stars > 0 else "64748b",
+        )
 
 
 if __name__ == "__main__":
