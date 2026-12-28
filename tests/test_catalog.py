@@ -116,6 +116,9 @@ class CatalogParserTests(unittest.TestCase):
             "bestpractices_id": 17155,
             "bestpractices_level": "passing",
             "bestpractices_url": "https://www.bestpractices.dev/en/projects/17155",
+            "github_stars": 2,
+            "dockerhub_stars": 1,
+            "dockerhub_pulls": 9945,
         }
         catalog = {
             "owner": "dgcosenza",
@@ -130,6 +133,11 @@ class CatalogParserTests(unittest.TestCase):
                 "multi_arch_images": 0,
                 "best_practices_passing": 1,
                 "rebuilds_running": 0,
+                "github_stars": 10,
+                "dockerhub_stars": 2,
+                "gitlab_stars": 0,
+                "total_stars": 12,
+                "dockerhub_pulls": 477986,
             },
             "images": [item],
         }
@@ -201,6 +209,9 @@ class CatalogParserTests(unittest.TestCase):
         self.assertNotIn("&hellip;", rendered)
         self.assertNotIn("...", rendered)
         self.assertIn("mailto:support@fnxlabs.net.ar?subject=", rendered)
+        self.assertIn("Stars (GH 10 · Hub 2 · GL 0)", rendered)
+        self.assertIn("&#9733; 3", rendered)
+        self.assertIn('title="GitHub: 2 · Docker Hub: 1"', rendered)
         self.assertNotIn("style=", rendered)
         self.assertIn('"affiliation":{"@type":"Organization","name":"FNX Labs","url":"https://www.fnxlabs.net.ar/"}', rendered)
 
@@ -279,6 +290,11 @@ class CatalogParserTests(unittest.TestCase):
                 "rootless_images": 1,
                 "drops_privileges_images": 1,
                 "root_images": 1,
+                "github_stars": 10,
+                "dockerhub_stars": 2,
+                "gitlab_stars": 0,
+                "total_stars": 12,
+                "dockerhub_pulls": 477986,
             },
             "images": [
                 {
@@ -294,6 +310,8 @@ class CatalogParserTests(unittest.TestCase):
                     "scorecard_score": 7.3,
                     "runtime_mode": "drops-privileges",
                     "runtime_user": "non-root",
+                    "github_stars": 1,
+                    "dockerhub_stars": 0,
                 },
                 {
                     "name": "caddy",
@@ -350,6 +368,20 @@ class CatalogParserTests(unittest.TestCase):
             cat_ret = json.loads((out / "badges" / "catalog" / "retention.json").read_text(encoding="utf-8"))
             self.assertEqual(cat_ret["label"], "retention policy")
             self.assertIn("30d snapshots", cat_ret["message"])
+            cat_stars = json.loads((out / "badges" / "catalog" / "stars.json").read_text(encoding="utf-8"))
+            self.assertEqual(cat_stars["message"], "12 (GH 10 · Hub 2 · GL 0)")
+            self.assertEqual(cat_stars["color"], "eab308")
+            dh_stars = json.loads((out / "badges" / "catalog" / "dockerhub-stars.json").read_text(encoding="utf-8"))
+            self.assertEqual(dh_stars["label"], "Docker Hub stars")
+            self.assertEqual(dh_stars["message"], "2")
+            dh_pulls = json.loads((out / "badges" / "catalog" / "dockerhub-pulls.json").read_text(encoding="utf-8"))
+            self.assertEqual(dh_pulls["message"], "478.0k")
+            dos_stars = json.loads((out / "badges" / "dosbox" / "stars.json").read_text(encoding="utf-8"))
+            self.assertEqual(dos_stars["message"], "1")
+            self.assertEqual(dos_stars["color"], "eab308")
+            cad_stars = json.loads((out / "badges" / "caddy" / "stars.json").read_text(encoding="utf-8"))
+            self.assertEqual(cad_stars["message"], "0")
+            self.assertEqual(cad_stars["color"], "64748b")
 
     def test_short_runtime_user(self) -> None:
         self.assertEqual(build_catalog.short_runtime_user("1000:1000"), "1000:1000")
