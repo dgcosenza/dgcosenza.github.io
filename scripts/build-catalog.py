@@ -432,6 +432,53 @@ def load_dockerhub_stats(owner: str) -> tuple[dict[str, dict[str, int]], int | N
     return stats, total_stars, total_pulls
 
 
+def parse_ghcr_downloads_html(page_html: str) -> int | None:
+    """Extract the exact integer 'Total downloads' from a public GitHub Packages HTML page."""
+    idx = page_html.find("Total downloads")
+    if idx < 0:
+        return None
+    window = page_html[idx : idx + 240]
+    m = re.search(r'<h3[^>]{0,120}\btitle="([0-9,]+)"', window)
+    if m:
+        return int(m.group(1).replace(",", ""))
+    return None
+
+
+def fetch_ghcr_package_downloads(
+    owner: str,
+    repo_name: str,
+    pkg_slug: str,
+    timeout: int = 12,
+    attempts: int = 2,
+) -> int | None:
+    """Fetch public GHCR package Total downloads from the GitHub Packages HTML page."""
+    url = (
+        f"https://github.com/{urllib.parse.quote(owner, safe='')}/"
+        f"{urllib.parse.quote(repo_name, safe='')}/pkgs/container/"
+        f"{urllib.parse.quote(pkg_slug, safe='')}"
+    )
+    for attempt in range(1, max(1, attempts) + 1):
+        req = urllib.request.Request(
+            url,
+            headers={"User-Agent": USER_AGENT, "Accept": "text/html"},
+        )
+        try:
+            with _HTTP_OPENER.open(req, timeout=timeout) as resp:
+                body = resp.read().decode("utf-8", errors="replace")
+            return parse_ghcr_downloads_html(body)
+        except urllib.error.HTTPError as exc:
+            if _is_retryable_http_error(exc) and attempt < attempts:
+                time.sleep(min(5.0, _retry_delay_seconds(exc, attempt)))
+                continue
+            return None
+        except (urllib.error.URLError, TimeoutError, OSError):
+            if attempt < attempts:
+                time.sleep(min(3.0, float(attempt)))
+                continue
+            return None
+    return None
+
+
 def load_gitlab_project_stars(owner: str) -> int | None:
     """Fetch star_count for the owner's public GitLab containers project."""
     url = GITLAB_PROJECT_API.format(owner=urllib.parse.quote(owner, safe=""))
@@ -743,6 +790,30 @@ def fetch_repo_record(owner: str, repo: dict[str, Any], token: str | None) -> di
         dockerhub_stars = int(prev.get("dockerhub_stars") or 0)
         dockerhub_pulls = int(prev.get("dockerhub_pulls") or 0)
 
+    prev_ghcr_map = prev.get("ghcr_pulls_by_image") if isinstance(prev.get("ghcr_pulls_by_image"), dict) else {}
+    ghcr_pulls_by_image: dict[str, int] = {}
+    ghcr_any_live = False
+    ghcr_all_live = True
+    for h in hub_images:
+        dl = fetch_ghcr_package_downloads(owner, name, h)
+        if dl is not None:
+            ghcr_pulls_by_image[h] = dl
+            ghcr_any_live = True
+        else:
+            ghcr_all_live = False
+            if isinstance(prev_ghcr_map.get(h), int):
+                ghcr_pulls_by_image[h] = int(prev_ghcr_map[h])
+    if ghcr_all_live and ghcr_pulls_by_image:
+        ghcr_pulls = sum(ghcr_pulls_by_image.values())
+    elif ghcr_any_live and len(ghcr_pulls_by_image) == len(hub_images):
+        ghcr_pulls = sum(ghcr_pulls_by_image.values())
+    else:
+        ghcr_pulls = max(
+            sum(ghcr_pulls_by_image.values()),
+            int(prev.get("ghcr_pulls") or 0),
+        )
+    total_pulls = dockerhub_pulls + ghcr_pulls
+
     return {
         "name": slug,
         "repo_name": name,
@@ -751,6 +822,9 @@ def fetch_repo_record(owner: str, repo: dict[str, Any], token: str | None) -> di
         "github_stars": github_stars,
         "dockerhub_stars": dockerhub_stars,
         "dockerhub_pulls": dockerhub_pulls,
+        "ghcr_pulls": ghcr_pulls,
+        "ghcr_pulls_by_image": ghcr_pulls_by_image,
+        "total_pulls": total_pulls,
         "image": image_ref,
         "hub_images": hub_images,
         "hub_url": f"https://hub.docker.com/r/{owner}/{hub_slug}",
@@ -983,8 +1057,12 @@ def render_html(catalog: dict[str, Any]) -> str:
             ghcr_link_html = f"GHCR ({ghcr_links})"
             gl_link_html = f"GitLab ({gl_links})"
         else:
-            hub_link_html = f'<a href="{hub_url}" target="_blank" rel="noopener">Docker Hub</a>'
-            ghcr_link_html = f'<a href="{ghcr_url}" target="_blank" rel="noopener">GHCR</a>'
+            dh_pulls_row = int(item.get("dockerhub_pulls") or 0)
+            ghcr_pulls_row = int(item.get("ghcr_pulls") or 0)
+            hub_title = f' title="Docker Hub: {dh_pulls_row:,} pulls"' if dh_pulls_row > 0 else ""
+            ghcr_title = f' title="GHCR: {ghcr_pulls_row:,} pulls"' if ghcr_pulls_row > 0 else ""
+            hub_link_html = f'<a href="{hub_url}" target="_blank" rel="noopener"{hub_title}>Docker Hub</a>'
+            ghcr_link_html = f'<a href="{ghcr_url}" target="_blank" rel="noopener"{ghcr_title}>GHCR</a>'
             gl_link_html = f'<a href="{gitlab_url}" target="_blank" rel="noopener">GitLab</a>'
 
         gh_stars = int(item.get("github_stars") or 0)
@@ -1226,7 +1304,7 @@ footer{margin-top:2rem;padding-top:1.1rem;border-top:1px solid var(--border);col
       <div class="kpi"><div class="kpi-num">{summary['multi_arch_images']}</div><div class="kpi-lbl">Multi-Arch (amd64 + arm64)</div></div>
       <div class="kpi"><div class="kpi-num">{summary['best_practices_passing']}</div><div class="kpi-lbl">OpenSSF Best Practices Passing</div></div>
       <div class="kpi"><div class="kpi-num">{summary.get('rootless_images', 0)} / {summary['total_images']}</div><div class="kpi-lbl">Native Rootless (+{summary.get('drops_privileges_images', 0)} drop privs)</div></div>
-      <div class="kpi"><div class="kpi-num">{summary.get('total_stars', 0)}</div><div class="kpi-lbl">Stars (GH {summary.get('github_stars', 0)} · Hub {summary.get('dockerhub_stars', 0)} · GL {summary.get('gitlab_stars', 0)})</div></div>
+      <div class="kpi"><div class="kpi-num">{format_compact_count(int(summary.get('total_pulls') or (int(summary.get('dockerhub_pulls') or 0) + int(summary.get('ghcr_pulls') or 0))))}</div><div class="kpi-lbl">Pulls (Hub {format_compact_count(int(summary.get('dockerhub_pulls') or 0))} · GHCR {format_compact_count(int(summary.get('ghcr_pulls') or 0))})<span class="sub">&#9733; {summary.get('total_stars', 0)} Stars (GH {summary.get('github_stars', 0)} · Hub {summary.get('dockerhub_stars', 0)} · GL {summary.get('gitlab_stars', 0)})</span></div></div>
     </section>
 
     <div class="toolbar">
@@ -1651,6 +1729,12 @@ def main() -> int:
         if gitlab_stars_live is not None
         else int(PREVIOUS_SUMMARY.get("gitlab_stars") or 0)
     )
+    ghcr_pulls_sum = sum(int(i.get("ghcr_pulls") or 0) for i in images)
+    ghcr_pulls_total = (
+        ghcr_pulls_sum
+        if ghcr_pulls_sum > 0
+        else int(PREVIOUS_SUMMARY.get("ghcr_pulls") or 0)
+    )
 
     summary = {
         "total_images": len(images),
@@ -1672,6 +1756,8 @@ def main() -> int:
         "gitlab_stars": gl_stars_total,
         "total_stars": gh_stars_total + dh_stars_total + gl_stars_total,
         "dockerhub_pulls": dh_pulls_total,
+        "ghcr_pulls": ghcr_pulls_total,
+        "total_pulls": dh_pulls_total + ghcr_pulls_total,
     }
 
     retention_policy = load_retention_policy()
@@ -1832,6 +1918,8 @@ def write_badges(out_dir: pathlib.Path, catalog: dict) -> None:
     gl_stars = int(summary.get("gitlab_stars") or 0)
     total_stars = int(summary.get("total_stars") or (gh_stars + dh_stars + gl_stars))
     dh_pulls = int(summary.get("dockerhub_pulls") or 0)
+    ghcr_pulls = int(summary.get("ghcr_pulls") or 0)
+    total_pulls = int(summary.get("total_pulls") or (dh_pulls + ghcr_pulls))
     _emit(
         cat_dir / "stars.json",
         "stars",
@@ -1846,6 +1934,18 @@ def write_badges(out_dir: pathlib.Path, catalog: dict) -> None:
         "Docker Hub pulls",
         format_compact_count(dh_pulls),
         "2496ED",
+    )
+    _emit(
+        cat_dir / "ghcr-pulls.json",
+        "GHCR pulls",
+        format_compact_count(ghcr_pulls),
+        "181717",
+    )
+    _emit(
+        cat_dir / "pulls.json",
+        "total pulls",
+        f"{format_compact_count(total_pulls)} (Hub {format_compact_count(dh_pulls)} · GHCR {format_compact_count(ghcr_pulls)})",
+        "0A7BBB",
     )
 
     for img in catalog.get("images") or []:
@@ -1913,6 +2013,21 @@ def write_badges(out_dir: pathlib.Path, catalog: dict) -> None:
             "stars",
             str(img_stars),
             "eab308" if img_stars > 0 else "64748b",
+        )
+        img_dh_pulls = int(img.get("dockerhub_pulls") or 0)
+        img_ghcr_pulls = int(img.get("ghcr_pulls") or 0)
+        img_total_pulls = int(img.get("total_pulls") or (img_dh_pulls + img_ghcr_pulls))
+        _emit(
+            idir / "ghcr-pulls.json",
+            "GHCR pulls",
+            format_compact_count(img_ghcr_pulls),
+            "181717",
+        )
+        _emit(
+            idir / "pulls.json",
+            "pulls",
+            format_compact_count(img_total_pulls),
+            "0A7BBB",
         )
 
 
