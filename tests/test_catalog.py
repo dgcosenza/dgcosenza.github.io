@@ -119,6 +119,8 @@ class CatalogParserTests(unittest.TestCase):
             "github_stars": 2,
             "dockerhub_stars": 1,
             "dockerhub_pulls": 9945,
+            "ghcr_pulls": 2878,
+            "total_pulls": 12823,
         }
         catalog = {
             "owner": "dgcosenza",
@@ -137,7 +139,9 @@ class CatalogParserTests(unittest.TestCase):
                 "dockerhub_stars": 2,
                 "gitlab_stars": 0,
                 "total_stars": 12,
-                "dockerhub_pulls": 477986,
+                "dockerhub_pulls": 478011,
+                "ghcr_pulls": 120520,
+                "total_pulls": 598531,
             },
             "images": [item],
         }
@@ -209,7 +213,9 @@ class CatalogParserTests(unittest.TestCase):
         self.assertNotIn("&hellip;", rendered)
         self.assertNotIn("...", rendered)
         self.assertIn("mailto:support@fnxlabs.net.ar?subject=", rendered)
-        self.assertIn("Stars (GH 10 · Hub 2 · GL 0)", rendered)
+        self.assertIn("Pulls (Hub 478.0k · GHCR 120.5k)", rendered)
+        self.assertIn("&#9733; 12 Stars (GH 10 · Hub 2 · GL 0)", rendered)
+        self.assertIn("598.5k", rendered)
         self.assertIn("&#9733; 3", rendered)
         self.assertIn('title="GitHub: 2 · Docker Hub: 1"', rendered)
         self.assertNotIn("style=", rendered)
@@ -294,7 +300,9 @@ class CatalogParserTests(unittest.TestCase):
                 "dockerhub_stars": 2,
                 "gitlab_stars": 0,
                 "total_stars": 12,
-                "dockerhub_pulls": 477986,
+                "dockerhub_pulls": 478011,
+                "ghcr_pulls": 120520,
+                "total_pulls": 598531,
             },
             "images": [
                 {
@@ -312,6 +320,9 @@ class CatalogParserTests(unittest.TestCase):
                     "runtime_user": "non-root",
                     "github_stars": 1,
                     "dockerhub_stars": 0,
+                    "dockerhub_pulls": 6345,
+                    "ghcr_pulls": 2878,
+                    "total_pulls": 9223,
                 },
                 {
                     "name": "caddy",
@@ -376,12 +387,33 @@ class CatalogParserTests(unittest.TestCase):
             self.assertEqual(dh_stars["message"], "2")
             dh_pulls = json.loads((out / "badges" / "catalog" / "dockerhub-pulls.json").read_text(encoding="utf-8"))
             self.assertEqual(dh_pulls["message"], "478.0k")
+            ghcr_pulls = json.loads((out / "badges" / "catalog" / "ghcr-pulls.json").read_text(encoding="utf-8"))
+            self.assertEqual(ghcr_pulls["label"], "GHCR pulls")
+            self.assertEqual(ghcr_pulls["message"], "120.5k")
+            cat_pulls = json.loads((out / "badges" / "catalog" / "pulls.json").read_text(encoding="utf-8"))
+            self.assertEqual(cat_pulls["label"], "total pulls")
+            self.assertEqual(cat_pulls["message"], "598.5k (Hub 478.0k · GHCR 120.5k)")
             dos_stars = json.loads((out / "badges" / "dosbox" / "stars.json").read_text(encoding="utf-8"))
             self.assertEqual(dos_stars["message"], "1")
             self.assertEqual(dos_stars["color"], "eab308")
+            dos_ghcr = json.loads((out / "badges" / "dosbox" / "ghcr-pulls.json").read_text(encoding="utf-8"))
+            self.assertEqual(dos_ghcr["message"], "2.9k")
+            dos_pulls = json.loads((out / "badges" / "dosbox" / "pulls.json").read_text(encoding="utf-8"))
+            self.assertEqual(dos_pulls["message"], "9.2k")
             cad_stars = json.loads((out / "badges" / "caddy" / "stars.json").read_text(encoding="utf-8"))
             self.assertEqual(cad_stars["message"], "0")
             self.assertEqual(cad_stars["color"], "64748b")
+
+    def test_parse_ghcr_downloads_html(self) -> None:
+        sample = (
+            '<div class="tmp-pr-1">\n'
+            '  <span class="d-block color-fg-muted text-small tmp-mb-1">Total downloads</span>\n'
+            '  <h3 title="4,631">4.63K</h3>\n'
+            '</div>'
+        )
+        self.assertEqual(build_catalog.parse_ghcr_downloads_html(sample), 4631)
+        self.assertEqual(build_catalog.parse_ghcr_downloads_html('Total downloads</span><h3 title="0">0</h3>'), 0)
+        self.assertIsNone(build_catalog.parse_ghcr_downloads_html("<html><body>No downloads here</body></html>"))
 
     def test_short_runtime_user(self) -> None:
         self.assertEqual(build_catalog.short_runtime_user("1000:1000"), "1000:1000")

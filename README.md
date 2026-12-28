@@ -18,6 +18,9 @@
 [![GitHub Stars](https://img.shields.io/github/stars/dgcosenza?style=flat&logo=github&label=GitHub%20stars&color=181717)](https://github.com/dgcosenza?tab=repositories&sort=stargazers)
 [![Docker Hub Stars](https://img.shields.io/endpoint?url=https%3A%2F%2Fdgcosenza.github.io%2Fbadges%2Fcatalog%2Fdockerhub-stars.json&logo=docker&logoColor=white)](https://hub.docker.com/u/dgcosenza)
 [![GitLab Stars](https://img.shields.io/gitlab/stars/dgcosenza%2Fcontainers?style=flat&logo=gitlab&logoColor=white&label=GitLab%20stars&color=FC6D26)](https://gitlab.com/dgcosenza/containers)
+[![Docker Hub Pulls](https://img.shields.io/endpoint?url=https%3A%2F%2Fdgcosenza.github.io%2Fbadges%2Fcatalog%2Fdockerhub-pulls.json&logo=docker&logoColor=white)](https://hub.docker.com/u/dgcosenza)
+[![GHCR Pulls](https://img.shields.io/endpoint?url=https%3A%2F%2Fdgcosenza.github.io%2Fbadges%2Fcatalog%2Fghcr-pulls.json&logo=github&logoColor=white)](https://github.com/dgcosenza?tab=packages)
+[![Total Pulls](https://img.shields.io/endpoint?url=https%3A%2F%2Fdgcosenza.github.io%2Fbadges%2Fcatalog%2Fpulls.json)](https://dgcosenza.github.io/)
 
 [![Renovate Enabled](https://img.shields.io/badge/renovate-enabled-1A1F6C?logo=renovate&logoColor=white)](https://github.com/dgcosenza/dgcosenza.github.io/blob/main/renovate.json)
 [![Dependabot Enabled](https://img.shields.io/badge/dependabot-enabled-025E8C?logo=dependabot&logoColor=white)](https://github.com/dgcosenza/dgcosenza.github.io/blob/main/.github/dependabot.yml)
