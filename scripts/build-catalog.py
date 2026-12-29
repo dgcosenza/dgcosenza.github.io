@@ -916,11 +916,11 @@ def render_html(catalog: dict[str, Any]) -> str:
 
         ci = item["ci_status"]
         if ci == "success":
-            ci_badge = f'<a class="pill ok" href="{ci_url}" target="_blank" rel="noopener">passing</a>'
+            ci_badge = f'<a class="pill ok" href="{ci_url}" target="_blank" rel="noopener noreferrer">passing</a>'
         elif ci == "failure":
-            ci_badge = f'<a class="pill fail" href="{ci_url}" target="_blank" rel="noopener">failing</a>'
+            ci_badge = f'<a class="pill fail" href="{ci_url}" target="_blank" rel="noopener noreferrer">failing</a>'
         else:
-            ci_badge = f'<a class="pill muted" href="{ci_url}" target="_blank" rel="noopener">N/A</a>'
+            ci_badge = f'<a class="pill muted" href="{ci_url}" target="_blank" rel="noopener noreferrer">N/A</a>'
         if item.get("ci_updated"):
             ci_badge += f'<span class="sub nowrap">{html.escape(item["ci_updated"][:10])}</span>'
         if item.get("ci_rebuild_running"):
@@ -956,18 +956,18 @@ def render_html(catalog: dict[str, Any]) -> str:
         if sc_val is not None:
             sc_cls = "ok" if sc_val >= 8.0 else ("info" if sc_val >= 6.5 else "warn")
             scorecard_html = (
-                f'<a class="pill {sc_cls}" href="{sc_url}" target="_blank" rel="noopener" '
+                f'<a class="pill {sc_cls}" href="{sc_url}" target="_blank" rel="noopener noreferrer" '
                 f'aria-label="OpenSSF Scorecard {sc_val:.1f} out of 10">Scorecard {sc_val:.1f}</a>'
             )
         else:
-            scorecard_html = f'<a class="pill muted" href="{sc_url}" target="_blank" rel="noopener">Scorecard N/A</a>'
+            scorecard_html = f'<a class="pill muted" href="{sc_url}" target="_blank" rel="noopener noreferrer">Scorecard N/A</a>'
         bp_level = item.get("bestpractices_level") or ""
         bp_url = _safe_https_url(item.get("bestpractices_url"), "")
         if bp_url and bp_level:
             bp_cls = "ok" if bp_level in ("passing", "silver", "gold") else "muted"
             scorecard_html += (
                 f' <a class="pill {bp_cls}" href="{html.escape(bp_url)}" target="_blank" '
-                f'rel="noopener">Best Practices: {html.escape(bp_level)}</a>'
+                f'rel="noopener noreferrer">Best Practices: {html.escape(bp_level)}</a>'
             )
         else:
             scorecard_html += ' <span class="pill muted">Best Practices: unregistered</span>'
@@ -1042,15 +1042,15 @@ def render_html(catalog: dict[str, Any]) -> str:
             owner_name = catalog["owner"]
             repo_name_esc = html.escape(item["repo_name"])
             hub_links = " / ".join(
-                f'<a href="https://hub.docker.com/r/{html.escape(owner_name)}/{html.escape(h)}" target="_blank" rel="noopener">{html.escape(h)}</a>'
+                f'<a href="https://hub.docker.com/r/{html.escape(owner_name)}/{html.escape(h)}" target="_blank" rel="noopener noreferrer">{html.escape(h)}</a>'
                 for h in hub_imgs
             )
             ghcr_links = " / ".join(
-                f'<a href="https://github.com/{html.escape(owner_name)}/{repo_name_esc}/pkgs/container/{html.escape(h)}" target="_blank" rel="noopener">{html.escape(h)}</a>'
+                f'<a href="https://github.com/{html.escape(owner_name)}/{repo_name_esc}/pkgs/container/{html.escape(h)}" target="_blank" rel="noopener noreferrer">{html.escape(h)}</a>'
                 for h in hub_imgs
             )
             gl_links = " / ".join(
-                f'<a href="{html.escape(_safe_https_url(gl_urls_map.get(h), gitlab_url))}" target="_blank" rel="noopener">{html.escape(h)}</a>'
+                f'<a href="{html.escape(_safe_https_url(gl_urls_map.get(h), gitlab_url))}" target="_blank" rel="noopener noreferrer">{html.escape(h)}</a>'
                 for h in hub_imgs
             )
             hub_link_html = f"Docker Hub ({hub_links})"
@@ -1061,9 +1061,9 @@ def render_html(catalog: dict[str, Any]) -> str:
             ghcr_pulls_row = int(item.get("ghcr_pulls") or 0)
             hub_title = f' title="Docker Hub: {dh_pulls_row:,} pulls"' if dh_pulls_row > 0 else ""
             ghcr_title = f' title="GHCR: {ghcr_pulls_row:,} pulls"' if ghcr_pulls_row > 0 else ""
-            hub_link_html = f'<a href="{hub_url}" target="_blank" rel="noopener"{hub_title}>Docker Hub</a>'
-            ghcr_link_html = f'<a href="{ghcr_url}" target="_blank" rel="noopener"{ghcr_title}>GHCR</a>'
-            gl_link_html = f'<a href="{gitlab_url}" target="_blank" rel="noopener">GitLab</a>'
+            hub_link_html = f'<a href="{hub_url}" target="_blank" rel="noopener noreferrer"{hub_title}>Docker Hub</a>'
+            ghcr_link_html = f'<a href="{ghcr_url}" target="_blank" rel="noopener noreferrer"{ghcr_title}>GHCR</a>'
+            gl_link_html = f'<a href="{gitlab_url}" target="_blank" rel="noopener noreferrer">GitLab</a>'
 
         gh_stars = int(item.get("github_stars") or 0)
         dh_stars = int(item.get("dockerhub_stars") or 0)
@@ -1080,12 +1080,12 @@ def render_html(catalog: dict[str, Any]) -> str:
             f'data-ci="{html.escape(ci)}" data-signed="{"1" if item["signed"] else "0"}" '
             f'data-multi="{"1" if multi else "0"}" data-zero="{"1" if zero_fix else "0"}" '
             f'data-oss="{"1" if is_oss else "0"}" data-runtime="{html.escape(rt_mode)}">'
-            f'<td><div class="img-title"><a href="{repo_url}" target="_blank" rel="noopener">{name_esc}</a>'
+            f'<td><div class="img-title"><a href="{repo_url}" target="_blank" rel="noopener noreferrer">{name_esc}</a>'
             f'{star_pill}'
             f'<button class="btn-verify" type="button" data-target="det-{idx}" aria-expanded="false">Verify</button></div>'
             f'<div class="desc">{desc_esc}</div>'
             f'<div class="links">{hub_link_html} · {ghcr_link_html} · {gl_link_html} · '
-            f'<a href="{rel_url}" target="_blank" rel="noopener">Releases{(" (" + html.escape(item["release_tag"]) + ")") if item["release_tag"] else ""}</a></div></td>'
+            f'<a href="{rel_url}" target="_blank" rel="noopener noreferrer">Releases{(" (" + html.escape(item["release_tag"]) + ")") if item["release_tag"] else ""}</a></div></td>'
             f'<td><div class="mono">{ver_esc}</div><div class="sub">{deb_esc}</div><div class="sub nowrap">Built {bdate}</div>{rt_pill}</td>'
             f'<td><div class="mono">{html.escape(arch_short)}</div>{size_sub}</td>'
             f'<td>{ci_badge}</td><td>{cve_html}</td>'
@@ -1271,16 +1271,16 @@ footer{margin-top:2rem;padding-top:1.1rem;border-top:1px solid var(--border);col
   <div class="wrap">
     <header>
       <nav class="eco-nav" aria-label="FNX Labs Ecosystem">
-        <a class="eco-link" href="https://www.fnxlabs.net.ar/" target="_blank" rel="noopener">FNX Labs</a>
-        <a class="eco-link" href="https://danielcosenza.com/" target="_blank" rel="noopener">Engineering Blog</a>
-        <a class="eco-link" href="https://github.com/dgcosenza" target="_blank" rel="noopener">GitHub</a>
-        <a class="eco-link" href="https://hub.docker.com/u/dgcosenza" target="_blank" rel="noopener">Docker Hub</a>
-        <a class="eco-link" href="https://github.com/dgcosenza?tab=packages" target="_blank" rel="noopener">GHCR</a>
-        <a class="eco-link" href="https://gitlab.com/dgcosenza/containers/container_registry" target="_blank" rel="noopener">GitLab Registry</a>
+        <a class="eco-link" href="https://www.fnxlabs.net.ar/" target="_blank" rel="noopener noreferrer">FNX Labs</a>
+        <a class="eco-link" href="https://danielcosenza.com/" target="_blank" rel="noopener noreferrer">Engineering Blog</a>
+        <a class="eco-link" href="https://github.com/dgcosenza" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="eco-link" href="https://hub.docker.com/u/dgcosenza" target="_blank" rel="noopener noreferrer">Docker Hub</a>
+        <a class="eco-link" href="https://github.com/dgcosenza?tab=packages" target="_blank" rel="noopener noreferrer">GHCR</a>
+        <a class="eco-link" href="https://gitlab.com/dgcosenza/containers/container_registry" target="_blank" rel="noopener noreferrer">GitLab Registry</a>
         <a class="eco-link" href="#retention-policy">Retention Policy</a>
         <a class="eco-link eco-cta" href="#commercial">Commercial SLA &amp; Mirrors</a>
-        <a class="eco-link" href="https://ko-fi.com/dgcosenza" target="_blank" rel="noopener">Support on Ko-fi</a>
-        <a class="eco-link" href="https://www.fnxlabs.net.ar/#services" target="_blank" rel="noopener">Custom Images &amp; Consulting</a>
+        <a class="eco-link" href="https://ko-fi.com/dgcosenza" target="_blank" rel="noopener noreferrer">Support on Ko-fi</a>
+        <a class="eco-link" href="https://www.fnxlabs.net.ar/#services" target="_blank" rel="noopener noreferrer">Custom Images &amp; Consulting</a>
       </nav>
       <h1>FNX Labs Container Image Catalog</h1>
       <p class="lead">
@@ -1288,10 +1288,10 @@ footer{margin-top:2rem;padding-top:1.1rem;border-top:1px solid var(--border);col
         <strong>Daniel G. Cosenza from FNX Labs</strong>. Every published digest is gated on
         <strong>0 fixable CVEs of any severity</strong> (Trivy + Grype on SBOM), efficiency-checked with Dive,
         keyless-signed with <strong>Cosign OIDC</strong>, attested with <strong>SPDX &amp; CycloneDX SBOMs</strong>
-        and <strong>SLSA Build L3</strong> provenance, and mirrored with identical multi-arch digests to <a href="https://hub.docker.com/u/dgcosenza" target="_blank" rel="noopener">Docker Hub</a>,
-        <a href="https://github.com/dgcosenza?tab=packages" target="_blank" rel="noopener">GHCR</a>, and
-        <a href="https://gitlab.com/dgcosenza/containers/container_registry" target="_blank" rel="noopener">GitLab Container Registry</a>
-        (<a href="https://github.com/dgcosenza/dgcosenza/blob/main/IMPACT.md" target="_blank" rel="noopener">Impact &amp; Metrics</a>).
+        and <strong>SLSA Build L3</strong> provenance, and mirrored with identical multi-arch digests to <a href="https://hub.docker.com/u/dgcosenza" target="_blank" rel="noopener noreferrer">Docker Hub</a>,
+        <a href="https://github.com/dgcosenza?tab=packages" target="_blank" rel="noopener noreferrer">GHCR</a>, and
+        <a href="https://gitlab.com/dgcosenza/containers/container_registry" target="_blank" rel="noopener noreferrer">GitLab Container Registry</a>
+        (<a href="https://github.com/dgcosenza/dgcosenza/blob/main/IMPACT.md" target="_blank" rel="noopener noreferrer">Impact &amp; Metrics</a>).
       </p>
     </header>
 
@@ -1360,7 +1360,7 @@ footer{margin-top:2rem;padding-top:1.1rem;border-top:1px solid var(--border);col
           </ul>
           <div class="tier-actions">
             <a class="btn-cta-secondary" href="#catalog">Browse Public Images</a>
-            <a class="btn-cta-secondary" href="https://github.com/dgcosenza/dgcosenza.github.io/blob/main/RETENTION.md" target="_blank" rel="noopener">RETENTION.md</a>
+            <a class="btn-cta-secondary" href="https://github.com/dgcosenza/dgcosenza.github.io/blob/main/RETENTION.md" target="_blank" rel="noopener noreferrer">RETENTION.md</a>
           </div>
         </article>
         <article class="tier-card tier-featured">
@@ -1371,13 +1371,13 @@ footer{margin-top:2rem;padding-top:1.1rem;border-top:1px solid var(--border);col
           <div class="tier-price">$99 <span class="tier-unit">/ month</span></div>
           <ul class="tier-list">
             <li>Private OCI mirror retaining pinned <code>@sha256:</code> digests for <strong class="nowrap">12–24 months</strong></li>
-            <li>Directly bridges the 30-day public pruning window documented in <a href="https://github.com/dgcosenza/dgcosenza.github.io/blob/main/RETENTION.md" target="_blank" rel="noopener"><code>RETENTION.md</code></a></li>
+            <li>Directly bridges the 30-day public pruning window documented in <a href="https://github.com/dgcosenza/dgcosenza.github.io/blob/main/RETENTION.md" target="_blank" rel="noopener noreferrer"><code>RETENTION.md</code></a></li>
             <li>Proactive CVE &amp; upstream breaking-change advisories</li>
             <li>Preserves Cosign signatures, SBOMs &amp; SLSA L3 attestations</li>
           </ul>
           <div class="tier-actions">
             <a class="btn-cta" href="mailto:support@fnxlabs.net.ar?subject=FNX%20Labs%20Team%20Immutable%20Mirror%20(%2499%2Fmo)">Request Mirror Access</a>
-            <a class="btn-cta-secondary" href="https://www.fnxlabs.net.ar/#services" target="_blank" rel="noopener">Service Details</a>
+            <a class="btn-cta-secondary" href="https://www.fnxlabs.net.ar/#services" target="_blank" rel="noopener noreferrer">Service Details</a>
           </div>
         </article>
         <article class="tier-card">
@@ -1394,7 +1394,7 @@ footer{margin-top:2rem;padding-top:1.1rem;border-top:1px solid var(--border);col
           </ul>
           <div class="tier-actions">
             <a class="btn-cta" href="mailto:support@fnxlabs.net.ar?subject=FNX%20Labs%20Custom%20Hardened%20Image%20SLA%20(%24450%2Fmo)">Inquire About SLA</a>
-            <a class="btn-cta-secondary" href="https://www.fnxlabs.net.ar/#services" target="_blank" rel="noopener">Service Details</a>
+            <a class="btn-cta-secondary" href="https://www.fnxlabs.net.ar/#services" target="_blank" rel="noopener noreferrer">Service Details</a>
           </div>
         </article>
         <article class="tier-card">
@@ -1411,7 +1411,7 @@ footer{margin-top:2rem;padding-top:1.1rem;border-top:1px solid var(--border);col
           </ul>
           <div class="tier-actions">
             <a class="btn-cta" href="mailto:support@fnxlabs.net.ar?subject=FNX%20Labs%20Supply-Chain%20Hardening%20Sprint%20(%242%2C900)">Book Hardening Sprint</a>
-            <a class="btn-cta-secondary" href="https://www.fnxlabs.net.ar/#services" target="_blank" rel="noopener">View All Sprints</a>
+            <a class="btn-cta-secondary" href="https://www.fnxlabs.net.ar/#services" target="_blank" rel="noopener noreferrer">View All Sprints</a>
           </div>
         </article>
       </div>
@@ -1423,9 +1423,9 @@ footer{margin-top:2rem;padding-top:1.1rem;border-top:1px solid var(--border);col
           </div>
           <p class="pay-desc">Support daily hardened image maintenance via Ko-fi (PayPal or card), Patreon, or PayPal.Me. Direct PayPal USD invoicing is also available for commercial SLA tiers &amp; hardening sprints.</p>
           <div class="pay-actions">
-            <a class="btn-cta pay-cta" href="https://ko-fi.com/dgcosenza" target="_blank" rel="noopener">Support on Ko-fi</a>
-            <a class="btn-cta-secondary pay-cta" href="https://www.patreon.com/cw/dgcosenza" target="_blank" rel="noopener">Patreon</a>
-            <a class="btn-cta-secondary pay-cta" href="https://www.paypal.me/dgcosenza" target="_blank" rel="noopener">PayPal.Me</a>
+            <a class="btn-cta pay-cta" href="https://ko-fi.com/dgcosenza" target="_blank" rel="noopener noreferrer">Support on Ko-fi</a>
+            <a class="btn-cta-secondary pay-cta" href="https://www.patreon.com/cw/dgcosenza" target="_blank" rel="noopener noreferrer">Patreon</a>
+            <a class="btn-cta-secondary pay-cta" href="https://www.paypal.me/dgcosenza" target="_blank" rel="noopener noreferrer">PayPal.Me</a>
           </div>
         </div>
         <div class="pay-block">
@@ -1441,7 +1441,7 @@ footer{margin-top:2rem;padding-top:1.1rem;border-top:1px solid var(--border);col
         </div>
       </div>
       <p class="commercial-note">
-        <strong>Direct inquiries &amp; sponsorship:</strong> <a href="mailto:support@fnxlabs.net.ar?subject=FNX%20Labs%20Commercial%20Support%20%26%20Sponsorship">support@fnxlabs.net.ar</a> · Fixed-scope B2B engineering &amp; SLAs at <a href="https://www.fnxlabs.net.ar/#services" target="_blank" rel="noopener">fnxlabs.net.ar/#services</a> · Zero recurring lock-in - all pipelines and Dockerfiles remain in your repositories.
+        <strong>Direct inquiries &amp; sponsorship:</strong> <a href="mailto:support@fnxlabs.net.ar?subject=FNX%20Labs%20Commercial%20Support%20%26%20Sponsorship">support@fnxlabs.net.ar</a> · Fixed-scope B2B engineering &amp; SLAs at <a href="https://www.fnxlabs.net.ar/#services" target="_blank" rel="noopener noreferrer">fnxlabs.net.ar/#services</a> · Zero recurring lock-in - all pipelines and Dockerfiles remain in your repositories.
       </p>
     </section>
 
@@ -1472,14 +1472,14 @@ footer{margin-top:2rem;padding-top:1.1rem;border-top:1px solid var(--border);col
         </div>
       </div>
       <p class="policy-note">
-        <strong>Consumer guidance:</strong> GitHub Releases (signed checksums, SPDX/CycloneDX SBOMs, and SLSA L3 bundles) are kept <strong>indefinitely</strong>. If you pin by immutable <code>@sha256:</code> digest for more than 30 days without rotating, mirror verified digests to a private registry or use the <a href="#commercial">Team Immutable Mirror</a> (12–24 month digest retention). Full specification: <a href="https://github.com/dgcosenza/dgcosenza.github.io/blob/main/RETENTION.md" target="_blank" rel="noopener">RETENTION.md</a> · <a href="retention-policy.json">retention-policy.json</a>.
+        <strong>Consumer guidance:</strong> GitHub Releases (signed checksums, SPDX/CycloneDX SBOMs, and SLSA L3 bundles) are kept <strong>indefinitely</strong>. If you pin by immutable <code>@sha256:</code> digest for more than 30 days without rotating, mirror verified digests to a private registry or use the <a href="#commercial">Team Immutable Mirror</a> (12–24 month digest retention). Full specification: <a href="https://github.com/dgcosenza/dgcosenza.github.io/blob/main/RETENTION.md" target="_blank" rel="noopener noreferrer">RETENTION.md</a> · <a href="retention-policy.json">retention-policy.json</a>.
       </p>
     </section>
     </main>
 
     <footer>
-      <div>Maintained by <strong>Daniel G. Cosenza</strong> from <a href="https://www.fnxlabs.net.ar/" target="_blank" rel="noopener">FNX Labs</a> · <a href="#commercial">Commercial SLA &amp; Mirrors</a> · <a href="https://ko-fi.com/dgcosenza" target="_blank" rel="noopener">Ko-fi</a> · <a href="https://www.patreon.com/cw/dgcosenza" target="_blank" rel="noopener">Patreon</a> · <a href="https://www.paypal.me/dgcosenza" target="_blank" rel="noopener">PayPal.Me</a> · <a href="https://www.fnxlabs.net.ar/#services" target="_blank" rel="noopener">B2B Services</a> · <a href="https://www.fnxlabs.net.ar/#contact" target="_blank" rel="noopener">Contact</a> · <a href="https://danielcosenza.com/" target="_blank" rel="noopener">danielcosenza.com</a> · Packaging licensed under MIT</div>
-      <div>Snapshot {gen_at}{rebuild_note} · <a href="catalog.json">catalog.json</a> · <a href="retention-policy.json">retention-policy.json</a> · <a href="https://github.com/dgcosenza/dgcosenza.github.io/blob/main/RETENTION.md" target="_blank" rel="noopener">Retention Policy</a> · <a href=".well-known/security.txt">security.txt</a> · <a href="https://github.com/dgcosenza/dgcosenza.github.io" target="_blank" rel="noopener">Source</a></div>
+      <div>Maintained by <strong>Daniel G. Cosenza</strong> from <a href="https://www.fnxlabs.net.ar/" target="_blank" rel="noopener noreferrer">FNX Labs</a> · <a href="#commercial">Commercial SLA &amp; Mirrors</a> · <a href="https://ko-fi.com/dgcosenza" target="_blank" rel="noopener noreferrer">Ko-fi</a> · <a href="https://www.patreon.com/cw/dgcosenza" target="_blank" rel="noopener noreferrer">Patreon</a> · <a href="https://www.paypal.me/dgcosenza" target="_blank" rel="noopener noreferrer">PayPal.Me</a> · <a href="https://www.fnxlabs.net.ar/#services" target="_blank" rel="noopener noreferrer">B2B Services</a> · <a href="https://www.fnxlabs.net.ar/#contact" target="_blank" rel="noopener noreferrer">Contact</a> · <a href="https://danielcosenza.com/" target="_blank" rel="noopener noreferrer">danielcosenza.com</a> · Packaging licensed under MIT</div>
+      <div>Snapshot {gen_at}{rebuild_note} · <a href="catalog.json">catalog.json</a> · <a href="retention-policy.json">retention-policy.json</a> · <a href="https://github.com/dgcosenza/dgcosenza.github.io/blob/main/RETENTION.md" target="_blank" rel="noopener noreferrer">Retention Policy</a> · <a href=".well-known/security.txt">security.txt</a> · <a href="https://github.com/dgcosenza/dgcosenza.github.io" target="_blank" rel="noopener noreferrer">Source</a></div>
     </footer>
   </div>
 
