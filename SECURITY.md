@@ -5,7 +5,7 @@ Maintainer: **Daniel G. Cosenza from FNX Labs**.
 ## Scope
 
 This repository generates and deploys the public GitHub Pages catalog at
-<https://dgcosenza.github.io/> summarizing the container images published under
+<https://catalog.fnxlabs.net.ar/> summarizing the container images published under
 `github.com/dgcosenza/*-docker`. It contains no runtime secrets, credentials, or
 infrastructure-specific data.
 

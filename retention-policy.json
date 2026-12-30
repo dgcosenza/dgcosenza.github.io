@@ -2,9 +2,9 @@
   "policy_version": "1.0",
   "effective_date": "2026-12-19",
   "maintainer": "Daniel G. Cosenza from FNX Labs",
-  "policy_url": "https://dgcosenza.github.io/#retention-policy",
+  "policy_url": "https://catalog.fnxlabs.net.ar/#retention-policy",
   "documentation_url": "https://github.com/dgcosenza/dgcosenza.github.io/blob/main/RETENTION.md",
-  "machine_readable_url": "https://dgcosenza.github.io/retention-policy.json",
+  "machine_readable_url": "https://catalog.fnxlabs.net.ar/retention-policy.json",
   "schedule": {
     "frequency": "weekly",
     "cadence": "Sundays 03:00-06:15 UTC",

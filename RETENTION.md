@@ -2,7 +2,7 @@
 
 Maintained by **Daniel G. Cosenza from FNX Labs**.
 
-Every repository in the [FNX Labs Container Image Catalog](https://dgcosenza.github.io/) rebuilds daily with `--no-cache` against digest-pinned **Debian 13 (`trixie-slim`)** (or `scratch`) and publishes bit-for-bit identical signed OCI digests to **Docker Hub**, **GitHub Container Registry (GHCR)**, and **GitLab Container Registry**.
+Every repository in the [FNX Labs Container Image Catalog](https://catalog.fnxlabs.net.ar/) rebuilds daily with `--no-cache` against digest-pinned **Debian 13 (`trixie-slim`)** (or `scratch`) and publishes bit-for-bit identical signed OCI digests to **Docker Hub**, **GitHub Container Registry (GHCR)**, and **GitLab Container Registry**.
 
 To keep all three registries fast, auditable, and free of unbounded historical bloat while guaranteeing zero disruption for consumers, automated retention and cleanup runs on a predictable weekly schedule.
 
@@ -135,9 +135,9 @@ To keep all three registries fast, auditable, and free of unbounded historical b
   - If your deployment automation promotes verified digests at least once every **30 days**, pinning directly against Docker Hub, GHCR, or GitLab Container Registry works seamlessly within the rolling retention window.
   - If you require **multi-month or indefinite immutability** for a specific historical digest, mirror the verified digest into your own private OCI registry (such as Harbor or a pull-through cache).
 - **Machine-readable policy:** Consumers and automation tools can inspect the active policy programmatically at:
-  - <https://dgcosenza.github.io/retention-policy.json>
-  - <https://dgcosenza.github.io/catalog.json> (`.retention_policy`)
-  - Dynamic badge endpoint: <https://dgcosenza.github.io/badges/catalog/retention.json>
+  - <https://catalog.fnxlabs.net.ar/retention-policy.json>
+  - <https://catalog.fnxlabs.net.ar/catalog.json> (`.retention_policy`)
+  - Dynamic badge endpoint: <https://catalog.fnxlabs.net.ar/badges/catalog/retention.json>
 
 ---
 
