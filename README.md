@@ -61,6 +61,7 @@ Every hour at minute **17** (and on every push to `main` or manual dispatch), [`
 - **Unit tests:** `python3 -m unittest discover -s tests -v` validates parser resilience and publish completeness checks.
 - **Publish completeness gate:** `.github/scripts/verify-catalog.py` blocks deployment if any repository reports transient/partial states (`pending`, `in progress`, `N/A`), missing Scorecard/Best Practices scores, or missing build digests.
 - **Static analysis, CSP & secret scanning:** Strict SHA-256 Content-Security-Policy (zero `'unsafe-inline'`), RFC 9116 `.well-known/security.txt`, AI-crawler `robots.txt` blocks, CodeQL SAST (Python), Gitleaks full-history secret scan, OpenSSF Scorecard, and `.github/scripts/public-check.sh` run automatically on every push and pull request.
+- **Continuous fuzzing:** ClusterFuzzLite runs Atheris harnesses against untrusted `versions.json`, catalog JSON, GHCR HTML, OCI runtime metadata, HTTPS URL allowlisting, retention tag parsing, and CI log classification. Pull requests get a bounded code-change run, and a daily batch run extends coverage without changing catalog deploy behavior. See [`SECURITY.md`](https://github.com/dgcosenza/dgcosenza.github.io/blob/main/SECURITY.md).
 
 ## Build Locally
 

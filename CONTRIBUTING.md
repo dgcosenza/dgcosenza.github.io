@@ -27,14 +27,16 @@ all of them green before it can be merged into `main`:
 - **Public content check** - no private infrastructure details and correct
   maintainer attribution;
 - **Catalog generator build** - `python3 scripts/build-catalog.py --owner dgcosenza --out site`;
-- **Gitleaks** - secret scanning across the full history.
+- **Gitleaks** - secret scanning across the full history;
+- **ClusterFuzzLite** - Atheris fuzzing of catalog parsers on pull requests.
 
 You can run the content check locally with `.github/scripts/public-check.sh`.
 
 ## Tests
 
 The catalog's automated checks are the unit test suite, the public content
-check, the catalog generator build, and the publish completeness gate.
+check, the catalog generator build, the publish completeness gate, and
+ClusterFuzzLite Atheris harnesses under `fuzz/`.
 Continuous integration runs all of them on every push and pull request. You
 can run them locally with:
 

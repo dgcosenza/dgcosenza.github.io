@@ -1,0 +1,1 @@
+{"name":"Build amd64","conclusion":"failure","steps":[{"name":"Scan image with Trivy","conclusion":"failure"}]}

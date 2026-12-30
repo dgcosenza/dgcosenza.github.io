@@ -111,6 +111,42 @@ def short_runtime_user(user: str) -> str:
     return u
 
 
+def _as_mapping(val: Any) -> dict[str, Any]:
+    return val if isinstance(val, dict) else {}
+
+
+def _as_dict_copy(val: Any) -> dict[str, Any]:
+    return dict(val) if isinstance(val, dict) else {}
+
+
+def _as_str_list(val: Any) -> list[str]:
+    if not isinstance(val, list):
+        return []
+    return [str(item) for item in val]
+
+
+def _as_int(val: Any, default: int = 0) -> int:
+    if val is None or val is False:
+        return default
+    if isinstance(val, bool):
+        return int(val)
+    if isinstance(val, int):
+        return val
+    if isinstance(val, float):
+        if val != val or val in (float("inf"), float("-inf")):
+            return default
+        return int(val)
+    if isinstance(val, str):
+        text = val.strip()
+        if not text:
+            return default
+        try:
+            return int(text, 10)
+        except ValueError:
+            return default
+    return default
+
+
 class _StripAuthOnSameOriginRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         new_req = super().redirect_request(req, fp, code, msg, headers, newurl)
@@ -133,8 +169,11 @@ _HTTP_OPENER = urllib.request.build_opener(_StripAuthOnSameOriginRedirect())
 
 def _safe_https_url(url: str | None, fallback: str) -> str:
     val = (url or "").strip()
-    if val:
-        parsed = urllib.parse.urlsplit(val)
+    if val and not any(ord(ch) < 32 or ch.isspace() for ch in val):
+        try:
+            parsed = urllib.parse.urlsplit(val)
+        except ValueError:
+            return fallback
         if parsed.scheme == "https" and parsed.netloc:
             return val
     return fallback
@@ -193,16 +232,22 @@ def _fetch_ghcr_oci_config(repo: str, digest_or_tag: str, attempts: int = 3) -> 
             )
             with _HTTP_OPENER.open(m_req, timeout=15) as resp:
                 manifest = json.loads(resp.read().decode("utf-8"))
+            if not isinstance(manifest, dict):
+                return None
             if isinstance(manifest.get("manifests"), list):
                 chosen = None
                 for sub in manifest["manifests"]:
-                    plat = sub.get("platform") or {}
+                    if not isinstance(sub, dict):
+                        continue
+                    plat = sub.get("platform") if isinstance(sub.get("platform"), dict) else {}
                     if plat.get("os") == "linux" and plat.get("architecture") == "amd64":
                         chosen = sub.get("digest")
                         break
                 if not chosen:
                     for sub in manifest["manifests"]:
-                        plat = sub.get("platform") or {}
+                        if not isinstance(sub, dict):
+                            continue
+                        plat = sub.get("platform") if isinstance(sub.get("platform"), dict) else {}
                         if plat.get("os") == "linux":
                             chosen = sub.get("digest")
                             break
@@ -214,7 +259,9 @@ def _fetch_ghcr_oci_config(repo: str, digest_or_tag: str, attempts: int = 3) -> 
                 )
                 with _HTTP_OPENER.open(sub_req, timeout=15) as resp:
                     manifest = json.loads(resp.read().decode("utf-8"))
-            cfg_dig = (manifest.get("config") or {}).get("digest")
+                if not isinstance(manifest, dict):
+                    return None
+            cfg_dig = _as_mapping(manifest.get("config")).get("digest")
             if not cfg_dig:
                 return None
             cfg_req = urllib.request.Request(
@@ -222,8 +269,9 @@ def _fetch_ghcr_oci_config(repo: str, digest_or_tag: str, attempts: int = 3) -> 
                 headers={"Authorization": f"Bearer {reg_tok}", "User-Agent": USER_AGENT},
             )
             with _HTTP_OPENER.open(cfg_req, timeout=15) as resp:
-                return json.loads(resp.read().decode("utf-8"))
-        except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError):
+                cfg_doc = json.loads(resp.read().decode("utf-8"))
+                return cfg_doc if isinstance(cfg_doc, dict) else None
+        except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError, AttributeError, TypeError, ValueError):
             if attempt < attempts:
                 time.sleep(attempt)
     return None
@@ -248,13 +296,15 @@ def classify_runtime_posture(
             return prev_mode, prev_user
         return "root", "root"
 
-    cfg = oci_cfg.get("config") or {}
+    cfg = _as_mapping(oci_cfg.get("config"))
     oci_user = str(cfg.get("User") or "").strip()
     if oci_user and oci_user.lower() not in ("0", "root", "0:0", "root:root"):
         return "rootless", oci_user
 
-    env_list = [str(e) for e in (cfg.get("Env") or [])]
-    cmd_list = [str(c) for c in (cfg.get("Cmd") or [])]
+    env_raw = cfg.get("Env")
+    cmd_raw = cfg.get("Cmd")
+    env_list = [str(e) for e in env_raw] if isinstance(env_raw, list) else []
+    cmd_list = [str(c) for c in cmd_raw] if isinstance(cmd_raw, list) else []
     for env in env_list:
         if env.startswith("DNSMASQ_USER="):
             val = env.split("=", 1)[1].strip()
@@ -273,7 +323,7 @@ def classify_runtime_posture(
     candidates: list[str] = []
     if isinstance(tree_resp, dict):
         for entry in tree_resp.get("tree") or []:
-            if entry.get("type") != "blob":
+            if not isinstance(entry, dict) or entry.get("type") != "blob":
                 continue
             p = str(entry.get("path") or "")
             if p.startswith((".github/", "tests/")):
@@ -421,8 +471,8 @@ def load_dockerhub_stats(owner: str) -> tuple[dict[str, dict[str, int]], int | N
             if not isinstance(entry, dict) or not entry.get("name"):
                 continue
             slug = str(entry["name"])
-            stars = int(entry.get("star_count") or 0)
-            pulls = int(entry.get("pull_count") or 0)
+            stars = _as_int(entry.get("star_count"))
+            pulls = _as_int(entry.get("pull_count"))
             stats[slug] = {"stars": stars, "pulls": pulls}
             total_stars += stars
             total_pulls += pulls
@@ -440,7 +490,9 @@ def parse_ghcr_downloads_html(page_html: str) -> int | None:
     window = page_html[idx : idx + 240]
     m = re.search(r'<h3[^>]{0,120}\btitle="([0-9,]+)"', window)
     if m:
-        return int(m.group(1).replace(",", ""))
+        digits = m.group(1).replace(",", "")
+        if digits.isdigit():
+            return int(digits)
     return None
 
 
@@ -566,14 +618,14 @@ def _atomic_write_text(path: pathlib.Path, content: str) -> None:
             tmp_path.unlink(missing_ok=True)
 
 
-def parse_versions(vdata: dict[str, Any] | None, slug: str, owner: str) -> dict[str, Any]:
+def parse_versions(vdata: Any, slug: str, owner: str) -> dict[str, Any]:
     if not isinstance(vdata, dict):
         return {}
 
     # Multi-series / multi-track format (e.g., mariadb-docker with tracks: {"11.8": ..., "12.3": ...})
     series_map = vdata.get("series") if isinstance(vdata.get("series"), dict) and vdata["series"] else vdata.get("tracks")
     if isinstance(series_map, dict) and series_map:
-        keys = sorted(series_map.keys())
+        keys = sorted(series_map.keys(), key=lambda item: str(item))
         vers = [str(series_map[k].get("version") or k) for k in keys if isinstance(series_map[k], dict)]
         fixable = 0
         unfixed_union: set[str] = set()
@@ -586,11 +638,13 @@ def parse_versions(vdata: dict[str, Any] | None, slug: str, owner: str) -> dict[
                 continue
             fixable = max(
                 fixable,
-                int(s.get("trivy_fixable_critical_high", s.get("fixable_critical_high", 0)) or 0),
-                int(s.get("grype_fixable_critical_high", 0) or 0),
+                _as_int(s.get("trivy_fixable_critical_high", s.get("fixable_critical_high", 0))),
+                _as_int(s.get("grype_fixable_critical_high", 0)),
             )
-            for c in s.get("unfixed_cves") or []:
-                unfixed_union.add(str(c))
+            unfixed = s.get("unfixed_cves")
+            if isinstance(unfixed, list):
+                for c in unfixed:
+                    unfixed_union.add(str(c))
             if s.get("digest"):
                 digest = str(s["digest"])
             if s.get("ghcr_digest"):
@@ -604,9 +658,9 @@ def parse_versions(vdata: dict[str, Any] | None, slug: str, owner: str) -> dict[
             "upstream_license": str(vdata.get("upstream_license") or ""),
             "packaging_license": str(vdata.get("packaging_license") or "MIT"),
             "debian_version": str(vdata.get("debian_version") or ""),
-            "base_os": str((vdata.get("components") or {}).get("Base OS") or ""),
+            "base_os": str(_as_mapping(vdata.get("components")).get("Base OS") or ""),
             "base_image": str(vdata.get("base_image") or ""),
-            "architectures": list(vdata.get("architectures") or []),
+            "architectures": _as_str_list(vdata.get("architectures")),
             "sizes_mb": sizes_mb,
             "signed": bool(vdata.get("signed", False)),
             "slsa_provenance": bool(vdata.get("slsa_provenance", False)),
@@ -615,7 +669,7 @@ def parse_versions(vdata: dict[str, Any] | None, slug: str, owner: str) -> dict[
             "ghcr_digest": ghcr_digest,
             "fixable_critical_high": fixable,
             "unfixed_cve_count": len(unfixed_union),
-            "target_digests": dict(vdata.get("target_digests") or {}),
+            "target_digests": _as_dict_copy(vdata.get("target_digests")),
         }
 
     unfixed = vdata.get("unfixed_cves") or []
@@ -624,8 +678,8 @@ def parse_versions(vdata: dict[str, Any] | None, slug: str, owner: str) -> dict[
     fixable_raw = vdata.get("fixable_critical_high")
     if fixable_raw is None:
         fixable_raw = max(
-            int(vdata.get("trivy_fixable_critical_high", 0) or 0),
-            int(vdata.get("grype_fixable_critical_high", 0) or 0),
+            _as_int(vdata.get("trivy_fixable_critical_high", 0)),
+            _as_int(vdata.get("grype_fixable_critical_high", 0)),
         )
     digest = str(vdata.get("image_digest") or vdata.get("last_digest") or "")
     ghcr_digest = str(vdata.get("ghcr_digest") or "")
@@ -636,18 +690,18 @@ def parse_versions(vdata: dict[str, Any] | None, slug: str, owner: str) -> dict[
         "upstream_license": str(vdata.get("upstream_license") or ""),
         "packaging_license": str(vdata.get("packaging_license") or "MIT"),
         "debian_version": str(vdata.get("debian_version") or ""),
-        "base_os": str((vdata.get("components") or {}).get("Base OS") or ""),
+        "base_os": str(_as_mapping(vdata.get("components")).get("Base OS") or ""),
         "base_image": str(vdata.get("base_image") or ""),
-        "architectures": list(vdata.get("architectures") or []),
-        "sizes_mb": dict(vdata.get("sizes_mb") or {}),
+        "architectures": _as_str_list(vdata.get("architectures")),
+        "sizes_mb": _as_dict_copy(vdata.get("sizes_mb")),
         "signed": bool(vdata.get("signed", False)),
         "slsa_provenance": bool(vdata.get("slsa_provenance", False)),
         "build_date": str(vdata.get("build_date") or vdata.get("last_updated") or ""),
         "image_digest": digest,
         "ghcr_digest": ghcr_digest,
-        "fixable_critical_high": int(fixable_raw or 0),
+        "fixable_critical_high": _as_int(fixable_raw),
         "unfixed_cve_count": len(unfixed),
-        "target_digests": dict(vdata.get("target_digests") or {}),
+        "target_digests": _as_dict_copy(vdata.get("target_digests")),
     }
 
 
@@ -689,6 +743,8 @@ def fetch_repo_record(owner: str, repo: dict[str, Any], token: str | None) -> di
     done = http_get_json(f"{wf_runs}&status=completed&per_page=30", token=token, attempts=3)
     completed_runs = done.get("workflow_runs") if isinstance(done, dict) else None
     for run in completed_runs or []:
+        if not isinstance(run, dict):
+            continue
         concl = run.get("conclusion")
         if concl in FINAL_CONCLUSIONS:
             ci_status = "success" if concl == "success" else "failure"
@@ -713,7 +769,8 @@ def fetch_repo_record(owner: str, repo: dict[str, Any], token: str | None) -> di
     if isinstance(rel, dict) and rel.get("tag_name"):
         rel_tag = str(rel["tag_name"])
         rel_url = str(rel.get("html_url") or rel_url)
-        asset_names = [str(a.get("name") or "") for a in (rel.get("assets") or [])]
+        assets = rel.get("assets") if isinstance(rel.get("assets"), list) else []
+        asset_names = [str(a.get("name") or "") for a in assets if isinstance(a, dict)]
         rel_signed = any(a.endswith((".sigstore.json", ".sig", ".asc", ".bundle")) for a in asset_names)
         rel_provenance = any(a.endswith(".intoto.jsonl") for a in asset_names)
         rel_sbom = any(".spdx." in a or ".cdx." in a for a in asset_names)
@@ -741,13 +798,18 @@ def fetch_repo_record(owner: str, repo: dict[str, Any], token: str | None) -> di
     if isinstance(bp, list):
         for proj in bp:
             if isinstance(proj, dict) and str(proj.get("repo_url") or "").rstrip("/") == repo_html:
-                bp_id = int(proj["id"])
+                bp_id = _as_int(proj.get("id"), default=-1)
+                if bp_id < 0:
+                    bp_id = None
+                    continue
                 bp_level = str(proj.get("badge_level") or "")
                 break
     elif prev.get("bestpractices_id"):
-        bp_id = int(prev["bestpractices_id"])
-        bp_level = str(prev.get("bestpractices_level") or "")
-
+        bp_id = _as_int(prev.get("bestpractices_id"), default=-1)
+        if bp_id < 0:
+            bp_id = None
+        else:
+            bp_level = str(prev.get("bestpractices_level") or "")
     image_ref = parsed.get("image") or f"{owner}/{slug}"
     hub_slug = image_ref.split("/", 1)[1] if "/" in image_ref else slug
     hub_images = [hub_slug]
@@ -764,7 +826,7 @@ def fetch_repo_record(owner: str, repo: dict[str, Any], token: str | None) -> di
                 derived.remove(hub_slug)
                 derived.insert(0, hub_slug)
             hub_images = derived
-    pkg_lic = (repo.get("license") or {}).get("spdx_id") or parsed.get("packaging_license") or "MIT"
+    pkg_lic = _as_mapping(repo.get("license")).get("spdx_id") or parsed.get("packaging_license") or "MIT"
     img_dig = sanitize_text(parsed.get("image_digest"))
     sha_part = img_dig.split("@", 1)[1] if "@" in img_dig else ""
     gitlab_ref = f"registry.gitlab.com/{owner}/containers/{hub_slug}"
@@ -782,7 +844,7 @@ def fetch_repo_record(owner: str, repo: dict[str, Any], token: str | None) -> di
     runtime_mode, runtime_user = classify_runtime_posture(
         owner, name, hub_slug, sanitize_text(parsed.get("ghcr_digest")), token, prev
     )
-    github_stars = int(repo.get("stargazers_count") or 0)
+    github_stars = _as_int(repo.get("stargazers_count"))
     if DOCKERHUB_STATS:
         dockerhub_stars = sum(int((DOCKERHUB_STATS.get(h) or {}).get("stars") or 0) for h in hub_images)
         dockerhub_pulls = sum(int((DOCKERHUB_STATS.get(h) or {}).get("pulls") or 0) for h in hub_images)

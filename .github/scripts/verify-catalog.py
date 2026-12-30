@@ -13,15 +13,28 @@ FORBIDDEN_WORDS = ("pending", "in_progress", "in progress", "queued", "unknown")
 
 
 def verify_site(site: pathlib.Path, min_images: int = MIN_IMAGES) -> list[str]:
-    catalog = json.loads((site / "catalog.json").read_text(encoding="utf-8"))
-    page = (site / "index.html").read_text(encoding="utf-8")
     errors: list[str] = []
+    try:
+        catalog = json.loads((site / "catalog.json").read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        return [f"catalog.json is unreadable or invalid JSON: {exc}"]
+    try:
+        page = (site / "index.html").read_text(encoding="utf-8")
+    except (OSError, UnicodeError) as exc:
+        return [f"index.html is unreadable: {exc}"]
+    if not isinstance(catalog, dict):
+        return ["catalog.json root must be a JSON object"]
 
     images = catalog.get("images") or []
+    if not isinstance(images, list):
+        return ["catalog.json images must be a JSON array"]
     if len(images) < min_images:
         errors.append(f"catalog has only {len(images)} image(s), expected at least {min_images}")
 
     for img in images:
+        if not isinstance(img, dict):
+            errors.append("catalog.json contains a non-object image entry")
+            continue
         name = img.get("name", "<unnamed>")
         if img.get("ci_status") not in ("success", "failure"):
             errors.append(
@@ -64,15 +77,21 @@ def verify_site(site: pathlib.Path, min_images: int = MIN_IMAGES) -> list[str]:
 def main(argv: list[str]) -> int:
     site = pathlib.Path(argv[1] if len(argv) > 1 else "site")
     errors = verify_site(site)
-    catalog = json.loads((site / "catalog.json").read_text(encoding="utf-8"))
     for err in errors:
         print(f"::error::{err}")
-    s = catalog["summary"]
-    print(
-        f"Catalog check: {s['passing_ci']}/{s['total_images']} passing CI "
-        f"({s.get('total_hub_images', s['total_images'])} Hub images), "
-        f"{s.get('best_practices_passing', 0)} Best Practices passing, {len(errors)} error(s)."
-    )
+    try:
+        catalog = json.loads((site / "catalog.json").read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        catalog = None
+    summary = catalog.get("summary") if isinstance(catalog, dict) else None
+    if isinstance(summary, dict) and "passing_ci" in summary and "total_images" in summary:
+        print(
+            f"Catalog check: {summary['passing_ci']}/{summary['total_images']} passing CI "
+            f"({summary.get('total_hub_images', summary['total_images'])} Hub images), "
+            f"{summary.get('best_practices_passing', 0)} Best Practices passing, {len(errors)} error(s)."
+        )
+    else:
+        print(f"Catalog check: unable to read summary, {len(errors)} error(s).")
     return 1 if errors else 0
 
 

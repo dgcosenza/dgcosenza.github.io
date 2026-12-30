@@ -175,12 +175,17 @@ def gh_request(
 
 def classify_job_failure(job: dict[str, Any], log_text: str) -> tuple[bool, str]:
     """Classify a single failed job as (is_transient, reason)."""
+    if not isinstance(job, dict):
+        return False, "non-object-job"
+    log_text = str(log_text or "")
     conclusion = str(job.get("conclusion") or "")
     steps = job.get("steps") or []
+    if not isinstance(steps, list):
+        steps = []
     failed_steps = [
         str(s.get("name") or "")
         for s in steps
-        if s.get("conclusion") in ("failure", "timed_out")
+        if isinstance(s, dict) and s.get("conclusion") in ("failure", "timed_out")
     ]
     steps_joined = " | ".join(failed_steps)
 
@@ -232,7 +237,10 @@ def classify_run_failure(
     transient_reasons: list[str] = []
     non_transient_reasons: list[str] = []
     for job, log_text in failed_jobs_with_logs:
-        is_tr, reason = classify_job_failure(job, log_text)
+        if not isinstance(job, dict):
+            non_transient_reasons.append("non-object-job")
+            continue
+        is_tr, reason = classify_job_failure(job, str(log_text or ""))
         jname = str(job.get("name") or "job")
         if is_tr:
             transient_reasons.append(f"{jname}: {reason}")
