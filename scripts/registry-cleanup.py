@@ -71,20 +71,32 @@ class RetentionPolicy:
     def from_file(cls, path: pathlib.Path | None) -> "RetentionPolicy":
         if not path or not path.is_file():
             return cls()
-        data = json.loads(path.read_text(encoding="utf-8"))
-        rules = data.get("rules") or {}
-        dated = rules.get("daily_dated_snapshots") or {}
-        sha = rules.get("commit_sha_tags") or {}
-        ver = rules.get("upstream_version_tags") or {}
-        unt = rules.get("untagged_and_orphaned_referrers") or {}
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, json.JSONDecodeError):
+            return cls()
+        if not isinstance(data, dict):
+            return cls()
+        rules = data.get("rules") if isinstance(data.get("rules"), dict) else {}
+        dated = rules.get("daily_dated_snapshots") if isinstance(rules.get("daily_dated_snapshots"), dict) else {}
+        sha = rules.get("commit_sha_tags") if isinstance(rules.get("commit_sha_tags"), dict) else {}
+        ver = rules.get("upstream_version_tags") if isinstance(rules.get("upstream_version_tags"), dict) else {}
+        unt = rules.get("untagged_and_orphaned_referrers") if isinstance(rules.get("untagged_and_orphaned_referrers"), dict) else {}
+
+        def _policy_int(raw: object, default: int) -> int:
+            try:
+                return int(raw)  # type: ignore[arg-type]
+            except (TypeError, ValueError):
+                return default
+
         return cls(
-            dated_max_age_days=int(dated.get("max_age_days", 30)),
-            dated_min_keep=int(dated.get("min_keep_per_track", 14)),
-            sha_max_age_days=int(sha.get("max_age_days", 14)),
-            sha_min_keep=int(sha.get("min_keep_per_track", 7)),
-            version_min_age_days=int(ver.get("min_age_days", 30)),
-            version_min_keep=int(ver.get("min_keep_versions", 3)),
-            untagged_max_age_days=int(unt.get("max_age_days", 14)),
+            dated_max_age_days=_policy_int(dated.get("max_age_days", 30), 30),
+            dated_min_keep=_policy_int(dated.get("min_keep_per_track", 14), 14),
+            sha_max_age_days=_policy_int(sha.get("max_age_days", 14), 14),
+            sha_min_keep=_policy_int(sha.get("min_keep_per_track", 7), 7),
+            version_min_age_days=_policy_int(ver.get("min_age_days", 30), 30),
+            version_min_keep=_policy_int(ver.get("min_keep_versions", 3), 3),
+            untagged_max_age_days=_policy_int(unt.get("max_age_days", 14), 14),
         )
 
 
@@ -241,6 +253,8 @@ def resolve_images_from_versions_json(versions_path: pathlib.Path, default_slug:
     try:
         vdata = json.loads(versions_path.read_text(encoding="utf-8"))
     except Exception:
+        return [default_slug]
+    if not isinstance(vdata, dict):
         return [default_slug]
     image_ref = str(vdata.get("image") or f"dgcosenza/{default_slug}")
     hub_slug = image_ref.split("/", 1)[1] if "/" in image_ref else default_slug

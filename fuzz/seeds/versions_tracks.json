@@ -1,0 +1,1 @@
+{"last_updated":"2026-11-26","debian_version":"13.8","architectures":["linux/amd64","linux/arm64"],"tracks":{"11.8":{"version":"11.8.10","digest":"dgcosenza/mariadb@sha256:1111","sizes_mb":{"amd64":"129.0"},"trivy_fixable_critical_high":0,"unfixed_cves":["CVE-2026-0001"]}}}
