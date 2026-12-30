@@ -6,6 +6,7 @@
 [![Gitleaks Secret Scan](https://github.com/dgcosenza/dgcosenza.github.io/actions/workflows/gitleaks.yml/badge.svg)](https://github.com/dgcosenza/dgcosenza.github.io/actions/workflows/gitleaks.yml)
 [![Public Content Check](https://github.com/dgcosenza/dgcosenza.github.io/actions/workflows/public-check.yml/badge.svg)](https://github.com/dgcosenza/dgcosenza.github.io/actions/workflows/public-check.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/dgcosenza/dgcosenza.github.io/badge)](https://scorecard.dev/viewer/?uri=github.com/dgcosenza/dgcosenza.github.io)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/19094/badge)](https://www.bestpractices.dev/projects/19094)
 
 [![Live Catalog](https://img.shields.io/endpoint?url=https%3A%2F%2Fcatalog.fnxlabs.net.ar%2Fbadges%2Fcatalog%2Fsummary.json&logo=githubpages&logoColor=white)](https://catalog.fnxlabs.net.ar/)
 [![Catalog CI](https://img.shields.io/endpoint?url=https%3A%2F%2Fcatalog.fnxlabs.net.ar%2Fbadges%2Fcatalog%2Fci.json&logo=githubactions&logoColor=white)](https://catalog.fnxlabs.net.ar/)
