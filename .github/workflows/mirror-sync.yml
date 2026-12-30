@@ -106,7 +106,7 @@ jobs:
           total = int(os.environ["TOTAL_SHARDS"])
           gl_ns = os.environ.get("GITLAB_NAMESPACE") or "dgcosenza/containers"
 
-          cat = fetch_catalog("https://dgcosenza.github.io/catalog.json")
+          cat = fetch_catalog("https://catalog.fnxlabs.net.ar/catalog.json")
 
           tasks = []
           for img in cat["images"]:

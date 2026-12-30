@@ -28,15 +28,15 @@ BEST_PRACTICES_BASE = "https://www.bestpractices.dev"
 GITLAB_REGISTRY_API = "https://gitlab.com/api/v4/projects/{owner}%2Fcontainers/registry/repositories?per_page=100"
 GITLAB_PROJECT_API = "https://gitlab.com/api/v4/projects/{owner}%2Fcontainers"
 DOCKERHUB_REPOS_API = "https://hub.docker.com/v2/repositories/{owner}/?page_size=100"
-PREVIOUS_CATALOG_URL = "https://dgcosenza.github.io/catalog.json"
+PREVIOUS_CATALOG_URL = "https://catalog.fnxlabs.net.ar/catalog.json"
 RETENTION_POLICY_PATH = pathlib.Path(__file__).resolve().parents[1] / "retention-policy.json"
 DEFAULT_RETENTION_POLICY: dict[str, Any] = {
     "policy_version": "1.0",
     "effective_date": "2026-12-19",
     "maintainer": "Daniel G. Cosenza from FNX Labs",
-    "policy_url": "https://dgcosenza.github.io/#retention-policy",
+    "policy_url": "https://catalog.fnxlabs.net.ar/#retention-policy",
     "documentation_url": "https://github.com/dgcosenza/dgcosenza.github.io/blob/main/RETENTION.md",
-    "machine_readable_url": "https://dgcosenza.github.io/retention-policy.json",
+    "machine_readable_url": "https://catalog.fnxlabs.net.ar/retention-policy.json",
     "schedule": {
         "frequency": "weekly",
         "cadence": "Sundays 03:00-06:15 UTC",
@@ -1245,10 +1245,10 @@ footer{margin-top:2rem;padding-top:1.1rem;border-top:1px solid var(--border);col
   <meta name="robots" content="index, follow">
   <meta name="description" content="Hardened, daily-rebuilt Debian 13 container images with Cosign OIDC signatures, SLSA Build L3 provenance, SBOMs, and zero fixable CVEs of any severity.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://dgcosenza.github.io/">
+  <meta property="og:url" content="https://catalog.fnxlabs.net.ar/">
   <meta property="og:title" content="FNX Labs Container Image Catalog - Daniel G. Cosenza">
   <meta property="og:description" content="Hardened, daily-rebuilt Debian 13 container images with Cosign OIDC signatures, SLSA Build L3 provenance, SBOMs, and zero fixable CVEs of any severity.">
-  <meta property="og:image" content="https://dgcosenza.github.io/og-image.png">
+  <meta property="og:image" content="https://catalog.fnxlabs.net.ar/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="FNX Labs Container Image Catalog - Hardened Debian 13 Container Images">
@@ -1256,14 +1256,14 @@ footer{margin-top:2rem;padding-top:1.1rem;border-top:1px solid var(--border);col
   <meta name="twitter:site" content="@dgcosenza">
   <meta name="twitter:title" content="FNX Labs Container Image Catalog - Daniel G. Cosenza">
   <meta name="twitter:description" content="Hardened, daily-rebuilt Debian 13 container images with Cosign OIDC signatures, SLSA Build L3 provenance, SBOMs, and zero fixable CVEs of any severity.">
-  <meta name="twitter:image" content="https://dgcosenza.github.io/og-image.png">
+  <meta name="twitter:image" content="https://catalog.fnxlabs.net.ar/og-image.png">
   <link rel="icon" href="favicon.ico" sizes="32x32">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="canonical" href="https://dgcosenza.github.io/">
+  <link rel="canonical" href="https://catalog.fnxlabs.net.ar/">
   <meta name="theme-color" content="#0b1020" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f6f8fc" media="(prefers-color-scheme: light)">
-  <script type="application/ld+json">{{"@context":"https://schema.org","@type":"DataCatalog","name":"FNX Labs Container Image Catalog","url":"https://dgcosenza.github.io/","description":"Hardened, daily-rebuilt Debian 13 container images with Cosign OIDC signatures, SLSA Build L3 provenance, SBOMs, and zero fixable CVEs.","license":"https://opensource.org/licenses/MIT","creator":{{"@type":"Person","name":"Daniel G. Cosenza","jobTitle":"IT Professional • SysAdmin • SRE • DevSecOps • Containers • Geek • Retro Gamer","url":"https://danielcosenza.com/","affiliation":{{"@type":"Organization","name":"FNX Labs","url":"https://www.fnxlabs.net.ar/"}},"sameAs":["https://danielcosenza.com/","https://www.fnxlabs.net.ar/","https://github.com/dgcosenza","https://hub.docker.com/u/dgcosenza","https://gitlab.com/dgcosenza/containers/container_registry","https://ko-fi.com/dgcosenza","https://www.patreon.com/cw/dgcosenza","https://www.paypal.me/dgcosenza","https://www.youtube.com/@DanielGCosenza","https://x.com/dgcosenza","https://www.reddit.com/user/dgcosenza/","https://www.linkedin.com/in/dgcosenza","https://www.instagram.com/dgcosenza/"]}}}}</script>
+  <script type="application/ld+json">{{"@context":"https://schema.org","@type":"DataCatalog","name":"FNX Labs Container Image Catalog","url":"https://catalog.fnxlabs.net.ar/","description":"Hardened, daily-rebuilt Debian 13 container images with Cosign OIDC signatures, SLSA Build L3 provenance, SBOMs, and zero fixable CVEs.","license":"https://opensource.org/licenses/MIT","creator":{{"@type":"Person","name":"Daniel G. Cosenza","jobTitle":"IT Professional • SysAdmin • SRE • DevSecOps • Containers • Geek • Retro Gamer","url":"https://danielcosenza.com/","affiliation":{{"@type":"Organization","name":"FNX Labs","url":"https://www.fnxlabs.net.ar/"}},"sameAs":["https://danielcosenza.com/","https://www.fnxlabs.net.ar/","https://github.com/dgcosenza","https://hub.docker.com/u/dgcosenza","https://gitlab.com/dgcosenza/containers/container_registry","https://ko-fi.com/dgcosenza","https://www.patreon.com/cw/dgcosenza","https://www.paypal.me/dgcosenza","https://www.youtube.com/@DanielGCosenza","https://x.com/dgcosenza","https://www.reddit.com/user/dgcosenza/","https://www.linkedin.com/in/dgcosenza","https://www.instagram.com/dgcosenza/"]}}}}</script>
   <style>{style_css}</style>
 </head>
 <body>
@@ -1627,7 +1627,7 @@ def _render_og_image_png() -> bytes:
     draw_text("HARDENED DEBIAN 13 - DAILY REBUILDS", 96, 286, 4, text_col)
     draw_text("0 FIXABLE CVES - COSIGN OIDC - SLSA L3 - SBOM", 96, 354, 3, ok)
     draw_text("DOCKER HUB + GHCR + GITLAB CONTAINER REGISTRY", 96, 412, 3, violet)
-    draw_text("DGCOSENZA.GITHUB.IO", 96, 502, 4, muted_col)
+    draw_text("CATALOG.FNXLABS.NET.AR", 96, 502, 4, muted_col)
 
     return _encode_png(w, h, [bytes(r) for r in canvas])
 
@@ -1780,7 +1780,7 @@ def main() -> int:
     page_html = "\n".join(line.rstrip() for line in render_html(catalog).splitlines()) + "\n"
     _atomic_write_text(out_dir / "index.html", page_html)
     _atomic_write_text(out_dir / "404.html", render_404_html())
-    base_url = "https://dgcosenza.github.io/"
+    base_url = "https://catalog.fnxlabs.net.ar/"
     (out_dir / "favicon.svg").write_text(
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Catalog icon">'
         '<rect width="64" height="64" rx="12" fill="#0b1020"/>'

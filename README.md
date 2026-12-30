@@ -1,4 +1,4 @@
-# FNX Labs Container Image Catalog (`dgcosenza.github.io`)
+# FNX Labs Container Image Catalog (`catalog.fnxlabs.net.ar`)
 
 [![Deploy Catalog to GitHub Pages](https://github.com/dgcosenza/dgcosenza.github.io/actions/workflows/pages.yml/badge.svg)](https://github.com/dgcosenza/dgcosenza.github.io/actions/workflows/pages.yml)
 [![OpenSSF Scorecard Workflow](https://github.com/dgcosenza/dgcosenza.github.io/actions/workflows/scorecard.yml/badge.svg)](https://github.com/dgcosenza/dgcosenza.github.io/actions/workflows/scorecard.yml)
@@ -7,20 +7,20 @@
 [![Public Content Check](https://github.com/dgcosenza/dgcosenza.github.io/actions/workflows/public-check.yml/badge.svg)](https://github.com/dgcosenza/dgcosenza.github.io/actions/workflows/public-check.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/dgcosenza/dgcosenza.github.io/badge)](https://scorecard.dev/viewer/?uri=github.com/dgcosenza/dgcosenza.github.io)
 
-[![Live Catalog](https://img.shields.io/endpoint?url=https%3A%2F%2Fdgcosenza.github.io%2Fbadges%2Fcatalog%2Fsummary.json&logo=githubpages&logoColor=white)](https://dgcosenza.github.io/)
-[![Catalog CI](https://img.shields.io/endpoint?url=https%3A%2F%2Fdgcosenza.github.io%2Fbadges%2Fcatalog%2Fci.json&logo=githubactions&logoColor=white)](https://dgcosenza.github.io/)
-[![Trivy + Grype: 0 Fixable CVEs](https://img.shields.io/endpoint?url=https%3A%2F%2Fdgcosenza.github.io%2Fbadges%2Fcatalog%2Fcves.json&logo=trivy&logoColor=white)](https://dgcosenza.github.io/)
-[![Supply Chain: Cosign + SLSA L3](https://img.shields.io/endpoint?url=https%3A%2F%2Fdgcosenza.github.io%2Fbadges%2Fcatalog%2Fsupply-chain.json)](https://dgcosenza.github.io/)
-[![OpenSSF Best Practices](https://img.shields.io/endpoint?url=https%3A%2F%2Fdgcosenza.github.io%2Fbadges%2Fcatalog%2Fbest-practices.json)](https://dgcosenza.github.io/)
-[![Rootless Runtime Posture](https://img.shields.io/endpoint?url=https%3A%2F%2Fdgcosenza.github.io%2Fbadges%2Fcatalog%2Frootless.json&logo=linux&logoColor=white)](https://dgcosenza.github.io/)
-[![Retention Policy](https://img.shields.io/endpoint?url=https%3A%2F%2Fdgcosenza.github.io%2Fbadges%2Fcatalog%2Fretention.json)](https://dgcosenza.github.io/#retention-policy)
-[![SBOM: SPDX + CycloneDX](https://img.shields.io/badge/SBOM-SPDX%20%2B%20CycloneDX-0A7BBB?logo=spdx&logoColor=white)](https://dgcosenza.github.io/)
+[![Live Catalog](https://img.shields.io/endpoint?url=https%3A%2F%2Fcatalog.fnxlabs.net.ar%2Fbadges%2Fcatalog%2Fsummary.json&logo=githubpages&logoColor=white)](https://catalog.fnxlabs.net.ar/)
+[![Catalog CI](https://img.shields.io/endpoint?url=https%3A%2F%2Fcatalog.fnxlabs.net.ar%2Fbadges%2Fcatalog%2Fci.json&logo=githubactions&logoColor=white)](https://catalog.fnxlabs.net.ar/)
+[![Trivy + Grype: 0 Fixable CVEs](https://img.shields.io/endpoint?url=https%3A%2F%2Fcatalog.fnxlabs.net.ar%2Fbadges%2Fcatalog%2Fcves.json&logo=trivy&logoColor=white)](https://catalog.fnxlabs.net.ar/)
+[![Supply Chain: Cosign + SLSA L3](https://img.shields.io/endpoint?url=https%3A%2F%2Fcatalog.fnxlabs.net.ar%2Fbadges%2Fcatalog%2Fsupply-chain.json)](https://catalog.fnxlabs.net.ar/)
+[![OpenSSF Best Practices](https://img.shields.io/endpoint?url=https%3A%2F%2Fcatalog.fnxlabs.net.ar%2Fbadges%2Fcatalog%2Fbest-practices.json)](https://catalog.fnxlabs.net.ar/)
+[![Rootless Runtime Posture](https://img.shields.io/endpoint?url=https%3A%2F%2Fcatalog.fnxlabs.net.ar%2Fbadges%2Fcatalog%2Frootless.json&logo=linux&logoColor=white)](https://catalog.fnxlabs.net.ar/)
+[![Retention Policy](https://img.shields.io/endpoint?url=https%3A%2F%2Fcatalog.fnxlabs.net.ar%2Fbadges%2Fcatalog%2Fretention.json)](https://catalog.fnxlabs.net.ar/#retention-policy)
+[![SBOM: SPDX + CycloneDX](https://img.shields.io/badge/SBOM-SPDX%20%2B%20CycloneDX-0A7BBB?logo=spdx&logoColor=white)](https://catalog.fnxlabs.net.ar/)
 [![GitHub Stars](https://img.shields.io/github/stars/dgcosenza?style=flat&logo=github&label=GitHub%20stars&color=181717)](https://github.com/dgcosenza?tab=repositories&sort=stargazers)
-[![Docker Hub Stars](https://img.shields.io/endpoint?url=https%3A%2F%2Fdgcosenza.github.io%2Fbadges%2Fcatalog%2Fdockerhub-stars.json&logo=docker&logoColor=white)](https://hub.docker.com/u/dgcosenza)
+[![Docker Hub Stars](https://img.shields.io/endpoint?url=https%3A%2F%2Fcatalog.fnxlabs.net.ar%2Fbadges%2Fcatalog%2Fdockerhub-stars.json&logo=docker&logoColor=white)](https://hub.docker.com/u/dgcosenza)
 [![GitLab Stars](https://img.shields.io/gitlab/stars/dgcosenza%2Fcontainers?style=flat&logo=gitlab&logoColor=white&label=GitLab%20stars&color=FC6D26)](https://gitlab.com/dgcosenza/containers)
-[![Docker Hub Pulls](https://img.shields.io/endpoint?url=https%3A%2F%2Fdgcosenza.github.io%2Fbadges%2Fcatalog%2Fdockerhub-pulls.json&logo=docker&logoColor=white)](https://hub.docker.com/u/dgcosenza)
-[![GHCR Pulls](https://img.shields.io/endpoint?url=https%3A%2F%2Fdgcosenza.github.io%2Fbadges%2Fcatalog%2Fghcr-pulls.json&logo=github&logoColor=white)](https://github.com/dgcosenza?tab=packages)
-[![Total Pulls](https://img.shields.io/endpoint?url=https%3A%2F%2Fdgcosenza.github.io%2Fbadges%2Fcatalog%2Fpulls.json)](https://dgcosenza.github.io/)
+[![Docker Hub Pulls](https://img.shields.io/endpoint?url=https%3A%2F%2Fcatalog.fnxlabs.net.ar%2Fbadges%2Fcatalog%2Fdockerhub-pulls.json&logo=docker&logoColor=white)](https://hub.docker.com/u/dgcosenza)
+[![GHCR Pulls](https://img.shields.io/endpoint?url=https%3A%2F%2Fcatalog.fnxlabs.net.ar%2Fbadges%2Fcatalog%2Fghcr-pulls.json&logo=github&logoColor=white)](https://github.com/dgcosenza?tab=packages)
+[![Total Pulls](https://img.shields.io/endpoint?url=https%3A%2F%2Fcatalog.fnxlabs.net.ar%2Fbadges%2Fcatalog%2Fpulls.json)](https://catalog.fnxlabs.net.ar/)
 
 [![Renovate Enabled](https://img.shields.io/badge/renovate-enabled-1A1F6C?logo=renovate&logoColor=white)](https://github.com/dgcosenza/dgcosenza.github.io/blob/main/renovate.json)
 [![Dependabot Enabled](https://img.shields.io/badge/dependabot-enabled-025E8C?logo=dependabot&logoColor=white)](https://github.com/dgcosenza/dgcosenza.github.io/blob/main/.github/dependabot.yml)
@@ -31,14 +31,14 @@
 
 Central status, version, Cosign signature, SLSA Build L3 provenance, OpenSSF Scorecard, OpenSSF Best Practices, and vulnerability catalog for the hardened Debian 13 (`trixie-slim`) container images maintained by **Daniel G. Cosenza from FNX Labs**.
 
-- **Live Catalog:** <https://dgcosenza.github.io/>
-- **Machine-Readable JSON:** <https://dgcosenza.github.io/catalog.json>
-- **Retention & Cleanup Policy:** [`RETENTION.md`](https://github.com/dgcosenza/dgcosenza.github.io/blob/main/RETENTION.md) · <https://dgcosenza.github.io/#retention-policy> · [`retention-policy.json`](https://dgcosenza.github.io/retention-policy.json)
+- **Live Catalog:** <https://catalog.fnxlabs.net.ar/>
+- **Machine-Readable JSON:** <https://catalog.fnxlabs.net.ar/catalog.json>
+- **Retention & Cleanup Policy:** [`RETENTION.md`](https://github.com/dgcosenza/dgcosenza.github.io/blob/main/RETENTION.md) · <https://catalog.fnxlabs.net.ar/#retention-policy> · [`retention-policy.json`](https://catalog.fnxlabs.net.ar/retention-policy.json)
 - **Docker Hub Namespace:** <https://hub.docker.com/u/dgcosenza> (`dgcosenza/<image>`)
 - **GitHub Container Registry (GHCR):** <https://github.com/dgcosenza?tab=packages> (`ghcr.io/dgcosenza/<image>`)
 - **GitLab Container Registry:** <https://gitlab.com/dgcosenza/containers/container_registry> (`registry.gitlab.com/dgcosenza/containers/<image>`)
 - **FNX Labs:** <https://www.fnxlabs.net.ar/>
-- **Commercial SLA, Immutable Mirrors & Custom Images:** <https://dgcosenza.github.io/#commercial> · <https://www.fnxlabs.net.ar/#services> · <mailto:support@fnxlabs.net.ar>
+- **Commercial SLA, Immutable Mirrors & Custom Images:** <https://catalog.fnxlabs.net.ar/#commercial> · <https://www.fnxlabs.net.ar/#services> · <mailto:support@fnxlabs.net.ar>
 - **Custom Hardened Images & Consulting:** <https://www.fnxlabs.net.ar/#contact>
 - **Website:** <https://danielcosenza.com/>
 
