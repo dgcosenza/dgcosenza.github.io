@@ -35,6 +35,27 @@ for fuzzer in $(find "$SRC" -name '*_fuzzer.py'); do
     --paths "$SRC/catalog/fuzz" \
     --hidden-import atheris \
     --hidden-import loader \
+    --hidden-import argparse \
+    --hidden-import base64 \
+    --hidden-import collections \
+    --hidden-import concurrent.futures \
+    --hidden-import dataclasses \
+    --hidden-import datetime \
+    --hidden-import hashlib \
+    --hidden-import html \
+    --hidden-import json \
+    --hidden-import pathlib \
+    --hidden-import re \
+    --hidden-import struct \
+    --hidden-import tempfile \
+    --hidden-import time \
+    --hidden-import typing \
+    --hidden-import unittest.mock \
+    --hidden-import urllib.error \
+    --hidden-import urllib.parse \
+    --hidden-import urllib.request \
+    --hidden-import zlib \
+    --collect-submodules urllib \
     "${DATA_ARGS[@]}" \
     "$fuzzer"
 
