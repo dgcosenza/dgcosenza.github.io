@@ -230,11 +230,7 @@ class CatalogParserTests(unittest.TestCase):
         )
         self.assertEqual(build_catalog.sanitize_text("Loading..."), "Loading")
 
-    def test_csp_hashes_match_inline_assets(self) -> None:
-        import base64
-        import hashlib
-        import re
-
+    def test_csp_and_external_assets(self) -> None:
         catalog = {
             "owner": "dgcosenza",
             "generated_at_utc": "2026-12-01T00:00:00Z",
@@ -256,42 +252,76 @@ class CatalogParserTests(unittest.TestCase):
         class _InlineBlockParser(HTMLParser):
             def __init__(self):
                 super().__init__()
-                self._current = None
-                self.blocks = {}
+                self.inline_styles = 0
+                self.inline_exec_scripts = 0
+                self.external_scripts = []
+                self.stylesheets = []
 
             def handle_starttag(self, tag, attrs):
-                if ((tag == "style") or (tag == "script" and not attrs)) and tag not in self.blocks:
-                    self._current = tag
-                    self.blocks[tag] = []
-
-            def handle_endtag(self, tag):
-                if tag == self._current:
-                    self._current = None
-
-            def handle_data(self, data):
-                if self._current is not None:
-                    self.blocks[self._current].append(data)
+                attr_map = dict(attrs)
+                if tag == "style":
+                    self.inline_styles += 1
+                elif tag == "script":
+                    if "src" in attr_map:
+                        self.external_scripts.append(attr_map["src"])
+                    elif attr_map.get("type") != "application/ld+json":
+                        self.inline_exec_scripts += 1
+                elif tag == "link" and attr_map.get("rel") == "stylesheet":
+                    self.stylesheets.append(attr_map.get("href", ""))
 
         parser = _InlineBlockParser()
         parser.feed(rendered)
-        self.assertIn("style", parser.blocks)
-        self.assertIn("script", parser.blocks)
-        style_body = "".join(parser.blocks["style"])
-        script_body = "".join(parser.blocks["script"])
-        sh = base64.b64encode(hashlib.sha256(style_body.encode("utf-8")).digest()).decode("ascii")
-        jh = base64.b64encode(hashlib.sha256(script_body.encode("utf-8")).digest()).decode("ascii")
-        self.assertIn(f"style-src 'sha256-{sh}'", rendered)
-        self.assertIn(f"script-src 'sha256-{jh}'", rendered)
-        self.assertIn(".lead a,.links a,footer a{text-decoration:underline;text-underline-offset:2px}", style_body)
-        self.assertIn("color-scheme:dark", style_body)
-        self.assertIn("fnx-theme", script_body)
+        self.assertEqual(parser.inline_styles, 0)
+        self.assertEqual(parser.inline_exec_scripts, 0)
+        self.assertIn("script-src 'self'", rendered)
+        self.assertIn("style-src 'self'", rendered)
+        self.assertNotIn("'unsafe-inline'", rendered)
+        self.assertEqual(
+            parser.stylesheets,
+            [f"/catalog.css?v={build_catalog._asset_ver(build_catalog.CATALOG_CSS)}"],
+        )
+        self.assertEqual(
+            parser.external_scripts,
+            [
+                f"/theme-init.js?v={build_catalog._asset_ver(build_catalog.THEME_INIT_JS)}",
+                f"/catalog.js?v={build_catalog._asset_ver(build_catalog.CATALOG_JS)}",
+            ],
+        )
+        self.assertIn(".lead a,.links a,footer a{text-decoration:underline;text-underline-offset:2px}", build_catalog.CATALOG_CSS)
+        self.assertIn("color-scheme:dark", build_catalog.CATALOG_CSS)
+        self.assertIn("fnx-theme", build_catalog.THEME_INIT_JS)
+        self.assertIn("fnx-theme", build_catalog.CATALOG_JS)
+
         rendered_404 = build_catalog.render_404_html()
         p404 = _InlineBlockParser()
         p404.feed(rendered_404)
-        self.assertIn("style", p404.blocks)
-        sh404 = base64.b64encode(hashlib.sha256("".join(p404.blocks["style"]).encode("utf-8")).digest()).decode("ascii")
-        self.assertIn(f"style-src 'sha256-{sh404}'", rendered_404)
+        self.assertEqual(p404.inline_styles, 0)
+        self.assertEqual(p404.inline_exec_scripts, 0)
+        self.assertIn("script-src 'self'", rendered_404)
+        self.assertIn("style-src 'self'", rendered_404)
         self.assertIn('name="color-scheme" content="dark light"', rendered_404)
+        self.assertEqual(
+            p404.stylesheets,
+            [f"/404.css?v={build_catalog._asset_ver(build_catalog.NOT_FOUND_CSS)}"],
+        )
+        self.assertEqual(
+            p404.external_scripts,
+            [f"/theme-init.js?v={build_catalog._asset_ver(build_catalog.THEME_INIT_JS)}"],
+        )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out = pathlib.Path(tmp)
+            build_catalog.write_static_assets(out)
+            self.assertEqual((out / "catalog.css").read_text(encoding="utf-8"), build_catalog.CATALOG_CSS + "\n")
+            self.assertEqual((out / "404.css").read_text(encoding="utf-8"), build_catalog.NOT_FOUND_CSS + "\n")
+            self.assertEqual((out / "theme-init.js").read_text(encoding="utf-8"), build_catalog.THEME_INIT_JS + "\n")
+            self.assertEqual((out / "catalog.js").read_text(encoding="utf-8"), build_catalog.CATALOG_JS + "\n")
+            for name in ("catalog.css", "404.css", "theme-init.js", "catalog.js"):
+                txt = (out / name).read_text(encoding="utf-8")
+                self.assertNotIn("\u2014", txt)
+                self.assertNotIn("\u2026", txt)
+                self.assertNotIn("...", txt)
+
         self.assertTrue(build_catalog._render_favicon_ico().startswith(b"\x00\x00\x01\x00"))
         self.assertTrue(build_catalog._render_og_image_png().startswith(b"\x89PNG\r\n\x1a\n"))
 
