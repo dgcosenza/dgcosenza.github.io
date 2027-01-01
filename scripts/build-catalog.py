@@ -1629,11 +1629,15 @@ CATALOG_JS = (
     'copyTimers.set(cBtn,window.setTimeout(function(){'
     'cBtn.textContent=DICT[activeLang].btnCopy;cBtn.classList.remove("copied");copyTimers.delete(cBtn)},1600))};'
     'if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done).catch(function(){})}'
+    'function rowHay(tr){if(tr._hay)return tr._hay;let s=(tr.dataset.name||"")+" "+(tr.dataset.cat||"")+" "+(tr.dataset.desc||"");'
+    'tr.querySelectorAll(".biling-text").forEach(function(el){s+=" "+(el.getAttribute("data-en")||"")+" "+(el.getAttribute("data-es")||"")});'
+    'tr.querySelectorAll(".comp-list code").forEach(function(el){s+=" "+(el.textContent||"")});'
+    'const ck="cat_"+(tr.dataset.cat||"");if(hasKey(DICT.en,ck))s+=" "+DICT.en[ck];if(hasKey(DICT.es,ck))s+=" "+DICT.es[ck];'
+    'return(tr._hay=s.toLowerCase())}'
     'function apply(){if(!q||!tbody)return;const term=(q.value||"").trim().toLowerCase(),catVal=catSel?catSel.value:"all",list=getRows();let shown=0;'
     'for(let i=0;i<list.length;i++){const tr=list[i],detBtn=tr.querySelector(".btn-verify"),'
     'det=detBtn?document.getElementById(detBtn.dataset.target):null;let ok=true;'
-    'const hay=tr.dataset.search||((tr.dataset.name||"")+" "+(tr.dataset.desc||""));'
-    'if(term&&!hay.includes(term))ok=false;'
+    'if(term&&!rowHay(tr).includes(term))ok=false;'
     'if(catVal!=="all"&&tr.dataset.cat!==catVal)ok=false;'
     'if(activeFilter==="passing"&&tr.dataset.ci!=="success")ok=false;'
     'if(activeFilter==="signed"&&tr.dataset.signed!=="1")ok=false;'
@@ -1788,7 +1792,6 @@ def render_html(catalog: dict[str, Any]) -> str:
             cat_pill_html = f'<span class="pill cat-pill" data-i18n="cat_{html.escape(cat_slug)}">{html.escape(cat_en or CATALOG_I18N["en"][f"cat_{cat_slug}"])}</span>'
         raw_comps = _as_mapping(item.get("components")) or _as_mapping(fallback_meta.get("components"))
         comp_html = ""
-        comp_search_parts: list[str] = []
         hub_imgs_for_comp = item.get("hub_images") or []
         if len(hub_imgs_for_comp) > 1 and raw_comps:
             comp_lis: list[str] = []
@@ -1797,7 +1800,6 @@ def render_html(catalog: dict[str, Any]) -> str:
                 cen = sanitize_text(cdata.get("purpose_en"))
                 ces = sanitize_text(cdata.get("purpose_es")) or cen
                 if cen:
-                    comp_search_parts.extend([h, cen, ces])
                     comp_lis.append(
                         f'<li><code>{html.escape(h)}</code>: '
                         f'<span class="biling-text" data-en="{html.escape(cen)}" data-es="{html.escape(ces)}">{html.escape(cen)}</span></li>'
@@ -1810,21 +1812,6 @@ def render_html(catalog: dict[str, Any]) -> str:
                     f'<ul class="comp-list">{"".join(comp_lis)}</ul>'
                     f'</details>'
                 )
-        search_blob = " ".join(
-            p for p in [
-                item["name"],
-                " ".join(hub_imgs_for_comp),
-                cat_slug,
-                cat_en,
-                cat_es,
-                purpose_en,
-                purpose_es,
-                raw_desc,
-                " ".join(comp_search_parts),
-            ]
-            if p
-        ).lower()
-        search_blob_esc = html.escape(search_blob)
         repo_url = html.escape(_safe_https_url(item.get("repo_url"), f"https://github.com/{catalog['owner']}/{item['repo_name']}"))
         hub_url = html.escape(_safe_https_url(item.get("hub_url"), f"https://hub.docker.com/u/{catalog['owner']}"))
         ghcr_url = html.escape(_safe_https_url(item.get("ghcr_url"), f"https://github.com/{catalog['owner']}?tab=packages"))
@@ -2037,7 +2024,7 @@ def render_html(catalog: dict[str, Any]) -> str:
 
         rows_html.append(
             f'<tr class="img-row" data-name="{name_esc.lower()}" data-desc="{desc_esc.lower()}" '
-            f'data-cat="{html.escape(cat_slug)}" data-search="{search_blob_esc}" '
+            f'data-cat="{html.escape(cat_slug)}" '
             f'data-ci="{html.escape(ci)}" data-signed="{"1" if item["signed"] else "0"}" '
             f'data-multi="{"1" if multi else "0"}" data-zero="{"1" if zero_fix else "0"}" '
             f'data-oss="{"1" if is_oss else "0"}" data-runtime="{html.escape(rt_mode)}">'
