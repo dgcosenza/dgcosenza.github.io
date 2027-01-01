@@ -154,6 +154,11 @@ class CatalogParserTests(unittest.TestCase):
         self.assertIn("https://gitlab.com/dgcosenza/containers/container_registry/13089866", rendered)
         self.assertIn("https://gitlab.com/dgcosenza/containers/container_registry/13089862", rendered)
         self.assertIn("Hub + GHCR + GitLab", rendered)
+        self.assertIn("Includes 3 images (view what each does)", rendered)
+        self.assertIn("ac-wotlk-worldserver", rendered)
+        self.assertIn('id="cat-filter"', rendered)
+        self.assertIn('data-cat="gaming-retro"', rendered)
+        self.assertIn('role="region"', rendered)
         self.assertIn("Repositories (3 Container Images)", rendered)
         self.assertIn("btn-copy", rendered)
         self.assertIn("Showing 1 of 1 repositories", rendered)
@@ -607,6 +612,36 @@ class CatalogParserTests(unittest.TestCase):
         self.assertIn("history.replaceState", build_catalog.CATALOG_JS)
         self.assertIn("fnx_lang", build_catalog.THEME_INIT_JS)
 
+    def test_image_catalog_metadata_completeness_and_limits(self) -> None:
+        meta = build_catalog.load_image_metadata()
+        cats = meta.get("categories") or {}
+        imgs = meta.get("images") or {}
+        self.assertGreaterEqual(len(cats), 9)
+        self.assertGreaterEqual(len(imgs), 80)
+        for cat_key, cat_val in cats.items():
+            self.assertIn(f"cat_{cat_key}", build_catalog.CATALOG_I18N["en"])
+            self.assertIn(f"cat_{cat_key}", build_catalog.CATALOG_I18N["es"])
+            self.assertTrue(cat_val.get("en") and cat_val.get("es"))
+        for slug, entry in imgs.items():
+            self.assertIn(entry.get("category"), cats, f"invalid category for {slug}")
+            for field in ("purpose_en", "purpose_es", "github_description", "dockerhub_short"):
+                val = str(entry.get(field) or "").strip()
+                self.assertTrue(val, f"{slug} missing {field}")
+                for bad in ("\u2014", "\u2015", "&mdash;", "\u2026", "&hellip;", "..."):
+                    self.assertNotIn(bad, val, f"forbidden {bad!r} in {slug}.{field}")
+            dh = str(entry["dockerhub_short"])
+            self.assertLessEqual(len(dh), 100, f"{slug} dockerhub_short > 100 chars")
+            self.assertLessEqual(len(dh.encode("utf-8")), 100, f"{slug} dockerhub_short > 100 bytes")
+            for comp_name, cdata in (entry.get("components") or {}).items():
+                for cfield in ("purpose_en", "purpose_es", "dockerhub_short"):
+                    cval = str(cdata.get(cfield) or "").strip()
+                    self.assertTrue(cval, f"{slug}.{comp_name} missing {cfield}")
+                    for bad in ("\u2014", "\u2015", "&mdash;", "\u2026", "&hellip;", "..."):
+                        self.assertNotIn(bad, cval, f"forbidden {bad!r} in {slug}.{comp_name}.{cfield}")
+                cdh = str(cdata["dockerhub_short"])
+                self.assertLessEqual(len(cdh), 100, f"{slug}.{comp_name} dockerhub_short > 100 chars")
+                self.assertLessEqual(len(cdh.encode("utf-8")), 100, f"{slug}.{comp_name} dockerhub_short > 100 bytes")
+
 
 class VerifyCatalogGateTests(unittest.TestCase):
     def _sample_catalog(self, **overrides):
@@ -623,6 +658,9 @@ class VerifyCatalogGateTests(unittest.TestCase):
             "gitlab_digest": "registry.gitlab.com/dgcosenza/containers/example@sha256:1234",
             "runtime_mode": "rootless",
             "runtime_user": "1000:1000",
+            "category": "devops",
+            "purpose_en": "Example hardened container image for unit testing.",
+            "purpose_es": "Imagen de contenedor endurecida de ejemplo para pruebas unitarias.",
         }
         img.update(overrides)
         return {

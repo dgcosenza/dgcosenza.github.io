@@ -57,6 +57,10 @@ def verify_site(site: pathlib.Path, min_images: int = MIN_IMAGES) -> list[str]:
             errors.append(f"{name}: missing gitlab_digest")
         if img.get("runtime_mode") not in ("rootless", "drops-privileges", "root"):
             errors.append(f"{name}: invalid or missing runtime_mode {img.get('runtime_mode')!r}")
+        if not str(img.get("purpose_en") or "").strip():
+            errors.append(f"{name}: missing purpose_en")
+        if not str(img.get("purpose_es") or "").strip():
+            errors.append(f"{name}: missing purpose_es")
         if (site / "badges").is_dir() and not (site / "badges" / name / "rootless.json").is_file():
             errors.append(f"{name}: missing badges/{name}/rootless.json")
 

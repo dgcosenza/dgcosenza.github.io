@@ -30,6 +30,19 @@ GITLAB_PROJECT_API = "https://gitlab.com/api/v4/projects/{owner}%2Fcontainers"
 DOCKERHUB_REPOS_API = "https://hub.docker.com/v2/repositories/{owner}/?page_size=100"
 PREVIOUS_CATALOG_URL = "https://catalog.fnxlabs.net.ar/catalog.json"
 RETENTION_POLICY_PATH = pathlib.Path(__file__).resolve().parents[1] / "retention-policy.json"
+IMAGE_METADATA_PATH = pathlib.Path(__file__).resolve().parents[1] / "image-catalog-metadata.json"
+IMAGE_METADATA: dict[str, Any] = {}
+
+
+def load_image_metadata() -> dict[str, Any]:
+    if IMAGE_METADATA_PATH.is_file():
+        try:
+            data = json.loads(IMAGE_METADATA_PATH.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                return data
+        except Exception:
+            pass
+    return {"categories": {}, "images": {}}
 DEFAULT_RETENTION_POLICY: dict[str, Any] = {
     "policy_version": "1.0",
     "effective_date": "2026-12-19",
@@ -876,11 +889,37 @@ def fetch_repo_record(owner: str, repo: dict[str, Any], token: str | None) -> di
         )
     total_pulls = dockerhub_pulls + ghcr_pulls
 
+    meta_root = IMAGE_METADATA or load_image_metadata()
+    meta_cats = _as_mapping(meta_root.get("categories"))
+    meta_entry = _as_mapping(_as_mapping(meta_root.get("images")).get(slug))
+    cat_slug = sanitize_text(meta_entry.get("category"))
+    cat_info = _as_mapping(meta_cats.get(cat_slug))
+    cat_en = sanitize_text(cat_info.get("en"))
+    cat_es = sanitize_text(cat_info.get("es"))
+    purpose_en = sanitize_text(meta_entry.get("purpose_en")) or sanitize_text(repo.get("description"))
+    purpose_es = sanitize_text(meta_entry.get("purpose_es")) or purpose_en
+    raw_comps = _as_mapping(meta_entry.get("components"))
+    components: dict[str, dict[str, str]] = {}
+    if raw_comps:
+        for h in hub_images:
+            cdata = _as_mapping(raw_comps.get(h))
+            if cdata:
+                components[h] = {
+                    "purpose_en": sanitize_text(cdata.get("purpose_en")),
+                    "purpose_es": sanitize_text(cdata.get("purpose_es")),
+                }
+
     return {
         "name": slug,
         "repo_name": name,
         "repo_url": repo["html_url"],
         "description": sanitize_text(repo.get("description")),
+        "category": cat_slug,
+        "category_en": cat_en,
+        "category_es": cat_es,
+        "purpose_en": purpose_en,
+        "purpose_es": purpose_es,
+        "components": components,
         "github_stars": github_stars,
         "dockerhub_stars": dockerhub_stars,
         "dockerhub_pulls": dockerhub_pulls,
@@ -933,14 +972,14 @@ def fetch_repo_record(owner: str, repo: dict[str, Any], token: str | None) -> di
 
 
 CATALOG_CSS = """
-:root{color-scheme:dark;--bg:#0b1020;--surface:#121a2f;--surface-2:#18233f;--border:#253457;--text:#e6edf7;--muted:#93a4c3;--accent:#60a5fa;--ok-bg:rgba(34,197,94,.14);--ok-fg:#4ade80;--warn-bg:rgba(250,204,21,.14);--warn-fg:#facc15;--fail-bg:rgba(248,113,113,.16);--fail-fg:#f87171;--info-bg:rgba(96,165,250,.14);--info-fg:#93c5fd;--acc-bg:rgba(167,139,250,.16);--acc-fg:#c4b5fd;--muted-bg:rgba(148,163,184,.14)}
-@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){color-scheme:light;--bg:#f6f8fc;--surface:#fff;--surface-2:#f1f5fb;--border:#d9e2ef;--text:#0f172a;--muted:#475569;--accent:#1d4ed8;--ok-bg:#dcfce7;--ok-fg:#166534;--warn-bg:#fef9c3;--warn-fg:#854d0e;--fail-bg:#fee2e2;--fail-fg:#991b1b;--info-bg:#dbeafe;--info-fg:#1e40af;--acc-bg:#ede9fe;--acc-fg:#5b21b6;--muted-bg:#e2e8f0}}
-:root[data-theme="light"]{color-scheme:light;--bg:#f6f8fc;--surface:#fff;--surface-2:#f1f5fb;--border:#d9e2ef;--text:#0f172a;--muted:#475569;--accent:#1d4ed8;--ok-bg:#dcfce7;--ok-fg:#166534;--warn-bg:#fef9c3;--warn-fg:#854d0e;--fail-bg:#fee2e2;--fail-fg:#991b1b;--info-bg:#dbeafe;--info-fg:#1e40af;--acc-bg:#ede9fe;--acc-fg:#5b21b6;--muted-bg:#e2e8f0}
+:root{color-scheme:dark;--bg:#0b1020;--surface:#121a2f;--surface-2:#18233f;--border:#253457;--text:#e6edf7;--desc-fg:#cbd5e1;--muted:#93a4c3;--accent:#60a5fa;--ok-bg:rgba(34,197,94,.14);--ok-fg:#4ade80;--warn-bg:rgba(250,204,21,.14);--warn-fg:#facc15;--fail-bg:rgba(248,113,113,.16);--fail-fg:#f87171;--info-bg:rgba(96,165,250,.14);--info-fg:#93c5fd;--acc-bg:rgba(167,139,250,.16);--acc-fg:#c4b5fd;--muted-bg:rgba(148,163,184,.14)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){color-scheme:light;--bg:#f6f8fc;--surface:#fff;--surface-2:#f1f5fb;--border:#d9e2ef;--text:#0f172a;--desc-fg:#334155;--muted:#475569;--accent:#1d4ed8;--ok-bg:#dcfce7;--ok-fg:#166534;--warn-bg:#fef9c3;--warn-fg:#854d0e;--fail-bg:#fee2e2;--fail-fg:#991b1b;--info-bg:#dbeafe;--info-fg:#1e40af;--acc-bg:#ede9fe;--acc-fg:#5b21b6;--muted-bg:#e2e8f0}}
+:root[data-theme="light"]{color-scheme:light;--bg:#f6f8fc;--surface:#fff;--surface-2:#f1f5fb;--border:#d9e2ef;--text:#0f172a;--desc-fg:#334155;--muted:#475569;--accent:#1d4ed8;--ok-bg:#dcfce7;--ok-fg:#166534;--warn-bg:#fef9c3;--warn-fg:#854d0e;--fail-bg:#fee2e2;--fail-fg:#991b1b;--info-bg:#dbeafe;--info-fg:#1e40af;--acc-bg:#ede9fe;--acc-fg:#5b21b6;--muted-bg:#e2e8f0}
 *{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
 a{color:var(--accent);text-decoration:none}
 a:hover{text-decoration:underline}
-a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,.table-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .skip-link{position:absolute;left:-9999px;top:0;background:#1d4ed8;color:#fff;padding:.5rem .9rem;border-radius:0 0 8px 0;font-weight:600;z-index:100}
 .skip-link:focus{left:0}
 .wrap{max-width:1380px;margin:0 auto;padding:2rem 1.25rem 3rem}
@@ -966,7 +1005,8 @@ h1{margin:0 0 .4rem;font-size:1.85rem;letter-spacing:-.02em}
 .kpi-num{font-size:1.6rem;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
 .kpi-lbl{font-size:.82rem;color:var(--muted);margin-top:.15rem;text-wrap:balance}
 .toolbar{display:flex;flex-wrap:wrap;gap:.65rem;align-items:center;margin-bottom:1rem}
-.search{flex:1 1 260px;padding:.55rem .85rem;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:.95rem}
+.search{flex:1 1 240px;padding:.55rem .85rem;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:.95rem}
+.cat-select{flex:0 1 220px;min-height:38px;padding:.45rem .75rem;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:inherit;font-size:.86rem;cursor:pointer}
 .chip{padding:.45rem .8rem;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:.84rem;cursor:pointer}
 .chip.active{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
 .table-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow-x:auto;contain:layout style}
@@ -974,10 +1014,18 @@ table{width:100%;border-collapse:collapse;font-size:.85rem}
 th,td{padding:.65rem .42rem;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
 th{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:var(--surface-2);white-space:nowrap}
 tr:last-child td{border-bottom:none}
-.img-row:nth-of-type(n+8){content-visibility:auto;contain-intrinsic-size:auto 96px}
-.img-title{display:flex;align-items:center;gap:.5rem;font-weight:600;font-size:.98rem;white-space:nowrap}
-.desc{color:var(--muted);font-size:.8rem;margin-top:.2rem;max-width:38ch}
-.links{font-size:.78rem;color:var(--muted);margin-top:.25rem;max-width:44ch}
+.img-row:nth-of-type(n+8){content-visibility:auto;contain-intrinsic-size:auto 112px}
+.img-title{display:flex;flex-wrap:wrap;align-items:center;gap:.38rem .5rem;font-weight:600;font-size:.98rem}
+.cat-pill{background:var(--surface-2);color:var(--muted);border:1px solid var(--border);font-weight:500}
+.desc{color:var(--desc-fg);font-size:.82rem;line-height:1.45;margin-top:.26rem;max-width:48ch;text-wrap:pretty}
+.comp-details{margin-top:.32rem;max-width:48ch;font-size:.77rem;color:var(--muted)}
+.comp-details summary{cursor:pointer;color:var(--accent);font-weight:600;list-style-position:outside;padding:.1rem 0}
+.comp-details summary:hover{text-decoration:underline}
+.comp-list{margin:.3rem 0 .1rem;padding-left:1.1rem;color:var(--desc-fg);line-height:1.42}
+.comp-list li{margin-bottom:.22rem}
+.comp-list li:last-child{margin-bottom:0}
+.comp-list code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.76rem;color:var(--text);background:var(--surface-2);border:1px solid var(--border);border-radius:4px;padding:.02rem .28rem;white-space:nowrap}
+.links{font-size:.78rem;color:var(--muted);margin-top:.28rem;max-width:48ch}
 p code,li code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em;color:var(--text);background:var(--surface-2);border:1px solid var(--border);border-radius:4px;padding:.05rem .3rem;white-space:nowrap}
 a code{color:var(--accent)}
 .policy-item code,.tier-card code{background:var(--bg)}
@@ -1054,7 +1102,7 @@ footer{margin-top:2rem;padding-top:1.1rem;border-top:1px solid var(--border);col
 .back-to-top.is-visible{opacity:1;visibility:visible;pointer-events:auto}
 .back-to-top:hover{background:var(--surface);border-color:var(--accent);color:var(--text);text-decoration:none;transform:translateY(-2px)}
 @media (max-width:1220px){.commercial-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:720px){.wrap{padding:1.25rem .85rem 2.25rem}.header-controls{margin-left:0}.lang-btn{min-width:34px;min-height:34px}.eco-link{min-height:36px}.eco-theme-btn{margin-left:0}h1{font-size:1.5rem}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}.kpi:last-child:nth-child(odd){grid-column:1/-1}.search{flex:1 1 100%}.chip{min-height:36px}.result-count{width:100%;margin-left:0}.policy-card,.commercial-card{padding:1rem}.policy-grid,.commercial-grid,.pay-bar{grid-template-columns:1fr}.pay-block+.pay-block{border-left:none;border-top:1px solid var(--border);padding-left:0;padding-top:.85rem}.btn-cta,.btn-cta-secondary{min-height:42px}.pay-cta{width:100%}.pay-addr-row{flex-wrap:wrap}.pay-addr{flex:1 1 100%}.btn-copy-addr{min-height:38px}}
+@media (max-width:720px){.wrap{padding:1.25rem .85rem 2.25rem}.header-controls{margin-left:0}.lang-btn{min-width:34px;min-height:34px}.eco-link{min-height:36px}.eco-theme-btn{margin-left:0}h1{font-size:1.5rem}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}.kpi:last-child:nth-child(odd){grid-column:1/-1}.search,.cat-select{flex:1 1 100%}.chip{min-height:36px}.result-count{width:100%;margin-left:0}.policy-card,.commercial-card{padding:1rem}.policy-grid,.commercial-grid,.pay-bar{grid-template-columns:1fr}.pay-block+.pay-block{border-left:none;border-top:1px solid var(--border);padding-left:0;padding-top:.85rem}.btn-cta,.btn-cta-secondary{min-height:42px}.pay-cta{width:100%}.pay-addr-row{flex-wrap:wrap}.pay-addr{flex:1 1 100%}.btn-copy-addr{min-height:38px}}
 @media (pointer:coarse){.lang-btn{min-width:36px;min-height:36px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 """.strip()
@@ -1138,9 +1186,22 @@ CATALOG_I18N: dict[str, dict[str, str]] = {
         "kpiRootless": "Native Rootless (+{0} drop privs)",
         "kpiPulls": "Pulls (Hub {0} \u00b7 GHCR {1})",
         "kpiStars": "\u2605 {0} Stars (GH {1} \u00b7 Hub {2} \u00b7 GL {3})",
-        "searchPlaceholder": "Filter images by name or description",
+        "searchPlaceholder": "Filter by name, purpose, or keyword",
         "searchTitle": "Press / to focus",
         "searchAria": "Filter images",
+        "catFilterAria": "Filter by category",
+        "catAll": "All categories",
+        "cat_web-proxy": "Web & Reverse Proxy",
+        "cat_databases": "Databases & Caches",
+        "cat_networking": "Networking, DNS & VPN",
+        "cat_monitoring": "Observability & Alerts",
+        "cat_devops": "DevOps, Git & Tooling",
+        "cat_cloud-files": "Cloud, Docs & Files",
+        "cat_media-home": "Media & Smart Home",
+        "cat_desktop-vm": "Web Desktops, Remote & VMs",
+        "cat_gaming-retro": "Gaming & Retro",
+        "compSummary": "Includes {0} images (view what each does)",
+        "tableRegionAria": "Container image catalog table",
         "chipAll": "All",
         "chipPassing": "Passing CI",
         "chipSigned": "Signed",
@@ -1346,9 +1407,22 @@ CATALOG_I18N: dict[str, dict[str, str]] = {
         "kpiRootless": "Rootless Nativas (+{0} reducen privs.)",
         "kpiPulls": "Descargas (Hub {0} \u00b7 GHCR {1})",
         "kpiStars": "\u2605 {0} Estrellas (GH {1} \u00b7 Hub {2} \u00b7 GL {3})",
-        "searchPlaceholder": "Filtrar im\u00e1genes por nombre o descripci\u00f3n",
+        "searchPlaceholder": "Filtrar por nombre, prop\u00f3sito o palabra clave",
         "searchTitle": "Presiona / para enfocar",
         "searchAria": "Filtrar im\u00e1genes",
+        "catFilterAria": "Filtrar por categor\u00eda",
+        "catAll": "Todas las categor\u00edas",
+        "cat_web-proxy": "Web y Proxy Inverso",
+        "cat_databases": "Bases de Datos y Cach\u00e9",
+        "cat_networking": "Redes, DNS y VPN",
+        "cat_monitoring": "Observabilidad y Alertas",
+        "cat_devops": "DevOps, Git y Herramientas",
+        "cat_cloud-files": "Nube, Docs y Archivos",
+        "cat_media-home": "Multimedia y Dom\u00f3tica",
+        "cat_desktop-vm": "Escritorios Web, Remoto y VMs",
+        "cat_gaming-retro": "Gaming y Retro",
+        "compSummary": "Incluye {0} im\u00e1genes (ver funci\u00f3n de cada una)",
+        "tableRegionAria": "Tabla del cat\u00e1logo de im\u00e1genes de contenedores",
         "chipAll": "Todos",
         "chipPassing": "CI Exitoso",
         "chipSigned": "Firmadas",
@@ -1545,7 +1619,7 @@ CATALOG_JS = (
     'document.addEventListener("visibilitychange",function(){if(document.visibilityState!=="visible")return;'
     'const s=rdSv();if(s&&s!==root.dataset.theme)apTh(s,false)});'
     'if(mq.addEventListener){mq.addEventListener("change",function(){if(!rdSv()){delete root.dataset.theme;syncBtn(curTh())}})}'
-    'let activeFilter="all";const q=document.getElementById("q"),countEl=document.getElementById("result-count"),'
+    'let activeFilter="all";const q=document.getElementById("q"),catSel=document.getElementById("cat-filter"),countEl=document.getElementById("result-count"),'
     'toolbar=document.querySelector(".toolbar"),tbody=document.getElementById("rows"),'
     'emptyRow=document.getElementById("empty-row");let rows=null;'
     'function getRows(){return rows||(rows=tbody?tbody.querySelectorAll("tr.img-row"):[])}'
@@ -1555,10 +1629,12 @@ CATALOG_JS = (
     'copyTimers.set(cBtn,window.setTimeout(function(){'
     'cBtn.textContent=DICT[activeLang].btnCopy;cBtn.classList.remove("copied");copyTimers.delete(cBtn)},1600))};'
     'if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done).catch(function(){})}'
-    'function apply(){if(!q||!tbody)return;const term=(q.value||"").trim().toLowerCase(),list=getRows();let shown=0;'
+    'function apply(){if(!q||!tbody)return;const term=(q.value||"").trim().toLowerCase(),catVal=catSel?catSel.value:"all",list=getRows();let shown=0;'
     'for(let i=0;i<list.length;i++){const tr=list[i],detBtn=tr.querySelector(".btn-verify"),'
     'det=detBtn?document.getElementById(detBtn.dataset.target):null;let ok=true;'
-    'if(term&&!(tr.dataset.name.includes(term)||tr.dataset.desc.includes(term)))ok=false;'
+    'const hay=tr.dataset.search||((tr.dataset.name||"")+" "+(tr.dataset.desc||""));'
+    'if(term&&!hay.includes(term))ok=false;'
+    'if(catVal!=="all"&&tr.dataset.cat!==catVal)ok=false;'
     'if(activeFilter==="passing"&&tr.dataset.ci!=="success")ok=false;'
     'if(activeFilter==="signed"&&tr.dataset.signed!=="1")ok=false;'
     'if(activeFilter==="multi"&&tr.dataset.multi!=="1")ok=false;'
@@ -1590,6 +1666,7 @@ CATALOG_JS = (
     'document.querySelectorAll("[data-i18n-title-tpl]").forEach(function(el){const k=el.getAttribute("data-i18n-title-tpl");if(hasKey(t,k))el.setAttribute("title",fmt(t[k],getVals(el,k,code)))});'
     'document.querySelectorAll("[data-i18n-aria-label]").forEach(function(el){const k=el.getAttribute("data-i18n-aria-label");if(hasKey(t,k))el.setAttribute("aria-label",t[k])});'
     'document.querySelectorAll("[data-i18n-aria-tpl]").forEach(function(el){const k=el.getAttribute("data-i18n-aria-tpl");if(hasKey(t,k))el.setAttribute("aria-label",fmt(t[k],getVals(el,k,code)))});'
+    'document.querySelectorAll(".biling-text").forEach(function(el){const v=el.getAttribute("data-"+code);if(v)el.textContent=v});'
     'document.querySelectorAll(".btn-copy").forEach(function(btn){const prev=copyTimers.get(btn);if(prev){window.clearTimeout(prev);copyTimers.delete(btn)}btn.classList.remove("copied");btn.textContent=t.btnCopy});'
     'syncLangBtns(code);syncBtn(root.dataset.theme||curTh());if(q&&tbody)apply();'
     'if(persist){try{localStorage.setItem(LK,code)}catch(_e){}}}'
@@ -1604,7 +1681,7 @@ CATALOG_JS = (
     'try{const nextUrl=new URL(window.location.href);if(target!==DEFAULT_LANG)nextUrl.searchParams.set("lang",target);'
     'else nextUrl.searchParams.delete("lang");window.history.replaceState({},"",nextUrl.toString())}catch(_e){}}})});'
     'window.addEventListener("storage",function(ev){if(ev.key===LK&&(ev.newValue==="en"||ev.newValue==="es")&&ev.newValue!==activeLang){applyLanguage(ev.newValue,false)}});'
-    'if(q&&toolbar&&tbody){q.addEventListener("input",apply);'
+    'if(q&&toolbar&&tbody){q.addEventListener("input",apply);if(catSel)catSel.addEventListener("change",apply);'
     'document.addEventListener("keydown",function(ev){if(ev.key==="/"&&document.activeElement!==q&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey){'
     'const tag=(document.activeElement&&document.activeElement.tagName)||"";if(tag!=="INPUT"&&tag!=="TEXTAREA"){ev.preventDefault();q.focus()}}'
     'else if(ev.key==="Escape"&&document.activeElement===q&&q.value){q.value="";apply()}});'
@@ -1689,10 +1766,65 @@ def render_html(catalog: dict[str, Any]) -> str:
     raw_cadence = str(retention_sched.get("cadence") or "Sundays 03:00-06:15 UTC")
     retention_cadence = html.escape(raw_cadence)
 
+    meta_root = IMAGE_METADATA or load_image_metadata()
+    meta_cats = _as_mapping(meta_root.get("categories"))
+    meta_images = _as_mapping(meta_root.get("images"))
     rows_html: list[str] = []
     for idx, item in enumerate(items):
         name_esc = html.escape(item["name"])
-        desc_esc = html.escape(item["description"] or "Hardened Debian 13 container image")
+        fallback_meta = _as_mapping(meta_images.get(item["name"]))
+        raw_desc = item.get("description") or "Hardened Debian 13 container image"
+        desc_esc = html.escape(raw_desc)
+        cat_slug = sanitize_text(item.get("category") or fallback_meta.get("category"))
+        cat_info = _as_mapping(meta_cats.get(cat_slug))
+        cat_en = sanitize_text(item.get("category_en") or cat_info.get("en"))
+        cat_es = sanitize_text(item.get("category_es") or cat_info.get("es"))
+        purpose_en = sanitize_text(item.get("purpose_en") or fallback_meta.get("purpose_en")) or sanitize_text(raw_desc)
+        purpose_es = sanitize_text(item.get("purpose_es") or fallback_meta.get("purpose_es")) or purpose_en
+        purpose_en_esc = html.escape(purpose_en)
+        purpose_es_esc = html.escape(purpose_es)
+        cat_pill_html = ""
+        if cat_slug and f"cat_{cat_slug}" in CATALOG_I18N["en"]:
+            cat_pill_html = f'<span class="pill cat-pill" data-i18n="cat_{html.escape(cat_slug)}">{html.escape(cat_en or CATALOG_I18N["en"][f"cat_{cat_slug}"])}</span>'
+        raw_comps = _as_mapping(item.get("components")) or _as_mapping(fallback_meta.get("components"))
+        comp_html = ""
+        comp_search_parts: list[str] = []
+        hub_imgs_for_comp = item.get("hub_images") or []
+        if len(hub_imgs_for_comp) > 1 and raw_comps:
+            comp_lis: list[str] = []
+            for h in hub_imgs_for_comp:
+                cdata = _as_mapping(raw_comps.get(h))
+                cen = sanitize_text(cdata.get("purpose_en"))
+                ces = sanitize_text(cdata.get("purpose_es")) or cen
+                if cen:
+                    comp_search_parts.extend([h, cen, ces])
+                    comp_lis.append(
+                        f'<li><code>{html.escape(h)}</code>: '
+                        f'<span class="biling-text" data-en="{html.escape(cen)}" data-es="{html.escape(ces)}">{html.escape(cen)}</span></li>'
+                    )
+            if comp_lis:
+                comp_cnt = len(comp_lis)
+                comp_html = (
+                    f'<details class="comp-details">'
+                    f'<summary data-i18n-tpl="compSummary" data-v1="{comp_cnt}">Includes {comp_cnt} images (view what each does)</summary>'
+                    f'<ul class="comp-list">{"".join(comp_lis)}</ul>'
+                    f'</details>'
+                )
+        search_blob = " ".join(
+            p for p in [
+                item["name"],
+                " ".join(hub_imgs_for_comp),
+                cat_slug,
+                cat_en,
+                cat_es,
+                purpose_en,
+                purpose_es,
+                raw_desc,
+                " ".join(comp_search_parts),
+            ]
+            if p
+        ).lower()
+        search_blob_esc = html.escape(search_blob)
         repo_url = html.escape(_safe_https_url(item.get("repo_url"), f"https://github.com/{catalog['owner']}/{item['repo_name']}"))
         hub_url = html.escape(_safe_https_url(item.get("hub_url"), f"https://hub.docker.com/u/{catalog['owner']}"))
         ghcr_url = html.escape(_safe_https_url(item.get("ghcr_url"), f"https://github.com/{catalog['owner']}?tab=packages"))
@@ -1905,13 +2037,15 @@ def render_html(catalog: dict[str, Any]) -> str:
 
         rows_html.append(
             f'<tr class="img-row" data-name="{name_esc.lower()}" data-desc="{desc_esc.lower()}" '
+            f'data-cat="{html.escape(cat_slug)}" data-search="{search_blob_esc}" '
             f'data-ci="{html.escape(ci)}" data-signed="{"1" if item["signed"] else "0"}" '
             f'data-multi="{"1" if multi else "0"}" data-zero="{"1" if zero_fix else "0"}" '
             f'data-oss="{"1" if is_oss else "0"}" data-runtime="{html.escape(rt_mode)}">'
             f'<td><div class="img-title"><a href="{repo_url}" target="_blank" rel="noopener noreferrer">{name_esc}</a>'
-            f'{star_pill}'
+            f'{cat_pill_html}{star_pill}'
             f'<button class="btn-verify" type="button" data-target="det-{idx}" aria-expanded="false" data-i18n="btnVerify">Verify</button></div>'
-            f'<div class="desc">{desc_esc}</div>'
+            f'<div class="desc biling-text" data-en="{purpose_en_esc}" data-es="{purpose_es_esc}">{purpose_en_esc}</div>'
+            f'{comp_html}'
             f'<div class="links">{hub_link_html} · {ghcr_link_html} · {gl_link_html} · '
             f'<a href="{rel_url}" target="_blank" rel="noopener noreferrer"><span data-i18n="rowReleases">Releases</span>{rel_tag_part}</a></div></td>'
             f'<td><div class="mono">{ver_esc}</div><div class="sub">{deb_esc}</div><div class="sub nowrap" data-i18n-tpl="rowBuilt" data-v1="{bdate}">Built {bdate}</div>{rt_pill}</td>'
@@ -2023,7 +2157,19 @@ def render_html(catalog: dict[str, Any]) -> str:
     </section>
 
     <div class="toolbar">
-      <input id="q" class="search" type="search" placeholder="Filter images by name or description" title="Press / to focus" aria-label="Filter images" data-i18n-placeholder="searchPlaceholder" data-i18n-title="searchTitle" data-i18n-aria-label="searchAria">
+      <input id="q" class="search" type="search" placeholder="Filter by name, purpose, or keyword" title="Press / to focus" aria-label="Filter images" data-i18n-placeholder="searchPlaceholder" data-i18n-title="searchTitle" data-i18n-aria-label="searchAria">
+      <select id="cat-filter" class="cat-select" aria-label="Filter by category" data-i18n-aria-label="catFilterAria">
+        <option value="all" data-i18n="catAll">All categories</option>
+        <option value="web-proxy" data-i18n="cat_web-proxy">Web &amp; Reverse Proxy</option>
+        <option value="databases" data-i18n="cat_databases">Databases &amp; Caches</option>
+        <option value="networking" data-i18n="cat_networking">Networking, DNS &amp; VPN</option>
+        <option value="monitoring" data-i18n="cat_monitoring">Observability &amp; Alerts</option>
+        <option value="devops" data-i18n="cat_devops">DevOps, Git &amp; Tooling</option>
+        <option value="cloud-files" data-i18n="cat_cloud-files">Cloud, Docs &amp; Files</option>
+        <option value="media-home" data-i18n="cat_media-home">Media &amp; Smart Home</option>
+        <option value="desktop-vm" data-i18n="cat_desktop-vm">Web Desktops, Remote &amp; VMs</option>
+        <option value="gaming-retro" data-i18n="cat_gaming-retro">Gaming &amp; Retro</option>
+      </select>
       <button class="chip active" type="button" data-filter="all" aria-pressed="true" data-i18n="chipAll">All</button>
       <button class="chip" type="button" data-filter="passing" aria-pressed="false" data-i18n="chipPassing">Passing CI</button>
       <button class="chip" type="button" data-filter="signed" aria-pressed="false" data-i18n="chipSigned">Signed</button>
@@ -2034,7 +2180,7 @@ def render_html(catalog: dict[str, Any]) -> str:
       <span id="result-count" class="result-count" aria-live="polite">Showing {summary['total_images']} of {summary['total_images']} repositories</span>
     </div>
 
-    <div class="table-card">
+    <div class="table-card" tabindex="0" role="region" aria-label="Container image catalog table" data-i18n-aria-label="tableRegionAria">
       <table>
         <thead>
           <tr>
@@ -2378,6 +2524,8 @@ def main() -> int:
     args = parser.parse_args()
 
     token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    IMAGE_METADATA.clear()
+    IMAGE_METADATA.update(load_image_metadata())
     PREVIOUS.update(load_previous_catalog())
     GITLAB_REPO_URLS.update(load_gitlab_repo_urls(args.owner))
     dh_stats, dh_total_stars, dh_total_pulls = load_dockerhub_stats(args.owner)
@@ -2466,6 +2614,7 @@ def main() -> int:
         "maintainer": "Daniel G. Cosenza from FNX Labs",
         "owner": args.owner,
         "generated_at_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "categories": _as_mapping(IMAGE_METADATA.get("categories")),
         "retention_policy": retention_policy,
         "summary": summary,
         "images": images,

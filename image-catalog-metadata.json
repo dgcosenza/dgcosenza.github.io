@@ -1,0 +1,657 @@
+{
+  "schema_version": 1,
+  "categories": {
+    "web-proxy": {
+      "en": "Web & Reverse Proxy",
+      "es": "Web y Proxy Inverso"
+    },
+    "databases": {
+      "en": "Databases & Caches",
+      "es": "Bases de Datos y Caché"
+    },
+    "networking": {
+      "en": "Networking, DNS & VPN",
+      "es": "Redes, DNS y VPN"
+    },
+    "monitoring": {
+      "en": "Observability & Alerts",
+      "es": "Observabilidad y Alertas"
+    },
+    "devops": {
+      "en": "DevOps, Git & Tooling",
+      "es": "DevOps, Git y Herramientas"
+    },
+    "cloud-files": {
+      "en": "Cloud, Docs & Files",
+      "es": "Nube, Docs y Archivos"
+    },
+    "media-home": {
+      "en": "Media & Smart Home",
+      "es": "Multimedia y Domótica"
+    },
+    "desktop-vm": {
+      "en": "Web Desktops, Remote & VMs",
+      "es": "Escritorios Web, Remoto y VMs"
+    },
+    "gaming-retro": {
+      "en": "Gaming & Retro",
+      "es": "Gaming y Retro"
+    }
+  },
+  "images": {
+    "apprise-api": {
+      "category": "monitoring",
+      "purpose_en": "Self-hosted HTTP notification gateway that routes alerts from scripts, CI pipelines, and monitoring tools to 100+ services including Telegram, Slack, Discord, email, and webhooks.",
+      "purpose_es": "Pasarela HTTP autohospedada de notificaciones que enruta alertas desde scripts, pipelines de CI y herramientas de monitoreo hacia más de 100 servicios como Telegram, Slack, Discord, email y webhooks.",
+      "github_description": "Self-hosted HTTP notification gateway routing alerts to 100+ services (Telegram, Slack, Discord, email, webhooks). Hardened rootless multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "HTTP notification gateway for 100+ alert services. Hardened rootless Debian 13, 0 fixable CVEs."
+    },
+    "arcane": {
+      "category": "devops",
+      "purpose_en": "Modern web UI for managing Docker hosts, containers, Compose stacks, images, volumes, and networks from a single browser dashboard.",
+      "purpose_es": "Interfaz web moderna para administrar hosts Docker, contenedores, stacks de Compose, imágenes, volúmenes y redes desde un único panel en el navegador.",
+      "github_description": "Modern web UI to manage Docker containers, Compose stacks, images, volumes, and networks. Hardened rootless multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Web UI to manage Docker containers, stacks, images & volumes. Rootless Debian 13, 0 fixable CVEs."
+    },
+    "atuin": {
+      "category": "devops",
+      "purpose_en": "Self-hosted encrypted sync server for Atuin that backs up and synchronizes searchable shell command history across all your Linux and macOS machines.",
+      "purpose_es": "Servidor autohospedado de sincronización cifrada para Atuin que respalda y sincroniza el historial buscable de comandos de terminal entre todas tus máquinas Linux y macOS.",
+      "github_description": "Self-hosted encrypted sync server for searchable shell command history across machines (Atuin). Hardened rootless multi-arch Rust build on Debian 13, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Encrypted shell history sync server for Atuin across machines. Rootless Debian 13, 0 fixable CVEs."
+    },
+    "azerothcore": {
+      "category": "gaming-retro",
+      "purpose_en": "Open-source World of Warcraft: Wrath of the Lich King (3.3.5a) private game server suite split into world simulation, account authentication, and automated SQL database initialization containers.",
+      "purpose_es": "Suite de servidor privado open source de World of Warcraft: Wrath of the Lich King (3.3.5a) dividida en contenedores de mundo, autenticación de cuentas e inicialización SQL automática.",
+      "github_description": "Open-source World of Warcraft WotLK (3.3.5a) game server suite (worldserver, authserver, db-import). Source-built hardened Debian 13 images, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "World of Warcraft WotLK (3.3.5a) private server suite on hardened Debian 13, 0 fixable CVEs.",
+      "components": {
+        "ac-wotlk-worldserver": {
+          "purpose_en": "Main AzerothCore WotLK 3.3.5a world simulation daemon handling maps, combat, NPCs, quests, instances, and live player connections.",
+          "purpose_es": "Demonio principal de simulación del mundo de AzerothCore WotLK 3.3.5a para mapas, combate, NPCs, misiones, instancias y conexiones de jugadores.",
+          "dockerhub_short": "AzerothCore WotLK 3.3.5a world server (maps, combat, quests) on hardened Debian 13, 0 CVEs."
+        },
+        "ac-wotlk-authserver": {
+          "purpose_en": "AzerothCore WotLK 3.3.5a login and realm-list authentication server handling player accounts, SRP6 logins, and realm routing.",
+          "purpose_es": "Servidor de autenticación y lista de reinos de AzerothCore WotLK 3.3.5a para cuentas de jugadores, inicios SRP6 y enrutamiento de reinos.",
+          "dockerhub_short": "AzerothCore WotLK 3.3.5a login & realm authentication server on hardened Debian 13, 0 CVEs."
+        },
+        "ac-wotlk-db-import": {
+          "purpose_en": "One-shot AzerothCore WotLK database initializer that imports and updates auth, characters, and world SQL schemas automatically.",
+          "purpose_es": "Inicializador de base de datos de AzerothCore WotLK que importa y actualiza automáticamente los esquemas SQL de auth, characters y world.",
+          "dockerhub_short": "AzerothCore WotLK automated SQL schema & database importer on hardened Debian 13, 0 CVEs."
+        }
+      }
+    },
+    "binfmt": {
+      "category": "devops",
+      "purpose_en": "Registers static QEMU user-mode emulators in Linux binfmt_misc so Docker Buildx and CI runners can build and execute cross-architecture containers such as arm64 on amd64 hosts.",
+      "purpose_es": "Registra emuladores estáticos QEMU en modo usuario en binfmt_misc de Linux para que Docker Buildx y runners de CI compilen y ejecuten contenedores multiarquitectura como arm64 en hosts amd64.",
+      "github_description": "Registers static QEMU user-mode emulators in Linux binfmt_misc for cross-architecture Docker builds and execution. Source-built scratch multi-arch image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Installs static QEMU binfmt_misc emulators for cross-arch Docker builds. Scratch, 0 fixable CVEs."
+    },
+    "bookstack": {
+      "category": "cloud-files",
+      "purpose_en": "Self-hosted wiki and knowledge base platform organized into shelves, books, chapters, and pages with WYSIWYG and Markdown editors for team or homelab documentation.",
+      "purpose_es": "Plataforma autohospedada de wiki y base de conocimiento organizada en estantes, libros, capítulos y páginas con editores WYSIWYG y Markdown para documentación de equipos o homelab.",
+      "github_description": "Self-hosted wiki and documentation platform organized into books, chapters, and pages (BookStack). Hardened rootless multi-arch Debian 13 + PHP 8.4 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Self-hosted wiki & knowledge base platform (BookStack). Rootless Debian 13 + PHP 8.4, 0 CVEs."
+    },
+    "brave": {
+      "category": "desktop-vm",
+      "purpose_en": "Isolated, privacy-focused Brave web browser running inside a hardened container and accessible directly from any browser over noVNC and TigerVNC.",
+      "purpose_es": "Navegador web Brave aislado y enfocado en privacidad ejecutándose en un contenedor endurecido, accesible directamente desde cualquier navegador vía noVNC y TigerVNC.",
+      "github_description": "Isolated Brave web browser accessible from any browser over TigerVNC and noVNC for disposable or remote browsing. Hardened multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Isolated Brave browser in a container via noVNC web desktop. Hardened Debian 13, 0 fixable CVEs."
+    },
+    "caddy": {
+      "category": "web-proxy",
+      "purpose_en": "Fast web server and reverse proxy with automatic Let's Encrypt HTTPS certificates, HTTP/3 support, and concise Caddyfile configuration.",
+      "purpose_es": "Servidor web y proxy inverso rápido con certificados HTTPS automáticos de Let's Encrypt, soporte HTTP/3 y configuración concisa mediante Caddyfile.",
+      "github_description": "Web server and reverse proxy with automatic HTTPS, Let's Encrypt, and HTTP/3 (Caddy v2). Hardened rootless multi-arch Go build on Debian 13, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Web server & reverse proxy with automatic HTTPS and HTTP/3 (Caddy v2). Rootless Debian 13, 0 CVEs."
+    },
+    "carbon": {
+      "category": "devops",
+      "purpose_en": "Self-hosted Carbon web app for generating clean, syntax-highlighted source code screenshots for documentation, talks, blogs, and social posts.",
+      "purpose_es": "Aplicación web Carbon autohospedada para generar imágenes limpias de código fuente con resaltado de sintaxis para documentación, charlas, blogs y publicaciones.",
+      "github_description": "Self-hosted Carbon web app to create syntax-highlighted source code images for docs and talks. Hardened rootless multi-arch Debian 13 + NGINX image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Self-hosted Carbon source-code screenshot generator on rootless NGINX/Debian 13, 0 fixable CVEs."
+    },
+    "casaos": {
+      "category": "cloud-files",
+      "purpose_en": "Personal cloud home-server dashboard that provides a clean browser UI for managing self-hosted apps, local files, storage, and basic system metrics.",
+      "purpose_es": "Panel de nube personal para servidor doméstico que brinda una interfaz web limpia para gestionar aplicaciones autohospedadas, archivos locales, almacenamiento y métricas del sistema.",
+      "github_description": "Personal cloud dashboard for managing self-hosted apps, local files, and home server storage (CasaOS). Hardened rootless multi-arch Go build on Debian 13, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Personal cloud dashboard for self-hosted apps & local files (CasaOS). Rootless Debian 13, 0 CVEs."
+    },
+    "cloudflared": {
+      "category": "web-proxy",
+      "purpose_en": "Cloudflare Tunnel daemon that securely exposes local web apps, SSH, and private services to the internet via outbound-only connections without opening router ports.",
+      "purpose_es": "Demonio de Cloudflare Tunnel que expone de forma segura aplicaciones web locales, SSH y servicios privados a internet mediante conexiones salientes sin abrir puertos en el router.",
+      "github_description": "Cloudflare Tunnel daemon to expose local services securely without opening firewall ports (cloudflared). Source-built hardened multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Cloudflare Tunnel client to publish local apps without open ports. Hardened Debian 13, 0 CVEs."
+    },
+    "cockpit": {
+      "category": "devops",
+      "purpose_en": "Web-based Linux server administration bastion (cockpit-ws) that connects over SSH to manage systemd services, logs, storage, networking, and terminals across remote hosts.",
+      "purpose_es": "Bastión web de administración de servidores Linux (cockpit-ws) que se conecta por SSH para gestionar servicios systemd, logs, almacenamiento, redes y terminales en hosts remotos.",
+      "github_description": "Web-based Linux server administration bastion (cockpit-ws) managing remote hosts over SSH. Hardened rootless multi-arch source build on Debian 13, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Web Linux server admin bastion (cockpit-ws) managing hosts over SSH. Rootless Debian 13, 0 CVEs."
+    },
+    "dosbox": {
+      "category": "gaming-retro",
+      "purpose_en": "Classic x86 MS-DOS emulator accessible in any web browser via noVNC for running vintage DOS games and legacy 16-bit software.",
+      "purpose_es": "Emulador clásico de MS-DOS x86 accesible desde cualquier navegador web vía noVNC para ejecutar juegos retro de DOS y software legado de 16 bits.",
+      "github_description": "Classic x86 MS-DOS emulator for retro games and legacy software, accessible in a browser via noVNC (DOSBox). Hardened multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Classic MS-DOS x86 emulator in browser via noVNC for retro games. Hardened Debian 13, 0 CVEs."
+    },
+    "dosbox-staging": {
+      "category": "gaming-retro",
+      "purpose_en": "Modern DOSBox Staging emulator with CRT shaders, Roland MT-32, and FluidSynth MIDI audio, playable directly in any web browser over noVNC.",
+      "purpose_es": "Emulador moderno DOSBox Staging con shaders CRT, Roland MT-32 y audio MIDI FluidSynth, jugable directamente desde cualquier navegador web vía noVNC.",
+      "github_description": "Modern DOSBox Staging MS-DOS emulator with MT-32 and FluidSynth audio playable in a browser via noVNC. Hardened multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Modern DOSBox Staging MS-DOS emulator (MT-32/MIDI) in browser via noVNC. Debian 13, 0 CVEs."
+    },
+    "dosbox-x": {
+      "category": "gaming-retro",
+      "purpose_en": "Full-featured DOSBox-X x86 emulator supporting MS-DOS, Windows 3.x, Windows 95/98, PC-98, and printing, accessible from any web browser via noVNC.",
+      "purpose_es": "Emulador x86 completo DOSBox-X con soporte para MS-DOS, Windows 3.x, Windows 95/98, PC-98 e impresión, accesible desde cualquier navegador web vía noVNC.",
+      "github_description": "Full-featured DOSBox-X emulator for MS-DOS, Windows 3.x/9x, and PC-98 accessible in a browser via noVNC. Hardened multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "DOSBox-X emulator for MS-DOS, Win3.x/9x & PC-98 in browser via noVNC. Debian 13, 0 fixable CVEs."
+    },
+    "duckdns": {
+      "category": "networking",
+      "purpose_en": "Lightweight background client that periodically updates DuckDNS dynamic DNS hostnames with your current public IPv4/IPv6 address.",
+      "purpose_es": "Cliente liviano en segundo plano que actualiza periódicamente los dominios de DNS dinámico en DuckDNS con tu dirección IP pública IPv4/IPv6 actual.",
+      "github_description": "Lightweight DuckDNS dynamic DNS updater keeping hostnames synced with your current public IP. Hardened rootless multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "DuckDNS dynamic DNS client keeping domains synced with public IP. Rootless Debian 13, 0 CVEs."
+    },
+    "excalidraw": {
+      "category": "cloud-files",
+      "purpose_en": "Self-hosted collaborative virtual whiteboard for sketching hand-drawn architecture diagrams, wireframes, and flowcharts directly in the browser.",
+      "purpose_es": "Pizarra virtual colaborativa autohospedada para dibujar diagramas de arquitectura, wireframes y flujos con estilo de trazo a mano directo en el navegador.",
+      "github_description": "Self-hosted virtual whiteboard for sketching architecture diagrams, wireframes, and flowcharts (Excalidraw). Hardened rootless multi-arch Debian 13 + NGINX image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Self-hosted Excalidraw whiteboard for diagrams & wireframes. Rootless Debian 13 + NGINX, 0 CVEs."
+    },
+    "fail2ban": {
+      "category": "networking",
+      "purpose_en": "Intrusion prevention daemon that scans service logs for brute-force or abusive login attempts and automatically bans offending IPs via nftables or iptables.",
+      "purpose_es": "Demonio de prevención de intrusiones que analiza logs de servicios ante ataques de fuerza bruta y bloquea automáticamente IPs maliciosas con nftables o iptables.",
+      "github_description": "Intrusion prevention daemon scanning logs and auto-banning brute-force IPs via nftables/iptables (Fail2ban). Hardened multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Fail2ban intrusion prevention auto-banning brute-force IPs (nftables). Debian 13, 0 fixable CVEs."
+    },
+    "ffmpeg": {
+      "category": "media-home",
+      "purpose_en": "Pure open-source multimedia transcoding, streaming, and conversion CLI (FFmpeg 9) compiled with x264, x265, VP9, AV1 (SVT-AV1/dav1d), Opus, and VAAPI hardware acceleration.",
+      "purpose_es": "Herramienta CLI open source de transcodificación, streaming y conversión multimedia (FFmpeg 9) compilada con x264, x265, VP9, AV1 (SVT-AV1/dav1d), Opus y aceleración VAAPI.",
+      "github_description": "Pure open-source FFmpeg 9 media transcoding and processing CLI with x264, x265, VP9, AV1, Opus & VAAPI. Hardened rootless multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "FFmpeg 9 video/audio transcoding CLI (x264/x265/AV1/VAAPI). Rootless Debian 13, 0 fixable CVEs."
+    },
+    "filezilla": {
+      "category": "cloud-files",
+      "purpose_en": "Graphical FileZilla FTP, FTPS, and SFTP file transfer client running in a container and accessible from any web browser over noVNC.",
+      "purpose_es": "Cliente gráfico FileZilla para transferencias FTP, FTPS y SFTP ejecutándose en contenedor y accesible desde cualquier navegador web vía noVNC.",
+      "github_description": "Graphical FileZilla FTP, FTPS, and SFTP client accessible from any browser over TigerVNC and noVNC. Hardened multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "FileZilla graphical FTP/FTPS/SFTP client in browser via noVNC. Hardened Debian 13, 0 fixable CVEs."
+    },
+    "firefox": {
+      "category": "desktop-vm",
+      "purpose_en": "Isolated Mozilla Firefox browser running inside a hardened container and accessible remotely from any browser over noVNC for private browsing or internal LAN access.",
+      "purpose_es": "Navegador Mozilla Firefox aislado ejecutándose en un contenedor endurecido, accesible de forma remota vía noVNC para navegación segura o acceso a redes internas.",
+      "github_description": "Isolated Mozilla Firefox web browser accessible via TigerVNC and noVNC for remote or disposable browsing. Hardened multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Isolated Mozilla Firefox browser in a container via noVNC web desktop. Debian 13, 0 fixable CVEs."
+    },
+    "flame": {
+      "category": "cloud-files",
+      "purpose_en": "Lightweight self-hosted startpage and browser homepage for organizing homelab web services, bookmarks, and quick search links.",
+      "purpose_es": "Página de inicio autohospedada liviana para organizar servicios web del homelab, marcadores y accesos rápidos de búsqueda.",
+      "github_description": "Lightweight self-hosted startpage and homepage to organize homelab apps and bookmarks (Flame). Hardened multi-arch Debian 13 + Node LTS image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Self-hosted Flame startpage & bookmark dashboard for homelabs. Hardened Debian 13, 0 fixable CVEs."
+    },
+    "fnxnt": {
+      "category": "networking",
+      "purpose_en": "Swiss-army-knife network troubleshooting container (netshoot parity) packed with tcpdump, curl, dig, mtr, nmap, iperf3, socat, and iproute2 for debugging Docker and Kubernetes networks.",
+      "purpose_es": "Contenedor navaja suiza de diagnóstico de redes (paridad con netshoot) con tcpdump, curl, dig, mtr, nmap, iperf3, socat e iproute2 para depurar redes Docker y Kubernetes.",
+      "github_description": "FNXNT: network diagnostics and troubleshooting toolbox (netshoot parity) with tcpdump, dig, mtr, nmap, iperf3 & curl for Docker/K8s. Hardened multi-arch Debian 13 image, 0 fixable CVEs.",
+      "dockerhub_short": "FNXNT: Docker/K8s network debug toolbox (tcpdump, dig, mtr, nmap, iperf3). Debian 13, 0 CVEs."
+    },
+    "fnxvm": {
+      "category": "desktop-vm",
+      "purpose_en": "Run full Windows, Linux, or BSD virtual machines inside a single Docker container using QEMU/KVM with browser noVNC, RDP, GPU/Vulkan acceleration, and built-in Argon2id login security.",
+      "purpose_es": "Ejecuta máquinas virtuales completas de Windows, Linux o BSD dentro de un único contenedor Docker con QEMU/KVM, noVNC web, RDP, aceleración GPU/Vulkan y login Argon2id integrado.",
+      "github_description": "FNXVM: run full Windows, Linux, and BSD QEMU/KVM virtual machines in Docker with Argon2id auth gate, Vulkan/VFIO, noVNC & RDP. Hardened multi-arch Debian 13 image, 0 fixable CVEs.",
+      "dockerhub_short": "FNXVM: Run Windows/Linux/BSD QEMU/KVM VMs in Docker with noVNC, RDP & Argon2id gate. Debian 13."
+    },
+    "freshrss": {
+      "category": "cloud-files",
+      "purpose_en": "Fast, self-hosted RSS and Atom news feed aggregator with multi-user support, mobile reader APIs, and custom filtering rules.",
+      "purpose_es": "Agregador autohospedado rápido de fuentes RSS y Atom con soporte multiusuario, APIs para lectores móviles y reglas personalizadas de filtrado.",
+      "github_description": "Self-hosted RSS and Atom feed reader and aggregator with mobile reader APIs (FreshRSS). Hardened rootless multi-arch Debian 13 + PHP 8.4 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Self-hosted FreshRSS RSS/Atom news reader & feed aggregator. Rootless Debian 13 + PHP 8.4, 0 CVEs."
+    },
+    "frp": {
+      "category": "web-proxy",
+      "purpose_en": "Fast reverse proxy suite (frps server + frpc client) that exposes local TCP, UDP, HTTP, and HTTPS services behind NAT or CGNAT through a public relay server.",
+      "purpose_es": "Proxy inverso rápido (servidor frps + cliente frpc) que expone servicios locales TCP, UDP, HTTP y HTTPS detrás de NAT o CGNAT mediante un servidor intermedio público.",
+      "github_description": "Fast reverse proxy (frps + frpc) to expose local TCP/UDP/HTTP services behind NAT or firewalls. Hardened rootless multi-arch Go build on Debian 13, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "frp (frps + frpc) reverse proxy exposing local TCP/UDP/HTTP behind NAT. Rootless Debian 13, 0 CVEs."
+    },
+    "gitea": {
+      "category": "devops",
+      "purpose_en": "Lightweight self-hosted Git service with repositories, pull requests, issue tracking, package registries, OpenSSH Git access, and CI Actions.",
+      "purpose_es": "Servicio Git autohospedado liviano con repositorios, pull requests, seguimiento de issues, registro de paquetes, acceso Git por OpenSSH y CI Actions.",
+      "github_description": "Lightweight self-hosted Git server with pull requests, issues, packages, CI Actions, and OpenSSH (Gitea). Source-built hardened multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Self-hosted Git server (Gitea) with PRs, issues, CI & OpenSSH. Hardened Debian 13, 0 fixable CVEs."
+    },
+    "grafana": {
+      "category": "monitoring",
+      "purpose_en": "Open-source observability and visualization platform for building live dashboards, alerts, and queries across Prometheus, Loki, SQL databases, and cloud metrics.",
+      "purpose_es": "Plataforma open source de observabilidad y visualización para crear tableros en vivo, alertas y consultas sobre Prometheus, Loki, bases SQL y métricas en la nube.",
+      "github_description": "Open-source observability platform for interactive metrics dashboards, logs, and alerting (Grafana OSS). Hardened rootless multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Grafana OSS dashboards, metrics visualization & alerting platform. Rootless Debian 13, 0 CVEs."
+    },
+    "harbor": {
+      "category": "devops",
+      "purpose_en": "Enterprise CNCF cloud-native OCI container registry suite with RBAC, image replication, Trivy vulnerability scanning, web UI, and Prometheus metrics across 7 modular components.",
+      "purpose_es": "Suite empresarial CNCF de registro de contenedores OCI con RBAC, replicación de imágenes, escaneo de vulnerabilidades con Trivy, interfaz web y métricas Prometheus en 7 componentes modulares.",
+      "github_description": "CNCF Harbor private OCI container registry stack (7 components: core, portal, jobservice, registry, registryctl, trivy, exporter) with RBAC & CVE scanning. Hardened multi-arch Debian 13, 0 fixable CVEs.",
+      "dockerhub_short": "CNCF Harbor private OCI registry stack (7 images) with Trivy & RBAC. Hardened Debian 13, 0 CVEs.",
+      "components": {
+        "harbor-core": {
+          "purpose_en": "Central Harbor REST API server handling authentication, RBAC, projects, webhooks, and token signing.",
+          "purpose_es": "Servidor REST API central de Harbor para autenticación, RBAC, proyectos, webhooks y firma de tokens.",
+          "dockerhub_short": "CNCF Harbor Core API server (RBAC, auth, projects & tokens). Hardened Debian 13, 0 fixable CVEs."
+        },
+        "harbor-portal": {
+          "purpose_en": "Harbor web administration interface served by rootless NGINX for browsing repositories, users, and scan reports.",
+          "purpose_es": "Interfaz web administrativa de Harbor servida por NGINX rootless para gestionar repositorios, usuarios y reportes de escaneo.",
+          "dockerhub_short": "CNCF Harbor Portal web UI on rootless NGINX for registry management. Debian 13, 0 fixable CVEs."
+        },
+        "harbor-jobservice": {
+          "purpose_en": "Background worker pool executing Harbor replication, garbage collection, retention policies, and scheduled vulnerability scans.",
+          "purpose_es": "Motor de tareas en segundo plano que ejecuta replicación, recolección de basura, retención y escaneos programados en Harbor.",
+          "dockerhub_short": "CNCF Harbor Jobservice worker (replication, GC, retention & scans). Debian 13, 0 fixable CVEs."
+        },
+        "harbor-registry": {
+          "purpose_en": "OCI Distribution registry engine storing and serving Docker images, Helm charts, and OCI artifacts.",
+          "purpose_es": "Motor OCI Distribution que almacena y sirve imágenes Docker, charts de Helm y artefactos OCI en Harbor.",
+          "dockerhub_short": "CNCF Harbor OCI Distribution registry storing images & artifacts. Hardened Debian 13, 0 CVEs."
+        },
+        "harbor-registryctl": {
+          "purpose_en": "Management controller sidecar for Harbor Registry that coordinates garbage collection and storage configuration.",
+          "purpose_es": "Controlador de gestión para Harbor Registry que coordina la recolección de basura y la configuración del almacenamiento.",
+          "dockerhub_short": "CNCF Harbor Registry Controller managing GC & registry storage ops. Debian 13, 0 fixable CVEs."
+        },
+        "harbor-trivy": {
+          "purpose_en": "Harbor Trivy interrogation adapter that scans stored container images for OS and library CVEs and generates SBOMs.",
+          "purpose_es": "Adaptador de Trivy para Harbor que escanea imágenes almacenadas en busca de CVEs de sistema y librerías y genera SBOMs.",
+          "dockerhub_short": "CNCF Harbor Trivy adapter for automated image CVE scanning & SBOMs. Debian 13, 0 fixable CVEs."
+        },
+        "harbor-exporter": {
+          "purpose_en": "Prometheus metrics exporter exposing Harbor project quotas, artifact counts, replication status, and registry health.",
+          "purpose_es": "Exportador de métricas Prometheus que expone cuotas de proyectos, cantidad de artefactos, replicación y salud de Harbor.",
+          "dockerhub_short": "CNCF Harbor Prometheus exporter for registry metrics & project quotas. Debian 13, 0 fixable CVEs."
+        }
+      }
+    },
+    "headscale": {
+      "category": "networking",
+      "purpose_en": "Open-source, self-hosted control server for Tailscale clients so you can run a private WireGuard mesh VPN without depending on Tailscale's hosted control plane.",
+      "purpose_es": "Servidor de control open source y autohospedado para clientes Tailscale que permite operar una VPN mesh WireGuard privada sin depender del plano de control en la nube.",
+      "github_description": "Self-hosted open-source Tailscale control server for running a private WireGuard mesh VPN (Headscale). Hardened rootless multi-arch Go build on Debian 13, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Headscale self-hosted Tailscale control server for private mesh VPNs. Rootless Debian 13, 0 CVEs."
+    },
+    "healthchecks": {
+      "category": "monitoring",
+      "purpose_en": "Dead-man's-switch cron and background job monitoring service that alerts you immediately if scheduled backups, scripts, or timers fail to check in on time.",
+      "purpose_es": "Servicio de monitoreo tipo dead-man's-switch para tareas cron y jobs en segundo plano que alerta de inmediato si un backup o script programado no reporta a tiempo.",
+      "github_description": "Cron and scheduled job monitoring service alerting when backups or tasks miss their schedule (Healthchecks). Hardened rootless multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Healthchecks cron & backup job monitor alerting on missed pings. Rootless Debian 13, 0 CVEs."
+    },
+    "homeassistant": {
+      "category": "media-home",
+      "purpose_en": "Local-first open-source smart home automation hub integrating thousands of IoT devices, sensors, lights, energy meters, and custom automations.",
+      "purpose_es": "Hub open source de domótica local-first que integra miles de dispositivos IoT, sensores, luces, medidores de energía y automatizaciones personalizadas.",
+      "github_description": "Local-first smart home automation platform integrating IoT devices, sensors, and energy dashboards (Home Assistant). Hardened rootless multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Home Assistant local-first smart home & IoT automation hub. Rootless Debian 13, 0 fixable CVEs."
+    },
+    "hugo": {
+      "category": "devops",
+      "purpose_en": "Ultra-fast static website generator (Hugo Extended with Dart Sass and deploy support) for compiling Markdown sites, blogs, and docs in CI or local builds.",
+      "purpose_es": "Generador ultrarrápido de sitios web estáticos (Hugo Extended con Dart Sass y soporte de despliegue) para compilar sitios Markdown, blogs y documentación en CI o en local.",
+      "github_description": "Fast static site generator (Hugo Extended with Dart Sass & deploy) for Markdown blogs and docs. Hardened rootless multi-arch Go build on Debian 13, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Hugo Extended static site generator (Dart Sass + deploy) for CI/docs. Rootless Debian 13, 0 CVEs."
+    },
+    "ignis": {
+      "category": "cloud-files",
+      "purpose_en": "FNX Labs self-hosted categorized application dashboard and startpage (Flame drop-in) with Argon2id authentication, SQLite storage, and Midnight themes.",
+      "purpose_es": "Dashboard categorizado de aplicaciones y página de inicio autohospedada de FNX Labs (compatible con Flame) con autenticación Argon2id, almacenamiento SQLite y temas Midnight.",
+      "github_description": "Self-hosted categorized application dashboard and startpage with Argon2id auth and SQLite (Ignis by FNX Labs). Hardened rootless multi-arch Debian 13 + Node LTS image, 0 fixable CVEs.",
+      "dockerhub_short": "Ignis self-hosted categorized app dashboard & startpage (Argon2id). Rootless Debian 13, 0 CVEs."
+    },
+    "jellyfin": {
+      "category": "media-home",
+      "purpose_en": "100% free, open-source media server that organizes and streams your movies, TV shows, music, and live TV to browsers, TVs, and mobile apps with VAAPI hardware transcoding.",
+      "purpose_es": "Servidor multimedia 100% libre y open source que organiza y transmite películas, series, música y TV en vivo a navegadores, televisores y móviles con transcodificación VAAPI.",
+      "github_description": "Open-source media server streaming movies, TV, and music with VAAPI hardware transcoding (Jellyfin). Hardened rootless multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Jellyfin open-source media server for movies, TV & music (VAAPI). Rootless Debian 13, 0 CVEs."
+    },
+    "korvus": {
+      "category": "monitoring",
+      "purpose_en": "FNX Labs Kubernetes orphaned-resource scanner, CLI, and Prometheus exporter that detects unused ConfigMaps, Secrets, Services, PVCs, and workloads across clusters.",
+      "purpose_es": "Escáner de recursos huérfanos de Kubernetes, CLI y exportador Prometheus de FNX Labs que detecta ConfigMaps, Secrets, Services, PVCs y cargas sin uso en clústeres.",
+      "github_description": "Korvus: Kubernetes orphaned resource scanner and Prometheus exporter detecting unused PVCs, Secrets, ConfigMaps & workloads. Hardened rootless multi-arch Go build on Debian 13, 0 fixable CVEs.",
+      "dockerhub_short": "Korvus: Kubernetes unused resource scanner & Prometheus exporter. Rootless Debian 13, 0 CVEs."
+    },
+    "librespeed": {
+      "category": "networking",
+      "purpose_en": "Self-hosted HTML5 internet and LAN speedtest server (speedtest-go) for measuring download, upload, ping, and jitter with zero third-party tracking.",
+      "purpose_es": "Servidor autohospedado de test de velocidad HTML5 para LAN e internet (speedtest-go) que mide descarga, subida, latencia y jitter sin rastreadores externos.",
+      "github_description": "Self-hosted HTML5 LAN and internet speedtest server measuring throughput, ping, and jitter (LibreSpeed Go). Hardened rootless multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "LibreSpeed self-hosted HTML5 LAN/WAN speedtest (download/upload/ping). Rootless Debian 13, 0 CVEs."
+    },
+    "mariadb": {
+      "category": "databases",
+      "purpose_en": "Open-source relational SQL database server (MariaDB 11.8 and 12.3 LTS) compatible with MySQL workloads for web apps, CMS platforms, and transactional services.",
+      "purpose_es": "Servidor de base de datos relacional SQL open source (MariaDB 11.8 y 12.3 LTS) compatible con MySQL para aplicaciones web, plataformas CMS y servicios transaccionales.",
+      "github_description": "Open-source relational SQL database server (MariaDB 11.8 & 12.3 LTS) for web apps and transactional workloads. Hardened multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "MariaDB 11.8 & 12.3 LTS open-source relational SQL database on hardened Debian 13, 0 fixable CVEs."
+    },
+    "minecraft-server": {
+      "category": "gaming-retro",
+      "purpose_en": "Dedicated multiplayer Minecraft Java Edition server supporting Vanilla, Paper, Purpur, Forge, and Fabric with automated configuration on Eclipse Temurin 25 JRE.",
+      "purpose_es": "Servidor multijugador dedicado de Minecraft Java Edition compatible con Vanilla, Paper, Purpur, Forge y Fabric con configuración automatizada sobre Eclipse Temurin 25 JRE.",
+      "github_description": "Dedicated multiplayer Minecraft Java Edition server supporting Vanilla, Paper, Forge & Fabric on Temurin 25 JRE. Hardened multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Minecraft Java Edition server (Vanilla/Paper/Forge/Fabric) on Debian 13 + Temurin 25, 0 CVEs."
+    },
+    "mssql-fts": {
+      "category": "databases",
+      "purpose_en": "License-compliant runtime wrapper that fetches and runs Microsoft SQL Server (2025/2022) with Full-Text Search enabled for enterprise SQL workloads and linguistic indexing.",
+      "purpose_es": "Envoltorio en tiempo de ejecución conforme a licencia que descarga y ejecuta Microsoft SQL Server (2025/2022) con Full-Text Search habilitado para cargas SQL empresariales e indexación de texto.",
+      "github_description": "License-compliant runtime wrapper for Microsoft SQL Server (2025/2022) with Full-Text Search enabled (zero bundled proprietary binaries). Hardened Ubuntu 24.04 LTS image, 0 fixable CVEs.",
+      "dockerhub_short": "Runtime wrapper for Microsoft SQL Server 2025/2022 + Full-Text Search (zero bundled binaries)."
+    },
+    "mysql": {
+      "category": "databases",
+      "purpose_en": "Relational SQL database server (MySQL Community 8.4 LTS) with drop-in compatibility for official MySQL environment variables, initialization scripts, and backups.",
+      "purpose_es": "Servidor de base de datos relacional SQL (MySQL Community 8.4 LTS) con compatibilidad directa con variables de entorno oficiales, scripts de inicialización y respaldos.",
+      "github_description": "Relational SQL database server (MySQL Community 8.4 LTS) with drop-in upstream compatibility. Hardened multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "MySQL 8.4 LTS relational SQL database with drop-in official parity. Hardened Debian 13, 0 CVEs."
+    },
+    "netbox": {
+      "category": "devops",
+      "purpose_en": "Infrastructure source of truth combining IP Address Management (IPAM) and Data Center Infrastructure Management (DCIM) for tracking subnets, VLANs, racks, cables, and devices.",
+      "purpose_es": "Fuente única de verdad de infraestructura que combina gestión de direcciones IP (IPAM) y centros de datos (DCIM) para inventariar subredes, VLANs, racks, cableado y equipos.",
+      "github_description": "Network source of truth for IP address management (IPAM) and data center inventory (DCIM) (NetBox). Hardened rootless multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "NetBox IPAM & DCIM source of truth for IPs, VLANs, racks & devices. Rootless Debian 13, 0 CVEs."
+    },
+    "nextcloud": {
+      "category": "cloud-files",
+      "purpose_en": "Self-hosted private cloud suite for file sync and sharing, calendars, contacts, notes, and collaborative documents powered by source-built HTTP/3 NGINX and PHP 8.4 FPM.",
+      "purpose_es": "Suite de nube privada autohospedada para sincronización y compartición de archivos, calendarios, contactos, notas y documentos con NGINX HTTP/3 y PHP 8.4 FPM compilados desde fuente.",
+      "github_description": "Self-hosted private cloud for file sync, calendars, contacts, and collaboration (Nextcloud) with HTTP/3 NGINX & PHP 8.4. Hardened multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Nextcloud private cloud (files, calendars, contacts) with HTTP/3 NGINX + PHP 8.4. Debian 13."
+    },
+    "nextcloud-spreed-signaling": {
+      "category": "cloud-files",
+      "purpose_en": "High-Performance Backend (HPB) WebRTC signaling server for Nextcloud Talk that scales group video calls, audio conferencing, and screen sharing smoothly.",
+      "purpose_es": "Servidor de señalización WebRTC High-Performance Backend (HPB) para Nextcloud Talk que permite escalar videollamadas grupales, conferencias de audio y compartición de pantalla.",
+      "github_description": "Nextcloud Talk High-Performance Backend (HPB) WebRTC signaling server for scalable group video calls. Source-built hardened multi-arch Go build on Debian 13, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Nextcloud Talk HPB WebRTC signaling server for scalable video calls. Hardened Debian 13, 0 CVEs."
+    },
+    "nginx": {
+      "category": "web-proxy",
+      "purpose_en": "High-performance web server, reverse proxy, and PHP 8.4 FPM application stack compiled from source with HTTP/3 (QUIC), Brotli compression, and headers-more.",
+      "purpose_es": "Servidor web de alto rendimiento, proxy inverso y stack PHP 8.4 FPM compilado desde fuente con HTTP/3 (QUIC), compresión Brotli y módulo headers-more.",
+      "github_description": "High-performance NGINX web server, reverse proxy, and PHP 8.4 FPM stack with HTTP/3 and Brotli. Source-built hardened multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Source-built NGINX (HTTP/3, Brotli) + PHP 8.4 FPM web server & proxy. Hardened Debian 13, 0 CVEs."
+    },
+    "nginx-proxy-manager": {
+      "category": "web-proxy",
+      "purpose_en": "Graphical web UI for managing NGINX reverse proxy hosts, access lists, and automatic Let's Encrypt SSL/TLS certificates without editing config files manually.",
+      "purpose_es": "Interfaz web gráfica para gestionar proxies inversos NGINX, listas de acceso y certificados SSL/TLS automáticos de Let's Encrypt sin editar archivos de configuración a mano.",
+      "github_description": "Web UI for managing NGINX reverse proxy hosts, access control, and automatic Let's Encrypt SSL (Nginx Proxy Manager). Hardened rootless multi-arch Debian 13 image, 0 fixable CVEs.",
+      "dockerhub_short": "Nginx Proxy Manager web UI for reverse proxies & Let's Encrypt SSL. Rootless Debian 13, 0 CVEs."
+    },
+    "oauth2-proxy": {
+      "category": "web-proxy",
+      "purpose_en": "Identity-aware reverse proxy and ForwardAuth middleware that protects internal web apps with OIDC/OAuth2 SSO login via Google, GitHub, Keycloak, Authentik, or Entra ID.",
+      "purpose_es": "Proxy inverso consciente de identidad y middleware ForwardAuth que protege aplicaciones web internas con SSO OIDC/OAuth2 vía Google, GitHub, Keycloak, Authentik o Entra ID.",
+      "github_description": "Identity-aware reverse proxy adding OIDC/OAuth2 SSO login in front of internal web apps (OAuth2 Proxy). Hardened rootless multi-arch Go build on Debian 13, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "OAuth2 Proxy reverse proxy adding OIDC/OAuth2 SSO to internal apps. Rootless Debian 13, 0 CVEs."
+    },
+    "pairdrop": {
+      "category": "cloud-files",
+      "purpose_en": "Self-hosted browser-based peer-to-peer file sharing app (AirDrop alternative) for sending files and text across phones, tablets, and desktops on local or remote networks.",
+      "purpose_es": "Aplicación web autohospedada para compartir archivos punto a punto (alternativa a AirDrop) entre teléfonos, tablets y PCs en redes locales o remotas desde el navegador.",
+      "github_description": "Self-hosted peer-to-peer file sharing web app (cross-platform AirDrop alternative) (PairDrop). Hardened rootless multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "PairDrop cross-platform AirDrop-style peer-to-peer file sharing app. Rootless Debian 13, 0 CVEs."
+    },
+    "phpmyadmin": {
+      "category": "databases",
+      "purpose_en": "Web-based administration interface for browsing tables, running SQL queries, managing users, and importing/exporting MySQL and MariaDB databases.",
+      "purpose_es": "Interfaz web administrativa para explorar tablas, ejecutar consultas SQL, gestionar usuarios e importar o exportar bases de datos MySQL y MariaDB.",
+      "github_description": "Web administration tool for managing MySQL and MariaDB databases, queries, users, and exports (phpMyAdmin). Hardened multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "phpMyAdmin web GUI for managing MySQL & MariaDB databases. Hardened Debian 13, 0 fixable CVEs."
+    },
+    "pihole": {
+      "category": "networking",
+      "purpose_en": "Network-wide DNS sinkhole and local DNS/DHCP server (Pi-hole v6) that blocks ads, trackers, and malicious domains across every device on your network.",
+      "purpose_es": "Sumidero DNS a nivel de red y servidor DNS/DHCP local (Pi-hole v6) que bloquea publicidad, rastreadores y dominios maliciosos en todos los dispositivos de tu red.",
+      "github_description": "Network-wide DNS ad-blocker, tracker sinkhole, and local DNS/DHCP server (Pi-hole v6 FTL+Core+Web). Hardened multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Pi-hole v6 network-wide DNS ad & tracker blocker + local DNS server. Hardened Debian 13, 0 CVEs."
+    },
+    "plex": {
+      "category": "media-home",
+      "purpose_en": "License-compliant runtime wrapper that downloads and runs Plex Media Server on startup to organize and stream your personal media library with zero redistributed proprietary binaries.",
+      "purpose_es": "Envoltorio conforme a licencia que descarga y ejecuta Plex Media Server al iniciar para organizar y reproducir tu biblioteca multimedia personal sin redistribuir binarios propietarios.",
+      "github_description": "License-compliant runtime wrapper for Plex Media Server organizing and streaming personal media (zero bundled proprietary binaries). Hardened multi-arch Debian 13 image, 0 fixable CVEs.",
+      "dockerhub_short": "Runtime wrapper for Plex Media Server streaming (zero bundled proprietary binaries). Debian 13."
+    },
+    "postgresql": {
+      "category": "databases",
+      "purpose_en": "Enterprise-grade relational SQL database server (PostgreSQL 18) compiled from source with ICU collation, OpenSSL, LZ4, Zstd, and contrib extensions.",
+      "purpose_es": "Servidor de base de datos relacional SQL de nivel empresarial (PostgreSQL 18) compilado desde fuente con colación ICU, OpenSSL, LZ4, Zstd y extensiones contrib.",
+      "github_description": "Enterprise relational SQL database server (PostgreSQL 18) with ICU, OpenSSL, LZ4, Zstd & contrib. Hardened rootless multi-arch source build on Debian 13, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "PostgreSQL 18 relational SQL database (ICU/LZ4/Zstd/contrib). Rootless Debian 13, 0 fixable CVEs."
+    },
+    "prometheus": {
+      "category": "monitoring",
+      "purpose_en": "Cloud-native metrics collection server and time-series database (TSDB) that scrapes exporters, evaluates PromQL queries, and fires alerting rules.",
+      "purpose_es": "Servidor cloud-native de recolección de métricas y base de datos de series temporales (TSDB) que extrae exportadores, evalúa consultas PromQL y dispara reglas de alerta.",
+      "github_description": "Cloud-native metrics scraper, time-series database (TSDB), and alerting engine (Prometheus + promtool). Hardened rootless multi-arch Go build on Debian 13, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Prometheus metrics collector, TSDB & PromQL alerting server. Rootless Debian 13, 0 fixable CVEs."
+    },
+    "qbittorrent": {
+      "category": "media-home",
+      "purpose_en": "Headless BitTorrent client (qBittorrent-nox) controlled via a responsive web UI for managing magnet links, RSS download rules, and bandwidth schedules.",
+      "purpose_es": "Cliente BitTorrent sin entorno gráfico (qBittorrent-nox) controlado mediante interfaz web responsiva para gestionar enlaces magnet, reglas RSS y límites de ancho de banda.",
+      "github_description": "Headless BitTorrent client with full web UI, RSS automation, and bandwidth scheduling (qBittorrent-nox). Hardened rootless multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "qBittorrent-nox headless BitTorrent client with WebUI & RSS. Rootless Debian 13, 0 fixable CVEs."
+    },
+    "rathole": {
+      "category": "web-proxy",
+      "purpose_en": "Ultra-lightweight Rust NAT traversal reverse proxy for exposing services behind firewalls with low memory footprint, encrypted Noise/TLS tunnels, and hot config reload.",
+      "purpose_es": "Proxy inverso ultraliviano en Rust para atravesar NAT y exponer servicios detrás de firewalls con mínimo consumo de RAM, túneles cifrados Noise/TLS y recarga en caliente.",
+      "github_description": "Lightweight Rust NAT traversal reverse proxy exposing local services through encrypted tunnels (rathole). Hardened rootless multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "rathole lightweight Rust NAT traversal reverse proxy (Noise/TLS). Rootless Debian 13, 0 CVEs."
+    },
+    "redis": {
+      "category": "databases",
+      "purpose_en": "High-speed in-memory key-value data store (Redis 8) used for application caching, session storage, rate limiting, pub/sub messaging, and job queues.",
+      "purpose_es": "Almacén de datos clave-valor en memoria de alta velocidad (Redis 8) usado para caché de aplicaciones, sesiones, límites de tasa, mensajería pub/sub y colas de trabajo.",
+      "github_description": "In-memory key-value store for caching, sessions, pub/sub messaging, and job queues (Redis 8). Source-built hardened multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Redis 8 in-memory cache, session store, pub/sub & queue server. Hardened Debian 13, 0 fixable CVEs."
+    },
+    "retroarch": {
+      "category": "gaming-retro",
+      "purpose_en": "Multi-system retro gaming frontend (RetroArch / libretro) accessible in any web browser over noVNC for running classic console and arcade cores.",
+      "purpose_es": "Frontend multisistema de juegos retro (RetroArch / libretro) accesible desde cualquier navegador web vía noVNC para ejecutar núcleos de consolas clásicas y arcade.",
+      "github_description": "Multi-system retro gaming frontend (RetroArch libretro) accessible from any web browser via noVNC. Hardened multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "RetroArch multi-system retro gaming frontend in browser via noVNC. Hardened Debian 13, 0 CVEs."
+    },
+    "rsnapshot": {
+      "category": "cloud-files",
+      "purpose_en": "Automated incremental filesystem backup utility built on rsync and hard links to store space-efficient hourly, daily, weekly, and monthly snapshots.",
+      "purpose_es": "Utilidad automatizada de respaldos incrementales basada en rsync y enlaces duros para conservar instantáneas eficientes por hora, día, semana y mes.",
+      "github_description": "Automated incremental filesystem backup utility using rsync and hard-link snapshots (rsnapshot). Hardened rootless multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "rsnapshot automated incremental rsync hard-link backup utility. Rootless Debian 13, 0 fixable CVEs."
+    },
+    "rustdesk": {
+      "category": "desktop-vm",
+      "purpose_en": "Self-hosted RustDesk remote desktop rendezvous and relay server (hbbs + hbbr) for private, end-to-end encrypted remote support as a TeamViewer/AnyDesk alternative.",
+      "purpose_es": "Servidor autohospedado de conexión y retransmisión para escritorio remoto RustDesk (hbbs + hbbr) con cifrado de extremo a extremo como alternativa privada a TeamViewer y AnyDesk.",
+      "github_description": "Self-hosted remote desktop rendezvous and relay server (RustDesk hbbs + hbbr, private TeamViewer alternative). Hardened rootless multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "RustDesk self-hosted remote desktop ID & relay server (hbbs+hbbr). Rootless Debian 13, 0 CVEs."
+    },
+    "samba": {
+      "category": "cloud-files",
+      "purpose_en": "SMB3 network file server for sharing directories seamlessly with Windows, macOS, and Linux clients on your LAN using simple environment-driven configuration.",
+      "purpose_es": "Servidor de archivos de red SMB3 para compartir carpetas de forma transparente con clientes Windows, macOS y Linux en tu LAN mediante configuración simple por variables de entorno.",
+      "github_description": "SMB3 network file server sharing directories across Windows, macOS, and Linux LAN clients (Samba). Hardened multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Samba SMB3 LAN file server for Windows, macOS & Linux shares. Hardened Debian 13, 0 fixable CVEs."
+    },
+    "scummvm": {
+      "category": "gaming-retro",
+      "purpose_en": "Classic point-and-click adventure game and RPG interpreter engine (LucasArts, Sierra, and more) playable directly in any web browser over noVNC.",
+      "purpose_es": "Motor intérprete de aventuras gráficas point-and-click y RPGs clásicos (LucasArts, Sierra y más) jugable directamente desde cualquier navegador web vía noVNC.",
+      "github_description": "Classic point-and-click adventure and RPG game engine playable in any web browser via noVNC (ScummVM). Hardened multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "ScummVM classic point-and-click adventure game engine via noVNC. Hardened Debian 13, 0 CVEs."
+    },
+    "smokeping": {
+      "category": "networking",
+      "purpose_en": "Network latency, packet loss, and jitter monitor that continuously probes hosts and graphs ISP or LAN stability over time.",
+      "purpose_es": "Monitor de latencia de red, pérdida de paquetes y jitter que sondea hosts de forma continua y grafica la estabilidad del proveedor de internet o la LAN en el tiempo.",
+      "github_description": "Network latency, jitter, and packet-loss monitoring tool with historical RRD graphs (SmokePing). Hardened multi-arch Debian 13 + NGINX image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "SmokePing network latency, packet-loss & jitter graphing monitor. Hardened Debian 13, 0 CVEs."
+    },
+    "stirling-pdf": {
+      "category": "cloud-files",
+      "purpose_en": "Self-hosted web Swiss-army-knife for PDFs to merge, split, compress, OCR, sign, convert, redact, and watermark documents locally without uploading sensitive files to the cloud.",
+      "purpose_es": "Navaja suiza web autohospedada para PDFs que permite unir, dividir, comprimir, aplicar OCR, firmar, convertir, censurar y marcar documentos localmente sin subir archivos a la nube.",
+      "github_description": "Self-hosted PDF toolbox to merge, split, OCR, convert, compress, and sign PDFs privately (Stirling-PDF MIT core). Hardened multi-arch Debian 13 + Temurin 25 image, 0 fixable CVEs.",
+      "dockerhub_short": "Stirling-PDF private web toolbox to merge, split, OCR & edit PDFs. Hardened Debian 13, 0 CVEs."
+    },
+    "synchronet": {
+      "category": "gaming-retro",
+      "purpose_en": "Classic multi-node Bulletin Board System (BBS) server supporting Telnet, SSH, RLogin, HTTP/HTTPS, FTN echomail, and retro ANSI door games.",
+      "purpose_es": "Servidor clásico multinodo de Bulletin Board System (BBS) compatible con Telnet, SSH, RLogin, HTTP/HTTPS, correo FTN y juegos retro ANSI.",
+      "github_description": "Classic multi-node Bulletin Board System (BBS) server supporting Telnet, SSH, HTTP & ANSI doors (Synchronet). Source-built hardened Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Synchronet multi-node BBS server (Telnet, SSH, Web & ANSI doors). Hardened Debian 13, 0 CVEs."
+    },
+    "syncthing": {
+      "category": "cloud-files",
+      "purpose_en": "Continuous, decentralized peer-to-peer file synchronization daemon that keeps folders encrypted and in sync across computers, NAS boxes, and phones without a central cloud.",
+      "purpose_es": "Demonio continuo y descentralizado de sincronización de archivos punto a punto que mantiene carpetas cifradas y sincronizadas entre PCs, NAS y teléfonos sin nube central.",
+      "github_description": "Continuous peer-to-peer encrypted folder synchronization across devices without a central cloud (Syncthing). Source-built hardened multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Syncthing decentralized P2P encrypted file sync across devices. Hardened Debian 13, 0 fixable CVEs."
+    },
+    "syslog-ng": {
+      "category": "monitoring",
+      "purpose_en": "Centralized log collector and router that ingests syslog, TLS, JSON, and HTTP events from servers and network gear, filters them, and forwards them to storage or SIEMs.",
+      "purpose_es": "Recolector y enrutador centralizado de logs que ingiere eventos syslog, TLS, JSON y HTTP de servidores y equipos de red, los filtra y los reenvía a almacenamiento o SIEMs.",
+      "github_description": "Centralized log collector and router supporting syslog, TLS, JSON & HTTP pipelines (syslog-ng). Hardened rootless multi-arch source build on Debian 13, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "syslog-ng centralized log collector & router (TLS, JSON, HTTP). Rootless Debian 13, 0 fixable CVEs."
+    },
+    "tailscale": {
+      "category": "networking",
+      "purpose_en": "Zero-config WireGuard mesh VPN client, subnet router, and exit node container for securely connecting Docker stacks and remote homelabs over Tailscale or Headscale.",
+      "purpose_es": "Cliente VPN mesh WireGuard sin configuración, router de subred y nodo de salida en contenedor para interconectar stacks Docker y homelabs de forma segura vía Tailscale o Headscale.",
+      "github_description": "WireGuard mesh VPN client, subnet router, and exit node container for Tailscale/Headscale networks. Source-built hardened multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Tailscale WireGuard mesh VPN client, subnet router & exit node. Hardened Debian 13, 0 fixable CVEs."
+    },
+    "tautulli": {
+      "category": "monitoring",
+      "purpose_en": "Companion analytics, stream-monitoring, and notification dashboard for Plex Media Server tracking watch history, concurrent streams, bandwidth, and library stats.",
+      "purpose_es": "Panel complementario de analítica, monitoreo de transmisiones y notificaciones para Plex Media Server que registra historial, reproducciones simultáneas, ancho de banda y estadísticas.",
+      "github_description": "Monitoring, usage analytics, and alerting dashboard for Plex Media Server (Tautulli). Hardened rootless multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Tautulli usage analytics, stream monitor & alerts for Plex Server. Rootless Debian 13, 0 CVEs."
+    },
+    "traefik": {
+      "category": "web-proxy",
+      "purpose_en": "Cloud-native edge router and dynamic reverse proxy (Traefik v3) that auto-discovers Docker and Kubernetes services, routes HTTP/TCP traffic, and provisions automatic TLS.",
+      "purpose_es": "Enrutador de borde cloud-native y proxy inverso dinámico (Traefik v3) que autodescubre servicios en Docker y Kubernetes, enruta tráfico HTTP/TCP y emite TLS automático.",
+      "github_description": "Cloud-native reverse proxy and edge router with Docker/K8s auto-discovery and automatic TLS (Traefik v3). Hardened rootless multi-arch Go build on Debian 13, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Traefik v3 dynamic edge router & reverse proxy with auto TLS. Rootless Debian 13, 0 fixable CVEs."
+    },
+    "transmission": {
+      "category": "media-home",
+      "purpose_en": "Lightweight, low-memory BitTorrent daemon with a clean web UI and RPC interface for remote torrent management on servers and single-board computers.",
+      "purpose_es": "Demonio BitTorrent liviano y de bajo consumo de memoria con interfaz web limpia y API RPC para gestión remota de descargas en servidores y placas ARM.",
+      "github_description": "Lightweight BitTorrent daemon with clean web UI and RPC API for servers and homelabs (Transmission). Hardened rootless multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Transmission lightweight BitTorrent daemon with WebUI & RPC API. Rootless Debian 13, 0 CVEs."
+    },
+    "unbound": {
+      "category": "networking",
+      "purpose_en": "Validating recursive DNS resolver with DNSSEC verification and local caching that queries root nameservers directly for privacy without relying on third-party DNS providers.",
+      "purpose_es": "Resolvedor DNS recursivo validador con verificación DNSSEC y caché local que consulta directamente a los servidores raíz para mayor privacidad sin depender de DNS de terceros.",
+      "github_description": "Validating recursive DNSSEC resolver querying root servers directly for private DNS (NLnet Labs Unbound). Source-built hardened multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Unbound validating recursive DNSSEC resolver for private local DNS. Hardened Debian 13, 0 CVEs."
+    },
+    "uptime-kuma": {
+      "category": "monitoring",
+      "purpose_en": "Self-hosted uptime monitoring tool and public status page server checking HTTP, TCP, DNS, Ping, Docker, and TLS certificate expiration with instant alerts.",
+      "purpose_es": "Herramienta autohospedada de monitoreo de disponibilidad y páginas de estado públicas que verifica HTTP, TCP, DNS, Ping, Docker y vencimiento de certificados TLS con alertas inmediatas.",
+      "github_description": "Self-hosted uptime monitor and status pages for HTTP, TCP, DNS, Ping, Docker & TLS certs (Uptime Kuma). Hardened rootless multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Uptime Kuma uptime monitor, TLS cert tracker & status pages. Rootless Debian 13, 0 fixable CVEs."
+    },
+    "valkey": {
+      "category": "databases",
+      "purpose_en": "Linux Foundation open-source in-memory key-value data store (Valkey 9, BSD-licensed Redis-compatible drop-in) for caching, sessions, queues, and pub/sub with TLS.",
+      "purpose_es": "Almacén clave-valor en memoria open source de la Linux Foundation (Valkey 9, reemplazo BSD compatible con Redis) para caché, sesiones, colas y pub/sub con TLS.",
+      "github_description": "Open-source BSD-licensed in-memory cache, session store, and pub/sub database (Valkey 9, Redis drop-in) with TLS. Hardened rootless multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Valkey 9 open-source Redis-compatible in-memory cache & store (TLS). Rootless Debian 13, 0 CVEs."
+    },
+    "vhs": {
+      "category": "devops",
+      "purpose_en": "Declarative terminal recorder (Charmbracelet VHS v2) that turns scripted .tape files into reproducible GIF, MP4, and WebM CLI demos in CI without headless Chrome.",
+      "purpose_es": "Grabador declarativo de terminal (Charmbracelet VHS v2) que convierte archivos .tape en demos CLI reproducibles en GIF, MP4 y WebM desde CI sin requerir Chrome headless.",
+      "github_description": "Declarative terminal recorder turning .tape scripts into GIF/MP4/WebM CLI demos in pure Go (Charmbracelet VHS). Hardened rootless multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Charmbracelet VHS declarative terminal-to-GIF/MP4 demo recorder. Rootless Debian 13, 0 CVEs."
+    },
+    "vscode": {
+      "category": "devops",
+      "purpose_en": "Browser-accessible Visual Studio Code IDE (code-server) so you can develop, debug, and run remote terminal workspaces on any server from a tablet or browser.",
+      "purpose_es": "IDE Visual Studio Code accesible desde el navegador (code-server) para desarrollar, depurar y usar terminales remotas en cualquier servidor desde una tablet o navegador.",
+      "github_description": "Browser-based Visual Studio Code IDE for remote development on any server (code-server). Hardened rootless multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "VS Code Server (code-server) remote IDE running in any browser. Rootless Debian 13, 0 fixable CVEs."
+    },
+    "wireguard": {
+      "category": "networking",
+      "purpose_en": "Fast, modern kernel/userspace WireGuard VPN server and client container (wireguard-tools + wireguard-go fallback) for encrypted site-to-site and remote access tunnels.",
+      "purpose_es": "Contenedor servidor y cliente VPN WireGuard rápido y moderno (wireguard-tools + respaldo wireguard-go) para túneles cifrados de sitio a sitio y acceso remoto.",
+      "github_description": "Fast WireGuard VPN server and client container with wireguard-go userspace fallback for encrypted tunnels. Source-built hardened multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "WireGuard VPN server & client (tools + wireguard-go fallback). Hardened Debian 13, 0 fixable CVEs."
+    },
+    "wormhole": {
+      "category": "cloud-files",
+      "purpose_en": "End-to-end PAKE-encrypted peer-to-peer CLI utility (Magic Wormhole) for sending files, directories, and text safely between machines using a short one-time passphrase.",
+      "purpose_es": "Utilidad CLI cifrada de extremo a extremo con PAKE (Magic Wormhole) para enviar archivos, carpetas y texto de forma segura entre equipos usando una frase corta de un solo uso.",
+      "github_description": "PAKE-encrypted peer-to-peer file, directory, and text transfer CLI using short one-time codes (Magic Wormhole). Hardened rootless multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Magic Wormhole encrypted P2P file & text transfer via one-time codes. Rootless Debian 13, 0 CVEs."
+    },
+    "zen-browser": {
+      "category": "desktop-vm",
+      "purpose_en": "Isolated Firefox-based Zen Browser desktop running inside a container and accessible from any web browser over noVNC for sandboxed or remote browsing.",
+      "purpose_es": "Navegador de escritorio Zen Browser basado en Firefox ejecutándose aislado en un contenedor y accesible desde cualquier navegador web vía noVNC para navegación segura o remota.",
+      "github_description": "Isolated Zen Browser desktop accessible from any browser over TigerVNC and noVNC for sandboxed browsing. Hardened multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Isolated Zen Browser desktop in a container via noVNC web desktop. Hardened Debian 13, 0 CVEs."
+    },
+    "zerotier": {
+      "category": "networking",
+      "purpose_en": "Software-defined virtual LAN and peer-to-peer mesh VPN daemon (ZeroTier One) that connects distributed servers and devices over an encrypted layer-2 network.",
+      "purpose_es": "Demonio de LAN virtual definida por software y VPN mesh punto a punto (ZeroTier One) que conecta servidores y equipos distribuidos en una red cifrada de capa 2.",
+      "github_description": "Software-defined virtual LAN and encrypted peer-to-peer mesh VPN daemon (ZeroTier One). Source-built hardened multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "ZeroTier One software-defined virtual LAN & encrypted mesh VPN. Hardened Debian 13, 0 fixable CVEs."
+    },
+    "zola": {
+      "category": "devops",
+      "purpose_en": "Single-binary Rust static site generator with built-in Sass compilation, syntax highlighting, and search indexing for fast zero-dependency docs and blogs.",
+      "purpose_es": "Generador de sitios estáticos en Rust de un solo binario con compilación Sass integrada, resaltado de sintaxis e indexación de búsqueda para blogs y documentación sin dependencias.",
+      "github_description": "Single-binary Rust static site generator with built-in Sass and search indexing (Zola). Hardened rootless multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Zola single-binary Rust static site generator with built-in Sass. Rootless Debian 13, 0 CVEs."
+    }
+  }
+}
