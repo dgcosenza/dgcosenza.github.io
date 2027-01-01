@@ -29,6 +29,6 @@ jobs:
 
       - name: Sync categorized image purpose directory to GitLab
         env:
-          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+          GITLAB_TOKEN: ${{ secrets.GITLAB_DOCS_TOKEN || secrets.GITLAB_TOKEN }}
           GITLAB_NAMESPACE: ${{ secrets.GITLAB_NAMESPACE }}
         run: python3 scripts/sync-gitlab-docs.py
