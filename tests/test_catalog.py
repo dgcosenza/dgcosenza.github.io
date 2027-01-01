@@ -306,7 +306,10 @@ class CatalogParserTests(unittest.TestCase):
         )
         self.assertEqual(
             p404.external_scripts,
-            [f"/theme-init.js?v={build_catalog._asset_ver(build_catalog.THEME_INIT_JS)}"],
+            [
+                f"/theme-init.js?v={build_catalog._asset_ver(build_catalog.THEME_INIT_JS)}",
+                f"/catalog.js?v={build_catalog._asset_ver(build_catalog.CATALOG_JS)}",
+            ],
         )
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -462,6 +465,147 @@ class CatalogParserTests(unittest.TestCase):
         self.assertEqual(build_catalog.short_runtime_user("mysql:mysql"), "mysql")
         self.assertEqual(build_catalog.short_runtime_user("stirlingpdfuser:stirlingpdfgroup"), "stirlingpdfuser")
         self.assertEqual(build_catalog.short_runtime_user("caddy"), "caddy")
+
+    def test_bilingual_switcher_and_i18n_parity(self) -> None:
+        import re
+
+        i18n = build_catalog.CATALOG_I18N
+        self.assertEqual(set(i18n.keys()), {"en", "es"})
+        en_dict = i18n["en"]
+        es_dict = i18n["es"]
+        self.assertEqual(set(en_dict.keys()), set(es_dict.keys()))
+        self.assertGreater(len(en_dict), 80)
+
+        placeholder_re = re.compile(r"\{[0-9]+\}")
+        for key in sorted(en_dict):
+            en_val = en_dict[key]
+            es_val = es_dict[key]
+            self.assertIsInstance(en_val, str)
+            self.assertIsInstance(es_val, str)
+            self.assertTrue(len(en_val) > 0, f"empty en value for {key}")
+            if key != "t1Li2End":
+                self.assertTrue(len(es_val) > 0, f"empty es value for {key}")
+            self.assertEqual(
+                sorted(placeholder_re.findall(en_val)),
+                sorted(placeholder_re.findall(es_val)),
+                f"placeholder mismatch for {key}",
+            )
+            for lang_code, val in (("en", en_val), ("es", es_val)):
+                for bad in ("\u2014", "\u2015", "&mdash;", "&#8212;", "\u2026", "&hellip;", "&#8230;", "..."):
+                    self.assertNotIn(bad, val, f"forbidden typography {bad!r} in {lang_code}.{key}")
+
+        sample_item = {
+            "name": "demo",
+            "repo_name": "demo-docker",
+            "repo_url": "https://github.com/dgcosenza/demo-docker",
+            "description": "Hardened demo image",
+            "image": "dgcosenza/demo",
+            "hub_images": ["demo"],
+            "hub_url": "https://hub.docker.com/r/dgcosenza/demo",
+            "ghcr_ref": "ghcr.io/dgcosenza/demo",
+            "ghcr_url": "https://github.com/dgcosenza/demo-docker/pkgs/container/demo",
+            "gitlab_ref": "registry.gitlab.com/dgcosenza/containers/demo",
+            "gitlab_url": "https://gitlab.com/dgcosenza/containers/container_registry/1",
+            "gitlab_urls": {"demo": "https://gitlab.com/dgcosenza/containers/container_registry/1"},
+            "gitlab_digest": "registry.gitlab.com/dgcosenza/containers/demo@sha256:abc",
+            "upstream_name": "demo",
+            "upstream_version": "1.0.0",
+            "debian_version": "13.8",
+            "base_os": "Debian 13.8",
+            "base_image": "debian:trixie-slim",
+            "architectures": ["linux/amd64", "linux/arm64"],
+            "sizes_mb": {"amd64": "20.0", "arm64": "19.5"},
+            "packaging_license": "MIT",
+            "upstream_license": "Apache-2.0",
+            "ci_status": "success",
+            "ci_url": "https://github.com/dgcosenza/demo-docker/actions/runs/1",
+            "ci_updated": "2026-12-01T00:00:00Z",
+            "ci_run_id": 1,
+            "ci_rebuild_running": True,
+            "build_date": "2026-12-01",
+            "image_digest": "dgcosenza/demo@sha256:abc",
+            "ghcr_digest": "ghcr.io/dgcosenza/demo@sha256:abc",
+            "signed": True,
+            "slsa_provenance": True,
+            "release_provenance": True,
+            "sbom": True,
+            "release_tag": "1.0.0-20261201",
+            "release_url": "https://github.com/dgcosenza/demo-docker/releases/tag/1.0.0-20261201",
+            "fixable_critical_high": 0,
+            "unfixed_cve_count": 2,
+            "scorecard_score": 8.2,
+            "scorecard_date": "2026-12-01",
+            "scorecard_url": "https://scorecard.dev/viewer/?uri=github.com/dgcosenza/demo-docker",
+            "bestpractices_id": 100,
+            "bestpractices_level": "passing",
+            "bestpractices_url": "https://www.bestpractices.dev/en/projects/100",
+            "runtime_mode": "rootless",
+            "runtime_user": "1000:1000",
+            "github_stars": 3,
+            "dockerhub_stars": 1,
+            "dockerhub_pulls": 1000,
+            "ghcr_pulls": 500,
+            "total_pulls": 1500,
+        }
+        catalog = {
+            "owner": "dgcosenza",
+            "generated_at_utc": "2026-12-01T00:00:00Z",
+            "summary": {
+                "total_images": 1,
+                "total_hub_images": 1,
+                "passing_ci": 1,
+                "zero_fixable_cves": 1,
+                "signed_images": 1,
+                "slsa_images": 1,
+                "multi_arch_images": 1,
+                "best_practices_passing": 1,
+                "rootless_images": 1,
+                "drops_privileges_images": 0,
+                "root_images": 0,
+                "rebuilds_running": 1,
+                "github_stars": 3,
+                "dockerhub_stars": 1,
+                "gitlab_stars": 0,
+                "total_stars": 4,
+                "dockerhub_pulls": 1000,
+                "ghcr_pulls": 500,
+                "total_pulls": 1500,
+            },
+            "images": [sample_item],
+        }
+        rendered = build_catalog.render_html(catalog)
+        rendered_404 = build_catalog.render_404_html()
+
+        for page_name, html_doc in (("index.html", rendered), ("404.html", rendered_404)):
+            self.assertIn(
+                '<nav class="lang-switcher" aria-label="Language selector" data-i18n-aria-label="langNavAria">',
+                html_doc,
+                page_name,
+            )
+            self.assertIn('aria-hidden="true" focusable="false"', html_doc, page_name)
+            self.assertIn('class="lang-btn is-active" data-lang="en" aria-pressed="true"', html_doc, page_name)
+            self.assertIn('class="lang-btn" data-lang="es" aria-pressed="false"', html_doc, page_name)
+            self.assertNotIn("style=", html_doc, page_name)
+            self.assertIsNone(re.search(r"\bon[a-z]+\s*=", html_doc, re.IGNORECASE), page_name)
+            for bad in ("\u2014", "\u2015", "&mdash;", "&#8212;", "\u2026", "&hellip;", "&#8230;", "..."):
+                self.assertNotIn(bad, html_doc, f"forbidden {bad!r} in {page_name}")
+
+        i18n_attr_re = re.compile(
+            r'data-i18n(?:-(?:tpl|placeholder|title|title-tpl|aria-label|aria-tpl))?="([^"]+)"'
+        )
+        for page_name, html_doc in (("index.html", rendered), ("404.html", rendered_404)):
+            referenced = set(i18n_attr_re.findall(html_doc))
+            self.assertTrue(referenced, f"no i18n keys found in {page_name}")
+            missing_en = referenced - set(en_dict.keys())
+            missing_es = referenced - set(es_dict.keys())
+            self.assertEqual(missing_en, set(), f"missing en keys in {page_name}: {missing_en}")
+            self.assertEqual(missing_es, set(), f"missing es keys in {page_name}: {missing_es}")
+
+        self.assertIn('id="empty-row"', rendered)
+        self.assertIn("fnx_lang", build_catalog.CATALOG_JS)
+        self.assertIn("URLSearchParams", build_catalog.CATALOG_JS)
+        self.assertIn("history.replaceState", build_catalog.CATALOG_JS)
+        self.assertIn("fnx_lang", build_catalog.THEME_INIT_JS)
 
 
 class VerifyCatalogGateTests(unittest.TestCase):

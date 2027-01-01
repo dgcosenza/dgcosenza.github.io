@@ -945,12 +945,20 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 .skip-link:focus{left:0}
 .wrap{max-width:1380px;margin:0 auto;padding:2rem 1.25rem 3rem}
 header{margin-bottom:1.75rem}
-.eco-nav{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-bottom:1rem}
+.header-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-bottom:1rem}
+.eco-nav{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;flex:1 1 auto;min-width:0}
+.header-controls{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-left:auto;flex-shrink:0;max-width:100%}
+.lang-switcher{display:inline-flex;align-items:center;gap:2px;padding:2px 4px 2px 8px;border-radius:999px;border:1px solid var(--border);background:var(--surface);flex-shrink:0}
+.lang-icon{color:var(--accent);flex-shrink:0;margin-right:2px}
+.lang-btn{appearance:none;border:0;background:transparent;color:var(--text);font-family:inherit;font-size:.76rem;font-weight:700;letter-spacing:.05em;line-height:1;min-width:28px;min-height:28px;padding:0 .42rem;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:background-color .15s ease,color .15s ease}
+.lang-btn:hover{background:var(--surface-2);color:var(--text)}
+.lang-btn.is-active{background:#1d4ed8;color:#fff}
+.lang-sep{color:var(--muted);font-size:.76rem;user-select:none}
 .eco-link{display:inline-flex;align-items:center;padding:.35rem .75rem;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:.82rem;font-weight:600;line-height:1.25;text-decoration:none;transition:border-color .15s ease,background-color .15s ease}
 .eco-link:hover{border-color:var(--accent);background:var(--surface-2);color:var(--text);text-decoration:none}
 .eco-link.eco-cta{border-color:var(--accent);background:var(--info-bg);color:var(--text)}
 .eco-link.eco-cta:hover{border-color:var(--accent);background:var(--surface-2);color:var(--text)}
-.eco-theme-btn{margin-left:auto;cursor:pointer;font-family:inherit}
+.eco-theme-btn{cursor:pointer;font-family:inherit;min-height:34px}
 h1{margin:0 0 .4rem;font-size:1.85rem;letter-spacing:-.02em}
 .lead{margin:0;color:var(--muted);max-width:none;text-wrap:pretty}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.85rem;margin:1.5rem 0}
@@ -988,6 +996,7 @@ a code{color:var(--accent)}
 .btn-verify:hover,.btn-copy:hover{border-color:var(--accent)}
 .btn-copy.copied{background:var(--ok-bg);color:var(--ok-fg);border-color:var(--ok-fg)}
 .detail-row td{background:var(--surface-2);padding:.9rem 1rem}
+.empty-row td{text-align:center;color:var(--muted);padding:1.5rem 1rem;font-size:.9rem}
 .detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:.85rem}
 .detail-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.35rem}
 .detail-label{font-size:.76rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
@@ -1045,20 +1054,28 @@ footer{margin-top:2rem;padding-top:1.1rem;border-top:1px solid var(--border);col
 .back-to-top.is-visible{opacity:1;visibility:visible;pointer-events:auto}
 .back-to-top:hover{background:var(--surface);border-color:var(--accent);color:var(--text);text-decoration:none;transform:translateY(-2px)}
 @media (max-width:1220px){.commercial-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:720px){.wrap{padding:1.25rem .85rem 2.25rem}.eco-link{min-height:36px}.eco-theme-btn{margin-left:0}h1{font-size:1.5rem}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}.kpi:last-child:nth-child(odd){grid-column:1/-1}.search{flex:1 1 100%}.chip{min-height:36px}.result-count{width:100%;margin-left:0}.policy-card,.commercial-card{padding:1rem}.policy-grid,.commercial-grid,.pay-bar{grid-template-columns:1fr}.pay-block+.pay-block{border-left:none;border-top:1px solid var(--border);padding-left:0;padding-top:.85rem}.btn-cta,.btn-cta-secondary{min-height:42px}.pay-cta{width:100%}.pay-addr-row{flex-wrap:wrap}.pay-addr{flex:1 1 100%}.btn-copy-addr{min-height:38px}}
+@media (max-width:720px){.wrap{padding:1.25rem .85rem 2.25rem}.header-controls{margin-left:0}.lang-btn{min-width:34px;min-height:34px}.eco-link{min-height:36px}.eco-theme-btn{margin-left:0}h1{font-size:1.5rem}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}.kpi:last-child:nth-child(odd){grid-column:1/-1}.search{flex:1 1 100%}.chip{min-height:36px}.result-count{width:100%;margin-left:0}.policy-card,.commercial-card{padding:1rem}.policy-grid,.commercial-grid,.pay-bar{grid-template-columns:1fr}.pay-block+.pay-block{border-left:none;border-top:1px solid var(--border);padding-left:0;padding-top:.85rem}.btn-cta,.btn-cta-secondary{min-height:42px}.pay-cta{width:100%}.pay-addr-row{flex-wrap:wrap}.pay-addr{flex:1 1 100%}.btn-copy-addr{min-height:38px}}
+@media (pointer:coarse){.lang-btn{min-width:36px;min-height:36px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 """.strip()
 
 NOT_FOUND_CSS = (
-    ":root{color-scheme:dark;--bg:#0b1020;--surface:#121a2f;--border:#253457;--text:#e6edf7;--muted:#93a4c3;--accent:#60a5fa}"
-    "@media (prefers-color-scheme:light){:root:not([data-theme=\"dark\"]){color-scheme:light;--bg:#f6f8fc;--surface:#fff;--border:#d9e2ef;--text:#0f172a;--muted:#475569;--accent:#1d4ed8}}"
-    ":root[data-theme=\"light\"]{color-scheme:light;--bg:#f6f8fc;--surface:#fff;--border:#d9e2ef;--text:#0f172a;--muted:#475569;--accent:#1d4ed8}"
+    ":root{color-scheme:dark;--bg:#0b1020;--surface:#121a2f;--surface-2:#18233f;--border:#253457;--text:#e6edf7;--muted:#93a4c3;--accent:#60a5fa}"
+    "@media (prefers-color-scheme:light){:root:not([data-theme=\"dark\"]){color-scheme:light;--bg:#f6f8fc;--surface:#fff;--surface-2:#f1f5fb;--border:#d9e2ef;--text:#0f172a;--muted:#475569;--accent:#1d4ed8}}"
+    ":root[data-theme=\"light\"]{color-scheme:light;--bg:#f6f8fc;--surface:#fff;--surface-2:#f1f5fb;--border:#d9e2ef;--text:#0f172a;--muted:#475569;--accent:#1d4ed8}"
     "*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:1.5rem;"
     "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,sans-serif;background:var(--bg);color:var(--text)}"
-    ".card{max-width:480px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:2rem;text-align:center}"
-    "h1{margin:0 0 .5rem;font-size:1.6rem}p{color:var(--muted);margin:0 0 1.25rem}"
+    ".card{max-width:480px;width:100%;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:2rem;text-align:center}"
+    ".card-top{display:flex;justify-content:center;margin-bottom:1.1rem}"
+    ".lang-switcher{display:inline-flex;align-items:center;gap:2px;padding:2px 4px 2px 8px;border-radius:999px;border:1px solid var(--border);background:var(--surface-2)}"
+    ".lang-icon{color:var(--accent);flex-shrink:0;margin-right:2px}"
+    ".lang-btn{appearance:none;border:0;background:transparent;color:var(--text);font-family:inherit;font-size:.76rem;font-weight:700;letter-spacing:.05em;line-height:1;min-width:28px;min-height:28px;padding:0 .42rem;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:background-color .15s ease,color .15s ease}"
+    ".lang-btn:hover{background:var(--surface);color:var(--text)}"
+    ".lang-btn.is-active{background:#1d4ed8;color:#fff}"
+    ".lang-sep{color:var(--muted);font-size:.76rem;user-select:none}"
+    "h1{margin:0 0 .5rem;font-size:1.6rem}p{color:var(--muted);margin:0 0 1.25rem;line-height:1.5}"
     "a{display:inline-block;padding:.55rem 1rem;border-radius:8px;background:#1d4ed8;color:#fff;text-decoration:none;font-weight:600}"
-    "a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}"
+    "a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}"
 )
 
 THEME_INIT_JS = (
@@ -1068,12 +1085,444 @@ THEME_INIT_JS = (
     'const v=decodeURIComponent(s.slice(k.length+1));if(v==="light"||v==="dark")return v}}'
     '}catch(_e){}return null}'
     'let t=c();if(!t){try{const l=localStorage.getItem(k);if(l==="light"||l==="dark")t=l}catch(_e){}}'
-    'if(t)r.dataset.theme=t})();'
+    'if(t)r.dataset.theme=t;'
+    'try{const u=(new URLSearchParams(location.search).get("lang")||"").toLowerCase(),'
+    'sl=(localStorage.getItem("fnx_lang")||"").toLowerCase(),'
+    'lg=(u==="es"||u==="en")?u:(sl==="es"||sl==="en")?sl:"";'
+    'if(lg)r.lang=lg}catch(_e){}})();'
 )
 
+CATALOG_I18N: dict[str, dict[str, str]] = {
+    "en": {
+        "pageTitle": "FNX Labs Container Image Catalog - Daniel G. Cosenza",
+        "metaDesc": "Hardened, daily-rebuilt Debian 13 container images with Cosign OIDC signatures, SLSA Build L3 provenance, SBOMs, and zero fixable CVEs of any severity.",
+        "ogImageAlt": "FNX Labs Container Image Catalog - Hardened Debian 13 Container Images",
+        "ogLocale": "en_US",
+        "err404PageTitle": "404 - FNX Labs Container Image Catalog",
+        "err404Heading": "Page not found",
+        "err404Body": "The requested catalog path does not exist. Return to the FNX Labs Container Image Catalog maintained by Daniel G. Cosenza from FNX Labs.",
+        "err404Back": "Back to Container Catalog",
+        "skipToCatalog": "Skip to catalog",
+        "ecoNavAria": "FNX Labs Ecosystem",
+        "langNavAria": "Language selector",
+        "navBlog": "Engineering Blog",
+        "navGitlab": "GitLab Registry",
+        "navRetention": "Retention Policy",
+        "navCommercial": "Commercial SLA & Mirrors",
+        "navKofi": "Support on Ko-fi",
+        "navConsulting": "Custom Images & Consulting",
+        "themeDark": "Dark",
+        "themeLight": "Light",
+        "themeToDarkAria": "Switch to dark theme",
+        "themeToLightAria": "Switch to light theme",
+        "heroTitle": "FNX Labs Container Image Catalog",
+        "leadP1": "Hardened, daily-rebuilt Debian 13 (",
+        "leadP2": ") container images maintained by ",
+        "leadMaintainer": "Daniel G. Cosenza from FNX Labs",
+        "leadP3": ". Every published digest is gated on ",
+        "leadCveGate": "0 fixable CVEs of any severity",
+        "leadP4": " (Trivy + Grype on SBOM), efficiency-checked with Dive, keyless-signed with ",
+        "leadP5": ", attested with ",
+        "leadSboms": "SPDX & CycloneDX SBOMs",
+        "leadP6": " and ",
+        "leadP7": " provenance, and mirrored with identical multi-arch digests to ",
+        "leadAnd": ", and ",
+        "leadImpact": "Impact & Metrics",
+        "kpiSectionAria": "Catalog summary",
+        "kpiRepos": "Repositories ({0} Container Images)",
+        "kpiPassingCi": "Passing Daily CI",
+        "kpiZeroCve": "Zero Fixable CVEs (All Severities)",
+        "kpiSigned": "Cosign OIDC Signed",
+        "kpiMultiArch": "Multi-Arch (amd64 + arm64)",
+        "kpiBestPractices": "OpenSSF Best Practices Passing",
+        "kpiRootless": "Native Rootless (+{0} drop privs)",
+        "kpiPulls": "Pulls (Hub {0} \u00b7 GHCR {1})",
+        "kpiStars": "\u2605 {0} Stars (GH {1} \u00b7 Hub {2} \u00b7 GL {3})",
+        "searchPlaceholder": "Filter images by name or description",
+        "searchTitle": "Press / to focus",
+        "searchAria": "Filter images",
+        "chipAll": "All",
+        "chipPassing": "Passing CI",
+        "chipSigned": "Signed",
+        "chipMulti": "Multi-Arch",
+        "chipZero": "0 Fixable CVEs",
+        "chipRootless": "Rootless",
+        "chipOss": "Pure OSS",
+        "resultCount": "Showing {0} of {1} repositories",
+        "emptyState": "No repositories match the current search or filter.",
+        "thImage": "Image",
+        "thVersion": "Version / Base",
+        "thArch": "Architectures",
+        "thCi": "Daily CI",
+        "thCve": "CVE Gate",
+        "thSupply": "Supply Chain",
+        "thOpenssf": "OpenSSF",
+        "thLicenses": "Licenses",
+        "btnVerify": "Verify",
+        "btnCopy": "Copy",
+        "btnCopied": "Copied",
+        "rowReleases": "Releases",
+        "rowBuilt": "Built {0}",
+        "rowStarsAria": "{0} stars (GitHub {1}, Docker Hub {2})",
+        "hubPullsTitle": "Docker Hub: {0} pulls",
+        "ghcrPullsTitle": "GHCR: {0} pulls",
+        "rtRootlessTitle": "Runs natively as non-root OCI user {0}",
+        "rtDropsPrivs": "Drops privs",
+        "rtDropsPrivsTitle": "Starts as root for init/bind, drops privileges to non-root",
+        "rtRootTitle": "Requires root privileges at runtime",
+        "ciPassing": "passing",
+        "ciFailing": "failing",
+        "ciRebuildRunning": "rebuild running",
+        "cveZeroFixable": "0 fixable (all sev)",
+        "cveUnfixed": "{0} upstream-unfixed",
+        "cveFixable": "{0} fixable",
+        "scorecardAria": "OpenSSF Scorecard {0} out of 10",
+        "bpPassing": "Best Practices: passing",
+        "bpSilver": "Best Practices: silver",
+        "bpGold": "Best Practices: gold",
+        "bpUnregistered": "Best Practices: unregistered",
+        "licPkg": "pkg: {0}",
+        "licUp": "up: {0}",
+        "licUpWrapper": "up: {0} (wrapper)",
+        "licSeeRepo": "up: see repo",
+        "detPullLabel": "Pinned pull (Hub \u00b7 GHCR \u00b7 GitLab)",
+        "detCosignLabel": "Cosign OIDC verification",
+        "detSlsaLabel": "SLSA Build L3 provenance verification",
+        "detCopyPullAria": "Copy pull commands for {0}",
+        "detCopyCosignAria": "Copy Cosign verification command for {0}",
+        "detCopySlsaAria": "Copy SLSA attestation command for {0}",
+        "commHeading": "Commercial Support, Immutable Mirrors & Custom Images",
+        "commPill": "FNX Labs \u00b7 Commercial SLA & B2B Engineering",
+        "commLeadP1": "All {0} public repositories remain ",
+        "commLeadStrong1": "MIT-licensed and free to pull forever",
+        "commLeadP2": ". For engineering teams requiring multi-year digest immutability, guaranteed CVE response SLAs, or hardened builds for proprietary stacks, ",
+        "commLeadP3": " delivers fixed-scope commercial options with zero vendor lock-in.",
+        "t1Pill": "Free \u00b7 MIT",
+        "t1Title": "Community",
+        "t1Unit": "forever",
+        "t1Li1Strong": "{0} repos / {1} images",
+        "t1Li1Rest": " across Docker Hub, GHCR & GitLab",
+        "t1Li2Mid": " & series tags kept forever \u00b7 daily ",
+        "t1Li2End": " rebuilds",
+        "t1Li3Strong": "30-day rolling",
+        "t1Li3Mid": " snapshot retention (",
+        "t1Li3Link": "Retention Policy",
+        "t1Li4": "Keyless Cosign OIDC, SPDX/CycloneDX SBOM & SLSA L3",
+        "t1Cta1": "Browse Public Images",
+        "t2Pill": "Solves 30d Pruning",
+        "t2Title": "Team Immutable Mirror",
+        "t2Unit": "/ month",
+        "t2Li1Pre": "Private OCI mirror retaining pinned ",
+        "t2Li1Mid": " digests for ",
+        "t2Li1Strong": "12\u201324 months",
+        "t2Li2Pre": "Directly bridges the 30-day public pruning window documented in ",
+        "t2Li3": "Proactive CVE & upstream breaking-change advisories",
+        "t2Li4": "Preserves Cosign signatures, SBOMs & SLSA L3 attestations",
+        "t2Cta1": "Request Mirror Access",
+        "ctaServiceDetails": "Service Details",
+        "t3Pill": "Up to 3 Images",
+        "t3Title": "Custom Hardened Image SLA",
+        "t3Li1Pre": "Dedicated multi-arch (",
+        "t3Li1End": ") hardened builds for your stack",
+        "t3Li2Strong": "<48h critical CVE rebuild SLA",
+        "t3Li2End": " with blocking Trivy + Grype gates",
+        "t3Li3": "Audit-ready SPDX/CycloneDX SBOM & SLSA Build L3 bundles",
+        "t3Li4": "Private OCI registry delivery & direct maintainer channel",
+        "t3Cta1": "Inquire About SLA",
+        "t4Pill": "Fixed \u00b7 7\u201310 Days",
+        "t4Title": "Supply-Chain Hardening Sprint",
+        "t4Unit": "fixed",
+        "t4Li1Pre": "Harden up to ",
+        "t4Li1Strong": "6 of your own production images",
+        "t4Li1End": " in 7\u201310 business days via FNX Labs",
+        "t4Li2Pre": "Rootless Debian 13 / ",
+        "t4Li2End": " refactor, 0 fixable CVEs & Dive >=95%",
+        "t4Li3": "Automated Cosign OIDC, SBOMs, SLSA L3 & SHA-pinned CI workflows",
+        "t4Li4": "Complete handoff documentation & OpenSSF Scorecard uplift",
+        "t4Cta1": "Book Hardening Sprint",
+        "t4Cta2": "View All Sprints",
+        "paySponsorTitle": "Sponsor via Ko-fi, Patreon or PayPal.Me",
+        "paySponsorPill": "One-time or Monthly",
+        "paySponsorDesc": "Support daily hardened image maintenance via Ko-fi (PayPal or card), Patreon, or PayPal.Me. Direct PayPal USD invoicing is also available for commercial SLA tiers & hardening sprints.",
+        "payCryptoPill": "BNB Smart Chain (BEP20) only",
+        "payCopyAddrAria": "Copy BNB Smart Chain BEP20 address",
+        "payCryptoWarnPre": "Send on BNB Smart Chain (BEP20) network only. Need a native BTC or native ADA address? ",
+        "payCryptoWarnLink": "Request by email",
+        "commNoteStrong": "Direct inquiries & sponsorship:",
+        "commNoteMid": " \u00b7 Fixed-scope B2B engineering & SLAs at ",
+        "commNoteEnd": " \u00b7 Zero recurring lock-in - all pipelines and Dockerfiles remain in your repositories.",
+        "retHeading": "Image Retention & Cleanup Policy",
+        "retCadencePill": "Weekly cleanup \u00b7 {0}",
+        "retLeadP1": "Because every repository rebuilds daily with ",
+        "retLeadP2": " across ",
+        "retLeadAnd": ", and ",
+        "retLeadP3": ", automated weekly cleanup prunes expired historical snapshots while preserving all active tags, rollback floors, multi-arch child manifests, and Cosign/SBOM/SLSA attestations.",
+        "retI1Title": "Floating & series tags",
+        "retI1Pill": "Kept forever",
+        "retI1Desc": " - never deleted; updated daily after passing all security gates.",
+        "retI2Title": "Upstream version tags",
+        "retI2Pill": "Current + 2 prior",
+        "retI2DescP1": "Version tags (e.g. ",
+        "retI2DescP2": ") retain at least the ",
+        "retI2DescStrong1": "3 newest versions",
+        "retI2DescP3": " per track and minimum ",
+        "retI2DescStrong2": "30 days",
+        "retI3Title": "Daily dated snapshots",
+        "retI3Pill": "30 days \u00b7 min 14",
+        "retI3DescP1": "Date-stamped tags (",
+        "retI3DescP2": ") are pruned after ",
+        "retI3DescStrong1": "30 days",
+        "retI3DescP3": ", always keeping at least the ",
+        "retI3DescStrong2": "14 most recent",
+        "retI3DescP4": " daily builds per track.",
+        "retI4Title": "Commit SHA & untagged",
+        "retI4Pill": "14 days \u00b7 min 7",
+        "retI4DescP1": "Staging tags (",
+        "retI4DescP2": ") expire after ",
+        "retI4DescStrong1": "14 days",
+        "retI4DescP3": " (min 7 kept). Superseded untagged layers & unreferenced referrers expire after ",
+        "retI4DescStrong2": "14 days",
+        "retI4DescP4": "; live children & signatures are protected.",
+        "retNoteStrong1": "Consumer guidance:",
+        "retNoteP1": " GitHub Releases (signed checksums, SPDX/CycloneDX SBOMs, and SLSA L3 bundles) are kept ",
+        "retNoteStrong2": "indefinitely",
+        "retNoteP2": ". If you pin by immutable ",
+        "retNoteP3": " digest for more than 30 days without rotating, mirror verified digests to a private registry or use the ",
+        "retNoteLink": "Team Immutable Mirror",
+        "retNoteP4": " (12\u201324 month digest retention). Full specification: ",
+        "footMaintained": "Maintained by ",
+        "footFrom": " from ",
+        "footServices": "B2B Services",
+        "footContact": "Contact",
+        "footMit": "Packaging licensed under MIT",
+        "footSnapshot": "Snapshot ",
+        "footRebuildOne": " ({0} daily rebuild running; status shows the last completed run)",
+        "footRebuildMany": " ({0} daily rebuilds running; status shows the last completed run)",
+        "footSource": "Source",
+        "backToTop": "Back to top",
+    },
+    "es": {
+        "pageTitle": "Cat\u00e1logo de Im\u00e1genes de Contenedores FNX Labs - Daniel G. Cosenza",
+        "metaDesc": "Im\u00e1genes de contenedores Debian 13 endurecidas y reconstruidas diariamente con firmas Cosign OIDC, procedencia SLSA Build L3, SBOMs y cero CVEs corregibles de cualquier severidad.",
+        "ogImageAlt": "Cat\u00e1logo de Im\u00e1genes de Contenedores FNX Labs - Im\u00e1genes Debian 13 Endurecidas",
+        "ogLocale": "es_AR",
+        "err404PageTitle": "404 - Cat\u00e1logo de Im\u00e1genes de Contenedores FNX Labs",
+        "err404Heading": "P\u00e1gina no encontrada",
+        "err404Body": "La ruta solicitada del cat\u00e1logo no existe. Regresa al Cat\u00e1logo de Im\u00e1genes de Contenedores FNX Labs mantenido por Daniel G. Cosenza de FNX Labs.",
+        "err404Back": "Volver al Cat\u00e1logo de Contenedores",
+        "skipToCatalog": "Ir al cat\u00e1logo",
+        "ecoNavAria": "Ecosistema FNX Labs",
+        "langNavAria": "Selector de idioma",
+        "navBlog": "Blog T\u00e9cnico",
+        "navGitlab": "Registro GitLab",
+        "navRetention": "Pol\u00edtica de Retenci\u00f3n",
+        "navCommercial": "SLA Comercial y Mirrors",
+        "navKofi": "Apoyar en Ko-fi",
+        "navConsulting": "Im\u00e1genes a Medida y Consultor\u00eda",
+        "themeDark": "Oscuro",
+        "themeLight": "Claro",
+        "themeToDarkAria": "Cambiar a tema oscuro",
+        "themeToLightAria": "Cambiar a tema claro",
+        "heroTitle": "Cat\u00e1logo de Im\u00e1genes de Contenedores FNX Labs",
+        "leadP1": "Im\u00e1genes de contenedores Debian 13 (",
+        "leadP2": ") endurecidas y reconstruidas diariamente por ",
+        "leadMaintainer": "Daniel G. Cosenza de FNX Labs",
+        "leadP3": ". Cada digest publicado exige ",
+        "leadCveGate": "0 CVEs corregibles de cualquier severidad",
+        "leadP4": " (Trivy + Grype sobre SBOM), verificaci\u00f3n de eficiencia con Dive, firma sin clave con ",
+        "leadP5": ", atestaci\u00f3n con ",
+        "leadSboms": "SBOMs SPDX y CycloneDX",
+        "leadP6": " y procedencia ",
+        "leadP7": ", replicadas con digests multi-arch id\u00e9nticos en ",
+        "leadAnd": " y ",
+        "leadImpact": "Impacto y M\u00e9tricas",
+        "kpiSectionAria": "Resumen del cat\u00e1logo",
+        "kpiRepos": "Repositorios ({0} Im\u00e1genes de Contenedores)",
+        "kpiPassingCi": "CI Diario Exitoso",
+        "kpiZeroCve": "Cero CVEs Corregibles (Todas las Severidades)",
+        "kpiSigned": "Firmadas con Cosign OIDC",
+        "kpiMultiArch": "Multi-Arch (amd64 + arm64)",
+        "kpiBestPractices": "OpenSSF Best Practices Aprobados",
+        "kpiRootless": "Rootless Nativas (+{0} reducen privs.)",
+        "kpiPulls": "Descargas (Hub {0} \u00b7 GHCR {1})",
+        "kpiStars": "\u2605 {0} Estrellas (GH {1} \u00b7 Hub {2} \u00b7 GL {3})",
+        "searchPlaceholder": "Filtrar im\u00e1genes por nombre o descripci\u00f3n",
+        "searchTitle": "Presiona / para enfocar",
+        "searchAria": "Filtrar im\u00e1genes",
+        "chipAll": "Todos",
+        "chipPassing": "CI Exitoso",
+        "chipSigned": "Firmadas",
+        "chipMulti": "Multi-Arch",
+        "chipZero": "0 CVEs Corregibles",
+        "chipRootless": "Rootless",
+        "chipOss": "OSS Puro",
+        "resultCount": "Mostrando {0} de {1} repositorios",
+        "emptyState": "Ning\u00fan repositorio coincide con la b\u00fasqueda o el filtro actual.",
+        "thImage": "Imagen",
+        "thVersion": "Versi\u00f3n / Base",
+        "thArch": "Arquitecturas",
+        "thCi": "CI Diario",
+        "thCve": "Control CVE",
+        "thSupply": "Cadena de Suministro",
+        "thOpenssf": "OpenSSF",
+        "thLicenses": "Licencias",
+        "btnVerify": "Verificar",
+        "btnCopy": "Copiar",
+        "btnCopied": "Copiado",
+        "rowReleases": "Lanzamientos",
+        "rowBuilt": "Compilada {0}",
+        "rowStarsAria": "{0} estrellas (GitHub {1}, Docker Hub {2})",
+        "hubPullsTitle": "Docker Hub: {0} descargas",
+        "ghcrPullsTitle": "GHCR: {0} descargas",
+        "rtRootlessTitle": "Se ejecuta de forma nativa como usuario OCI sin root {0}",
+        "rtDropsPrivs": "Reduce privs.",
+        "rtDropsPrivsTitle": "Inicia como root para inicializar y reduce privilegios a usuario sin root",
+        "rtRootTitle": "Requiere privilegios root en tiempo de ejecuci\u00f3n",
+        "ciPassing": "exitoso",
+        "ciFailing": "con fallos",
+        "ciRebuildRunning": "reconstrucci\u00f3n en curso",
+        "cveZeroFixable": "0 corregibles (toda sev.)",
+        "cveUnfixed": "{0} sin parche upstream",
+        "cveFixable": "{0} corregibles",
+        "scorecardAria": "OpenSSF Scorecard {0} de 10",
+        "bpPassing": "Best Practices: aprobado",
+        "bpSilver": "Best Practices: plata",
+        "bpGold": "Best Practices: oro",
+        "bpUnregistered": "Best Practices: sin registrar",
+        "licPkg": "emp.: {0}",
+        "licUp": "orig.: {0}",
+        "licUpWrapper": "orig.: {0} (envoltorio)",
+        "licSeeRepo": "orig.: ver repo",
+        "detPullLabel": "Descarga fijada por digest (Hub \u00b7 GHCR \u00b7 GitLab)",
+        "detCosignLabel": "Verificaci\u00f3n Cosign OIDC",
+        "detSlsaLabel": "Verificaci\u00f3n de procedencia SLSA Build L3",
+        "detCopyPullAria": "Copiar comandos pull para {0}",
+        "detCopyCosignAria": "Copiar comando de verificaci\u00f3n Cosign para {0}",
+        "detCopySlsaAria": "Copiar comando de atestaci\u00f3n SLSA para {0}",
+        "commHeading": "Soporte Comercial, Mirrors Inmutables e Im\u00e1genes a Medida",
+        "commPill": "FNX Labs \u00b7 SLA Comercial e Ingenier\u00eda B2B",
+        "commLeadP1": "Los {0} repositorios p\u00fablicos siguen siendo ",
+        "commLeadStrong1": "licenciados bajo MIT y gratuitos para descargar para siempre",
+        "commLeadP2": ". Para equipos de ingenier\u00eda que requieren inmutabilidad de digests multianual, SLAs garantizados de respuesta ante CVEs o compilaciones endurecidas para stacks privados, ",
+        "commLeadP3": " ofrece opciones comerciales de alcance fijo sin dependencia de proveedor.",
+        "t1Pill": "Gratis \u00b7 MIT",
+        "t1Title": "Comunidad",
+        "t1Unit": "para siempre",
+        "t1Li1Strong": "{0} repos / {1} im\u00e1genes",
+        "t1Li1Rest": " en Docker Hub, GHCR y GitLab",
+        "t1Li2Mid": " y etiquetas de serie conservadas siempre \u00b7 reconstrucciones diarias ",
+        "t1Li2End": "",
+        "t1Li3Strong": "Retenci\u00f3n m\u00f3vil de 30 d\u00edas",
+        "t1Li3Mid": " para instant\u00e1neas (",
+        "t1Li3Link": "Pol\u00edtica de Retenci\u00f3n",
+        "t1Li4": "Cosign OIDC sin clave, SBOM SPDX/CycloneDX y SLSA L3",
+        "t1Cta1": "Explorar Im\u00e1genes P\u00fablicas",
+        "t2Pill": "Resuelve Purga de 30d",
+        "t2Title": "Mirror Inmutable para Equipos",
+        "t2Unit": "/ mes",
+        "t2Li1Pre": "Mirror OCI privado con retenci\u00f3n de digests ",
+        "t2Li1Mid": " fijados durante ",
+        "t2Li1Strong": "12\u201324 meses",
+        "t2Li2Pre": "Cubre la ventana p\u00fablica de purga de 30 d\u00edas documentada en ",
+        "t2Li3": "Avisos proactivos de CVEs y cambios incompatibles upstream",
+        "t2Li4": "Conserva firmas Cosign, SBOMs y atestaciones SLSA L3",
+        "t2Cta1": "Solicitar Acceso al Mirror",
+        "ctaServiceDetails": "Detalles del Servicio",
+        "t3Pill": "Hasta 3 Im\u00e1genes",
+        "t3Title": "SLA de Im\u00e1genes Endurecidas a Medida",
+        "t3Li1Pre": "Compilaciones endurecidas multi-arch (",
+        "t3Li1End": ") dedicadas para tu stack",
+        "t3Li2Strong": "SLA de reconstrucci\u00f3n <48h ante CVEs cr\u00edticos",
+        "t3Li2End": " con compuertas bloqueantes Trivy + Grype",
+        "t3Li3": "Paquetes listos para auditor\u00eda con SBOM SPDX/CycloneDX y SLSA Build L3",
+        "t3Li4": "Entrega en registro OCI privado y canal directo con el mantenedor",
+        "t3Cta1": "Consultar por SLA",
+        "t4Pill": "Fijo \u00b7 7\u201310 D\u00edas",
+        "t4Title": "Sprint de Endurecimiento de Cadena de Suministro",
+        "t4Unit": "fijo",
+        "t4Li1Pre": "Endurecimiento de hasta ",
+        "t4Li1Strong": "6 im\u00e1genes productivas propias",
+        "t4Li1End": " en 7\u201310 d\u00edas h\u00e1biles junto a FNX Labs",
+        "t4Li2Pre": "Refactorizaci\u00f3n rootless en Debian 13 / ",
+        "t4Li2End": ", 0 CVEs corregibles y Dive >=95%",
+        "t4Li3": "Cosign OIDC automatizado, SBOMs, SLSA L3 y workflows CI fijados por SHA",
+        "t4Li4": "Documentaci\u00f3n completa de entrega y mejora en OpenSSF Scorecard",
+        "t4Cta1": "Reservar Sprint de Endurecimiento",
+        "t4Cta2": "Ver Todos los Sprints",
+        "paySponsorTitle": "Patrocinar v\u00eda Ko-fi, Patreon o PayPal.Me",
+        "paySponsorPill": "\u00danico o Mensual",
+        "paySponsorDesc": "Apoya el mantenimiento diario de im\u00e1genes endurecidas v\u00eda Ko-fi (PayPal o tarjeta), Patreon o PayPal.Me. Tambi\u00e9n ofrecemos facturaci\u00f3n directa en USD por PayPal para planes SLA comerciales y sprints de endurecimiento.",
+        "payCryptoPill": "Solo BNB Smart Chain (BEP20)",
+        "payCopyAddrAria": "Copiar direcci\u00f3n BNB Smart Chain BEP20",
+        "payCryptoWarnPre": "Env\u00eda \u00fanicamente por la red BNB Smart Chain (BEP20). \u00bfNecesitas una direcci\u00f3n nativa de BTC o ADA? ",
+        "payCryptoWarnLink": "Solicitar por email",
+        "commNoteStrong": "Consultas directas y patrocinio:",
+        "commNoteMid": " \u00b7 Ingenier\u00eda B2B de alcance fijo y SLAs en ",
+        "commNoteEnd": " \u00b7 Sin dependencia recurrente - todos los pipelines y Dockerfiles permanecen en tus repositorios.",
+        "retHeading": "Pol\u00edtica de Retenci\u00f3n y Limpieza de Im\u00e1genes",
+        "retCadencePill": "Limpieza semanal \u00b7 {0}",
+        "retLeadP1": "Debido a que cada repositorio se reconstruye diariamente con ",
+        "retLeadP2": " en ",
+        "retLeadAnd": " y ",
+        "retLeadP3": ", la limpieza semanal automatizada elimina instant\u00e1neas hist\u00f3ricas vencidas conservando todas las etiquetas activas, puntos de rollback, manifiestos multi-arch hijos y atestaciones Cosign/SBOM/SLSA.",
+        "retI1Title": "Etiquetas flotantes y de serie",
+        "retI1Pill": "Conservadas siempre",
+        "retI1Desc": " - nunca se eliminan; se actualizan a diario tras superar todas las compuertas de seguridad.",
+        "retI2Title": "Etiquetas de versi\u00f3n upstream",
+        "retI2Pill": "Actual + 2 previas",
+        "retI2DescP1": "Las etiquetas de versi\u00f3n (por ej. ",
+        "retI2DescP2": ") conservan al menos las ",
+        "retI2DescStrong1": "3 versiones m\u00e1s recientes",
+        "retI2DescP3": " por rama y un m\u00ednimo de ",
+        "retI2DescStrong2": "30 d\u00edas",
+        "retI3Title": "Instant\u00e1neas diarias con fecha",
+        "retI3Pill": "30 d\u00edas \u00b7 m\u00edn. 14",
+        "retI3DescP1": "Las etiquetas con fecha (",
+        "retI3DescP2": ") se purgan tras ",
+        "retI3DescStrong1": "30 d\u00edas",
+        "retI3DescP3": ", conservando siempre al menos las ",
+        "retI3DescStrong2": "14 m\u00e1s recientes",
+        "retI3DescP4": " compilaciones diarias por rama.",
+        "retI4Title": "SHA de commit y sin etiqueta",
+        "retI4Pill": "14 d\u00edas \u00b7 m\u00edn. 7",
+        "retI4DescP1": "Las etiquetas de staging (",
+        "retI4DescP2": ") expiran tras ",
+        "retI4DescStrong1": "14 d\u00edas",
+        "retI4DescP3": " (m\u00edn. 7 conservadas). Las capas sin etiqueta reemplazadas y referrers sin referencia expiran tras ",
+        "retI4DescStrong2": "14 d\u00edas",
+        "retI4DescP4": "; los manifiestos hijos activos y las firmas est\u00e1n protegidos.",
+        "retNoteStrong1": "Gu\u00eda para consumidores:",
+        "retNoteP1": " Los lanzamientos de GitHub (checksums firmados, SBOMs SPDX/CycloneDX y paquetes SLSA L3) se conservan ",
+        "retNoteStrong2": "indefinidamente",
+        "retNoteP2": ". Si fijas im\u00e1genes mediante digest inmutable ",
+        "retNoteP3": " por m\u00e1s de 30 d\u00edas sin rotar, replica los digests verificados en un registro privado o utiliza el ",
+        "retNoteLink": "Mirror Inmutable para Equipos",
+        "retNoteP4": " (retenci\u00f3n de digests de 12\u201324 meses). Especificaci\u00f3n completa: ",
+        "footMaintained": "Mantenido por ",
+        "footFrom": " de ",
+        "footServices": "Servicios B2B",
+        "footContact": "Contacto",
+        "footMit": "Empaquetado bajo licencia MIT",
+        "footSnapshot": "Instant\u00e1nea ",
+        "footRebuildOne": " ({0} reconstrucci\u00f3n diaria en curso; el estado muestra la \u00faltima ejecuci\u00f3n completada)",
+        "footRebuildMany": " ({0} reconstrucciones diarias en curso; el estado muestra la \u00faltima ejecuci\u00f3n completada)",
+        "footSource": "C\u00f3digo fuente",
+        "backToTop": "Volver arriba",
+    },
+}
+
+_CATALOG_I18N_JSON = json.dumps(CATALOG_I18N, ensure_ascii=False, separators=(",", ":"))
+
 CATALOG_JS = (
-    '(function(){const TK="fnx-theme",root=document.documentElement,tBtn=document.getElementById("theme-toggle"),'
-    'mq=window.matchMedia("(prefers-color-scheme: light)");'
+    '(function(){"use strict";const TK="fnx-theme",LK="fnx_lang",DEFAULT_LANG="en",'
+    'DICT=' + _CATALOG_I18N_JSON + ','
+    'root=document.documentElement,tBtn=document.getElementById("theme-toggle"),'
+    'mq=window.matchMedia("(prefers-color-scheme: light)"),copyTimers=new WeakMap();'
+    'let activeLang=DEFAULT_LANG;'
+    'function hasKey(obj,key){return Boolean(key&&Object.prototype.hasOwnProperty.call(obj,key))}'
+    'function fmt(tpl,vals){let out=String(tpl||"");for(let i=0;i<vals.length;i++){out=out.split("{"+i+"}").join(vals[i])}return out}'
+    'function locVal(key,val,code){if(code==="es"&&key==="retCadencePill"&&val.indexOf("Sundays ")===0){return"Domingos "+val.slice(8)}return val}'
+    'function getVals(el,key,code){const vals=[];for(let i=1;i<=4;i++){const v=el.getAttribute("data-v"+i);if(v===null)break;vals.push(locVal(key,v,code))}return vals}'
     'function rdCk(){try{const p=document.cookie?document.cookie.split(";"):[];'
     'for(let i=0;i<p.length;i++){const s=p[i].trim();if(s.indexOf(TK+"=")===0){'
     'const v=decodeURIComponent(s.slice(TK.length+1));if(v==="light"||v==="dark")return v}}'
@@ -1086,8 +1535,9 @@ CATALOG_JS = (
     'if(h==="fnxlabs.net.ar"||h.endsWith(".fnxlabs.net.ar"))c+="; Domain=.fnxlabs.net.ar";'
     'if(location.protocol==="https:")c+="; Secure";document.cookie=c}catch(_e){}}'
     'function curTh(){const s=rdSv();return s||(mq.matches?"light":"dark")}'
-    'function syncBtn(th){if(!tBtn)return;const isL=th==="light";tBtn.textContent=isL?"Dark":"Light";'
-    'tBtn.setAttribute("aria-label",isL?"Switch to dark theme":"Switch to light theme");'
+    'function syncBtn(th){if(!tBtn)return;const isL=th==="light",t=DICT[activeLang];'
+    'tBtn.textContent=isL?t.themeDark:t.themeLight;'
+    'tBtn.setAttribute("aria-label",isL?t.themeToDarkAria:t.themeToLightAria);'
     'tBtn.setAttribute("aria-pressed",String(isL))}'
     'function apTh(th,sv){root.dataset.theme=th;if(sv)wrSv(th);syncBtn(th)}'
     'const initSv=rdSv();if(initSv)apTh(initSv,false);else syncBtn(curTh());'
@@ -1096,12 +1546,16 @@ CATALOG_JS = (
     'const s=rdSv();if(s&&s!==root.dataset.theme)apTh(s,false)});'
     'if(mq.addEventListener){mq.addEventListener("change",function(){if(!rdSv()){delete root.dataset.theme;syncBtn(curTh())}})}'
     'let activeFilter="all";const q=document.getElementById("q"),countEl=document.getElementById("result-count"),'
-    'toolbar=document.querySelector(".toolbar"),tbody=document.getElementById("rows");let rows=null;'
-    'function getRows(){return rows||(rows=tbody.querySelectorAll("tr.img-row"))}'
-    'function copyText(cBtn,text){if(!text)return;const done=function(){cBtn.textContent="Copied";'
-    'cBtn.classList.add("copied");window.setTimeout(function(){cBtn.textContent="Copy";cBtn.classList.remove("copied")},1600)};'
+    'toolbar=document.querySelector(".toolbar"),tbody=document.getElementById("rows"),'
+    'emptyRow=document.getElementById("empty-row");let rows=null;'
+    'function getRows(){return rows||(rows=tbody?tbody.querySelectorAll("tr.img-row"):[])}'
+    'function copyText(cBtn,text){if(!text)return;const done=function(){'
+    'const prev=copyTimers.get(cBtn);if(prev)window.clearTimeout(prev);'
+    'cBtn.textContent=DICT[activeLang].btnCopied;cBtn.classList.add("copied");'
+    'copyTimers.set(cBtn,window.setTimeout(function(){'
+    'cBtn.textContent=DICT[activeLang].btnCopy;cBtn.classList.remove("copied");copyTimers.delete(cBtn)},1600))};'
     'if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done).catch(function(){})}'
-    'function apply(){const term=(q.value||"").trim().toLowerCase(),list=getRows();let shown=0;'
+    'function apply(){if(!q||!tbody)return;const term=(q.value||"").trim().toLowerCase(),list=getRows();let shown=0;'
     'for(let i=0;i<list.length;i++){const tr=list[i],detBtn=tr.querySelector(".btn-verify"),'
     'det=detBtn?document.getElementById(detBtn.dataset.target):null;let ok=true;'
     'if(term&&!(tr.dataset.name.includes(term)||tr.dataset.desc.includes(term)))ok=false;'
@@ -1112,21 +1566,60 @@ CATALOG_JS = (
     'if(activeFilter==="oss"&&tr.dataset.oss!=="1")ok=false;'
     'if(activeFilter==="rootless"&&tr.dataset.runtime!=="rootless")ok=false;'
     'tr.hidden=!ok;if(ok)shown+=1;if(!ok&&det){det.hidden=true;if(detBtn)detBtn.setAttribute("aria-expanded","false")}}'
-    'if(countEl)countEl.textContent="Showing "+shown+" of "+list.length+" repositories"}'
-    'q.addEventListener("input",apply);'
+    'if(emptyRow)emptyRow.hidden=!(list.length>0&&shown===0);'
+    'if(countEl)countEl.textContent=fmt(DICT[activeLang].resultCount,[String(shown),String(list.length)])}'
+    'function syncLangBtns(code){document.querySelectorAll(".lang-btn").forEach(function(btn){'
+    'const active=btn.getAttribute("data-lang")===code;'
+    'btn.classList.toggle("is-active",active);btn.setAttribute("aria-pressed",active?"true":"false")})}'
+    'function applyLanguage(lang,persist){const code=lang==="es"?"es":"en";activeLang=code;const t=DICT[code];'
+    'const is404=Boolean(document.querySelector(\'[data-i18n="err404Heading"]\'));'
+    'root.lang=code;document.title=is404?t.err404PageTitle:t.pageTitle;'
+    'if(!is404){const metas=['
+    '[\'meta[name="description"]\',t.metaDesc],'
+    '[\'meta[property="og:title"]\',t.pageTitle],'
+    '[\'meta[property="og:description"]\',t.metaDesc],'
+    '[\'meta[property="og:image:alt"]\',t.ogImageAlt],'
+    '[\'meta[property="og:locale"]\',t.ogLocale],'
+    '[\'meta[name="twitter:title"]\',t.pageTitle],'
+    '[\'meta[name="twitter:description"]\',t.metaDesc]];'
+    'for(let i=0;i<metas.length;i++){const m=document.querySelector(metas[i][0]);if(m&&metas[i][1])m.setAttribute("content",metas[i][1])}}'
+    'document.querySelectorAll("[data-i18n]").forEach(function(el){const k=el.getAttribute("data-i18n");if(hasKey(t,k))el.textContent=t[k]});'
+    'document.querySelectorAll("[data-i18n-tpl]").forEach(function(el){const k=el.getAttribute("data-i18n-tpl");if(hasKey(t,k))el.textContent=fmt(t[k],getVals(el,k,code))});'
+    'document.querySelectorAll("[data-i18n-placeholder]").forEach(function(el){const k=el.getAttribute("data-i18n-placeholder");if(hasKey(t,k))el.setAttribute("placeholder",t[k])});'
+    'document.querySelectorAll("[data-i18n-title]").forEach(function(el){const k=el.getAttribute("data-i18n-title");if(hasKey(t,k))el.setAttribute("title",t[k])});'
+    'document.querySelectorAll("[data-i18n-title-tpl]").forEach(function(el){const k=el.getAttribute("data-i18n-title-tpl");if(hasKey(t,k))el.setAttribute("title",fmt(t[k],getVals(el,k,code)))});'
+    'document.querySelectorAll("[data-i18n-aria-label]").forEach(function(el){const k=el.getAttribute("data-i18n-aria-label");if(hasKey(t,k))el.setAttribute("aria-label",t[k])});'
+    'document.querySelectorAll("[data-i18n-aria-tpl]").forEach(function(el){const k=el.getAttribute("data-i18n-aria-tpl");if(hasKey(t,k))el.setAttribute("aria-label",fmt(t[k],getVals(el,k,code)))});'
+    'document.querySelectorAll(".btn-copy").forEach(function(btn){const prev=copyTimers.get(btn);if(prev){window.clearTimeout(prev);copyTimers.delete(btn)}btn.classList.remove("copied");btn.textContent=t.btnCopy});'
+    'syncLangBtns(code);syncBtn(root.dataset.theme||curTh());if(q&&tbody)apply();'
+    'if(persist){try{localStorage.setItem(LK,code)}catch(_e){}}}'
+    'const params=new URLSearchParams(window.location.search),urlLang=(params.get("lang")||"").toLowerCase();'
+    'let savedLang="";try{savedLang=(localStorage.getItem(LK)||"").toLowerCase()}catch(_e){}'
+    'const initialLang=(urlLang==="es"||urlLang==="en")?urlLang:(savedLang==="es"||savedLang==="en")?savedLang:DEFAULT_LANG;'
+    'if(urlLang===DEFAULT_LANG){try{localStorage.setItem(LK,DEFAULT_LANG)}catch(_e){}root.lang=DEFAULT_LANG;syncLangBtns(DEFAULT_LANG);syncBtn(root.dataset.theme||curTh())}'
+    'else if(initialLang!==DEFAULT_LANG){applyLanguage(initialLang,urlLang===initialLang)}'
+    'else{syncLangBtns(DEFAULT_LANG)}'
+    'document.querySelectorAll(".lang-btn").forEach(function(btn){btn.addEventListener("click",function(){'
+    'const target=btn.getAttribute("data-lang");if(target==="en"||target==="es"){applyLanguage(target,true);'
+    'try{const nextUrl=new URL(window.location.href);if(target!==DEFAULT_LANG)nextUrl.searchParams.set("lang",target);'
+    'else nextUrl.searchParams.delete("lang");window.history.replaceState({},"",nextUrl.toString())}catch(_e){}}})});'
+    'window.addEventListener("storage",function(ev){if(ev.key===LK&&(ev.newValue==="en"||ev.newValue==="es")&&ev.newValue!==activeLang){applyLanguage(ev.newValue,false)}});'
+    'if(q&&toolbar&&tbody){q.addEventListener("input",apply);'
     'document.addEventListener("keydown",function(ev){if(ev.key==="/"&&document.activeElement!==q&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey){'
     'const tag=(document.activeElement&&document.activeElement.tagName)||"";if(tag!=="INPUT"&&tag!=="TEXTAREA"){ev.preventDefault();q.focus()}}'
     'else if(ev.key==="Escape"&&document.activeElement===q&&q.value){q.value="";apply()}});'
     'toolbar.addEventListener("click",function(ev){const btn=ev.target.closest(".chip");if(!btn)return;'
-    'toolbar.querySelectorAll(".chip").forEach(function(c){c.classList.remove("active")});'
-    'btn.classList.add("active");activeFilter=btn.dataset.filter;apply()});'
+    'toolbar.querySelectorAll(".chip").forEach(function(c){c.classList.remove("active");c.setAttribute("aria-pressed","false")});'
+    'btn.classList.add("active");btn.setAttribute("aria-pressed","true");activeFilter=btn.dataset.filter;apply()});'
     'document.addEventListener("click",function(ev){const vBtn=ev.target.closest(".btn-verify");'
     'if(vBtn){const det=document.getElementById(vBtn.dataset.target);if(!det)return;const next=!det.hidden;'
     'det.hidden=next;vBtn.setAttribute("aria-expanded",String(!next));return}'
     'const cBtn=ev.target.closest(".btn-copy");if(cBtn){if(cBtn.dataset.copy){copyText(cBtn,cBtn.dataset.copy);return}'
     'const box=cBtn.closest(".detail-head");const pre=box&&box.nextElementSibling;'
-    'const code=pre?pre.querySelector("code"):null;if(code)copyText(cBtn,code.textContent||"")}});'
-    'const btt=document.querySelector(".back-to-top");if(btt){const show=function(){btt.classList.toggle("is-visible",window.scrollY>100)};'
+    'const code=pre?pre.querySelector("code"):null;if(code)copyText(cBtn,code.textContent||"")}})}'
+    'const btt=document.querySelector(".back-to-top");if(btt){const show=function(){const vis=window.scrollY>100;'
+    'if(!vis&&document.activeElement===btt)btt.blur();'
+    'btt.classList.toggle("is-visible",vis);btt.setAttribute("aria-hidden",vis?"false":"true");btt.setAttribute("tabindex",vis?"0":"-1")};'
     'window.addEventListener("scroll",show,{passive:true});'
     'window.addEventListener("pageshow",function(ev){if(ev.persisted)window.requestAnimationFrame(show)},{passive:true});'
     'window.requestAnimationFrame(show);const rm=window.matchMedia("(prefers-reduced-motion: reduce)");let raf=0;'
@@ -1160,16 +1653,38 @@ def write_static_assets(out_dir: pathlib.Path) -> None:
     _atomic_write_text(out_dir / "catalog.js", CATALOG_JS + "\n")
 
 
+LANG_SWITCHER_HTML = (
+    '<nav class="lang-switcher" aria-label="Language selector" data-i18n-aria-label="langNavAria">'
+    '<svg class="lang-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" '
+    'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
+    '<circle cx="12" cy="12" r="10"></circle>'
+    '<path d="M2 12h20"></path>'
+    '<path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>'
+    '</svg>'
+    '<button type="button" class="lang-btn is-active" data-lang="en" aria-pressed="true" aria-label="Switch to English">EN</button>'
+    '<span class="lang-sep" aria-hidden="true">/</span>'
+    '<button type="button" class="lang-btn" data-lang="es" aria-pressed="false" aria-label="Cambiar a Espa\u00f1ol">ES</button>'
+    '</nav>'
+)
+
+
 def render_html(catalog: dict[str, Any]) -> str:
     items = catalog["images"]
     summary = catalog["summary"]
     gen_at = html.escape(catalog["generated_at_utc"])
     running = int(summary.get("rebuilds_running") or 0)
-    rebuild_note = (
-        f" ({running} daily rebuild{'s' if running != 1 else ''} running; status shows the last completed run)"
-        if running
-        else ""
-    )
+    if running == 1:
+        rebuild_note = (
+            f'<span data-i18n-tpl="footRebuildOne" data-v1="{running}">'
+            f' ({running} daily rebuild running; status shows the last completed run)</span>'
+        )
+    elif running > 1:
+        rebuild_note = (
+            f'<span data-i18n-tpl="footRebuildMany" data-v1="{running}">'
+            f' ({running} daily rebuilds running; status shows the last completed run)</span>'
+        )
+    else:
+        rebuild_note = ""
     retention_sched = (catalog.get("retention_policy") or {}).get("schedule") or {}
     raw_cadence = str(retention_sched.get("cadence") or "Sundays 03:00-06:15 UTC")
     retention_cadence = html.escape(raw_cadence)
@@ -1206,15 +1721,15 @@ def render_html(catalog: dict[str, Any]) -> str:
 
         ci = item["ci_status"]
         if ci == "success":
-            ci_badge = f'<a class="pill ok" href="{ci_url}" target="_blank" rel="noopener noreferrer">passing</a>'
+            ci_badge = f'<a class="pill ok" href="{ci_url}" target="_blank" rel="noopener noreferrer" data-i18n="ciPassing">passing</a>'
         elif ci == "failure":
-            ci_badge = f'<a class="pill fail" href="{ci_url}" target="_blank" rel="noopener noreferrer">failing</a>'
+            ci_badge = f'<a class="pill fail" href="{ci_url}" target="_blank" rel="noopener noreferrer" data-i18n="ciFailing">failing</a>'
         else:
             ci_badge = f'<a class="pill muted" href="{ci_url}" target="_blank" rel="noopener noreferrer">N/A</a>'
         if item.get("ci_updated"):
             ci_badge += f'<span class="sub nowrap">{html.escape(item["ci_updated"][:10])}</span>'
         if item.get("ci_rebuild_running"):
-            ci_badge += '<span class="sub">rebuild running</span>'
+            ci_badge += '<span class="sub" data-i18n="ciRebuildRunning">rebuild running</span>'
 
         fixable = item["fixable_critical_high"]
         unfixed = item["unfixed_cve_count"]
@@ -1223,11 +1738,15 @@ def render_html(catalog: dict[str, Any]) -> str:
             zero_fix = False
         elif fixable == 0:
             zero_fix = True
-            unfix_note = f'<span class="sub nowrap">{unfixed} upstream-unfixed</span>' if unfixed is not None else ""
-            cve_html = f'<span class="pill ok">0 fixable (all sev)</span>{unfix_note}'
+            unfix_note = (
+                f'<span class="sub nowrap" data-i18n-tpl="cveUnfixed" data-v1="{unfixed}">{unfixed} upstream-unfixed</span>'
+                if unfixed is not None
+                else ""
+            )
+            cve_html = f'<span class="pill ok" data-i18n="cveZeroFixable">0 fixable (all sev)</span>{unfix_note}'
         else:
             zero_fix = False
-            cve_html = f'<span class="pill fail">{fixable} fixable</span>'
+            cve_html = f'<span class="pill fail" data-i18n-tpl="cveFixable" data-v1="{fixable}">{fixable} fixable</span>'
 
         sc_parts: list[str] = []
         if item["signed"]:
@@ -1247,31 +1766,36 @@ def render_html(catalog: dict[str, Any]) -> str:
             sc_cls = "ok" if sc_val >= 8.0 else ("info" if sc_val >= 6.5 else "warn")
             scorecard_html = (
                 f'<a class="pill {sc_cls}" href="{sc_url}" target="_blank" rel="noopener noreferrer" '
-                f'aria-label="OpenSSF Scorecard {sc_val:.1f} out of 10">Scorecard {sc_val:.1f}</a>'
+                f'aria-label="OpenSSF Scorecard {sc_val:.1f} out of 10" '
+                f'data-i18n-aria-tpl="scorecardAria" data-v1="{sc_val:.1f}">Scorecard {sc_val:.1f}</a>'
             )
         else:
             scorecard_html = f'<a class="pill muted" href="{sc_url}" target="_blank" rel="noopener noreferrer">Scorecard N/A</a>'
         bp_level = item.get("bestpractices_level") or ""
         bp_url = _safe_https_url(item.get("bestpractices_url"), "")
+        bp_key_map = {"passing": "bpPassing", "silver": "bpSilver", "gold": "bpGold"}
         if bp_url and bp_level:
             bp_cls = "ok" if bp_level in ("passing", "silver", "gold") else "muted"
+            bp_i18n = f' data-i18n="{bp_key_map[bp_level]}"' if bp_level in bp_key_map else ""
             scorecard_html += (
                 f' <a class="pill {bp_cls}" href="{html.escape(bp_url)}" target="_blank" '
-                f'rel="noopener noreferrer">Best Practices: {html.escape(bp_level)}</a>'
+                f'rel="noopener noreferrer"{bp_i18n}>Best Practices: {html.escape(bp_level)}</a>'
             )
         else:
-            scorecard_html += ' <span class="pill muted">Best Practices: unregistered</span>'
+            scorecard_html += ' <span class="pill muted" data-i18n="bpUnregistered">Best Practices: unregistered</span>'
 
         pkg_lic = html.escape(item["packaging_license"] or "MIT")
-        up_lic_raw = item["upstream_license"] or "see repo"
+        up_lic_raw = item["upstream_license"] or ""
         is_oss = "proprietary" not in up_lic_raw.lower()
-        up_lic = html.escape(up_lic_raw)
-        up_pill = (
-            f'<span class="pill muted">up: {up_lic}</span>'
-            if is_oss
-            else f'<span class="pill warn">up: {up_lic} (wrapper)</span>'
-        )
-        lic_html = f'<span class="pill info">pkg: {pkg_lic}</span> {up_pill}'
+        if not up_lic_raw:
+            up_pill = '<span class="pill muted" data-i18n="licSeeRepo">up: see repo</span>'
+        elif is_oss:
+            up_lic = html.escape(up_lic_raw)
+            up_pill = f'<span class="pill muted" data-i18n-tpl="licUp" data-v1="{up_lic}">up: {up_lic}</span>'
+        else:
+            up_lic = html.escape(up_lic_raw)
+            up_pill = f'<span class="pill warn" data-i18n-tpl="licUpWrapper" data-v1="{up_lic}">up: {up_lic} (wrapper)</span>'
+        lic_html = f'<span class="pill info" data-i18n-tpl="licPkg" data-v1="{pkg_lic}">pkg: {pkg_lic}</span> {up_pill}'
 
         digest_ref = item["ghcr_digest"] or item["image_digest"] or f"{item['ghcr_ref']}:latest"
         sha_suffix = (
@@ -1310,20 +1834,24 @@ def render_html(catalog: dict[str, Any]) -> str:
         rt_short = short_runtime_user(rt_user)
         if rt_mode == "rootless":
             rt_lbl = f"Rootless ({rt_short})" if rt_short else "Rootless"
+            rt_user_esc = html.escape(rt_user or "non-root")
             rt_pill = (
                 f'<div class="sub"><span class="pill ok" '
-                f'title="Runs natively as non-root OCI user {html.escape(rt_user or "non-root")}">'
+                f'title="Runs natively as non-root OCI user {rt_user_esc}" '
+                f'data-i18n-title-tpl="rtRootlessTitle" data-v1="{rt_user_esc}">'
                 f'{html.escape(rt_lbl)}</span></div>'
             )
         elif rt_mode == "drops-privileges":
             rt_pill = (
                 '<div class="sub"><span class="pill info" '
-                'title="Starts as root for init/bind, drops privileges to non-root">Drops privs</span></div>'
+                'title="Starts as root for init/bind, drops privileges to non-root" '
+                'data-i18n="rtDropsPrivs" data-i18n-title="rtDropsPrivsTitle">Drops privs</span></div>'
             )
         else:
             rt_pill = (
                 '<div class="sub"><span class="pill warn" '
-                'title="Requires root privileges at runtime">Root</span></div>'
+                'title="Requires root privileges at runtime" '
+                'data-i18n-title="rtRootTitle">Root</span></div>'
             )
 
         hub_imgs = item.get("hub_images") or []
@@ -1349,8 +1877,16 @@ def render_html(catalog: dict[str, Any]) -> str:
         else:
             dh_pulls_row = int(item.get("dockerhub_pulls") or 0)
             ghcr_pulls_row = int(item.get("ghcr_pulls") or 0)
-            hub_title = f' title="Docker Hub: {dh_pulls_row:,} pulls"' if dh_pulls_row > 0 else ""
-            ghcr_title = f' title="GHCR: {ghcr_pulls_row:,} pulls"' if ghcr_pulls_row > 0 else ""
+            hub_title = (
+                f' title="Docker Hub: {dh_pulls_row:,} pulls" data-i18n-title-tpl="hubPullsTitle" data-v1="{dh_pulls_row:,}"'
+                if dh_pulls_row > 0
+                else ""
+            )
+            ghcr_title = (
+                f' title="GHCR: {ghcr_pulls_row:,} pulls" data-i18n-title-tpl="ghcrPullsTitle" data-v1="{ghcr_pulls_row:,}"'
+                if ghcr_pulls_row > 0
+                else ""
+            )
             hub_link_html = f'<a href="{hub_url}" target="_blank" rel="noopener noreferrer"{hub_title}>Docker Hub</a>'
             ghcr_link_html = f'<a href="{ghcr_url}" target="_blank" rel="noopener noreferrer"{ghcr_title}>GHCR</a>'
             gl_link_html = f'<a href="{gitlab_url}" target="_blank" rel="noopener noreferrer">GitLab</a>'
@@ -1360,10 +1896,12 @@ def render_html(catalog: dict[str, Any]) -> str:
         row_stars = gh_stars + dh_stars
         star_pill = (
             f'<span class="pill warn" title="GitHub: {gh_stars} · Docker Hub: {dh_stars}" '
-            f'aria-label="{row_stars} stars (GitHub {gh_stars}, Docker Hub {dh_stars})">&#9733; {row_stars}</span>'
+            f'aria-label="{row_stars} stars (GitHub {gh_stars}, Docker Hub {dh_stars})" '
+            f'data-i18n-aria-tpl="rowStarsAria" data-v1="{row_stars}" data-v2="{gh_stars}" data-v3="{dh_stars}">&#9733; {row_stars}</span>'
             if row_stars > 0
             else ""
         )
+        rel_tag_part = f' ({html.escape(item["release_tag"])})' if item["release_tag"] else ""
 
         rows_html.append(
             f'<tr class="img-row" data-name="{name_esc.lower()}" data-desc="{desc_esc.lower()}" '
@@ -1372,25 +1910,25 @@ def render_html(catalog: dict[str, Any]) -> str:
             f'data-oss="{"1" if is_oss else "0"}" data-runtime="{html.escape(rt_mode)}">'
             f'<td><div class="img-title"><a href="{repo_url}" target="_blank" rel="noopener noreferrer">{name_esc}</a>'
             f'{star_pill}'
-            f'<button class="btn-verify" type="button" data-target="det-{idx}" aria-expanded="false">Verify</button></div>'
+            f'<button class="btn-verify" type="button" data-target="det-{idx}" aria-expanded="false" data-i18n="btnVerify">Verify</button></div>'
             f'<div class="desc">{desc_esc}</div>'
             f'<div class="links">{hub_link_html} · {ghcr_link_html} · {gl_link_html} · '
-            f'<a href="{rel_url}" target="_blank" rel="noopener noreferrer">Releases{(" (" + html.escape(item["release_tag"]) + ")") if item["release_tag"] else ""}</a></div></td>'
-            f'<td><div class="mono">{ver_esc}</div><div class="sub">{deb_esc}</div><div class="sub nowrap">Built {bdate}</div>{rt_pill}</td>'
+            f'<a href="{rel_url}" target="_blank" rel="noopener noreferrer"><span data-i18n="rowReleases">Releases</span>{rel_tag_part}</a></div></td>'
+            f'<td><div class="mono">{ver_esc}</div><div class="sub">{deb_esc}</div><div class="sub nowrap" data-i18n-tpl="rowBuilt" data-v1="{bdate}">Built {bdate}</div>{rt_pill}</td>'
             f'<td><div class="mono">{html.escape(arch_short)}</div>{size_sub}</td>'
             f'<td>{ci_badge}</td><td>{cve_html}</td>'
             f'<td class="wrap-pills">{supply_html}</td>'
             f'<td class="wrap-pills">{scorecard_html}</td>'
             f'<td class="wrap-pills">{lic_html}</td></tr>'
             f'<tr id="det-{idx}" class="detail-row" hidden><td colspan="8"><div class="detail-grid">'
-            f'<div><div class="detail-head"><div class="detail-label">Pinned pull (Hub · GHCR · GitLab)</div>'
-            f'<button class="btn-copy" type="button" aria-label="Copy pull commands for {name_esc}">Copy</button></div>'
+            f'<div><div class="detail-head"><div class="detail-label" data-i18n="detPullLabel">Pinned pull (Hub · GHCR · GitLab)</div>'
+            f'<button class="btn-copy" type="button" aria-label="Copy pull commands for {name_esc}" data-i18n="btnCopy" data-i18n-aria-tpl="detCopyPullAria" data-v1="{name_esc}">Copy</button></div>'
             f'<pre><code>{html.escape(pull_cmd)}</code></pre></div>'
-            f'<div><div class="detail-head"><div class="detail-label">Cosign OIDC verification</div>'
-            f'<button class="btn-copy" type="button" aria-label="Copy Cosign verification command for {name_esc}">Copy</button></div>'
+            f'<div><div class="detail-head"><div class="detail-label" data-i18n="detCosignLabel">Cosign OIDC verification</div>'
+            f'<button class="btn-copy" type="button" aria-label="Copy Cosign verification command for {name_esc}" data-i18n="btnCopy" data-i18n-aria-tpl="detCopyCosignAria" data-v1="{name_esc}">Copy</button></div>'
             f'<pre><code>{html.escape(verify_cmd)}</code></pre></div>'
-            f'<div><div class="detail-head"><div class="detail-label">SLSA Build L3 provenance verification</div>'
-            f'<button class="btn-copy" type="button" aria-label="Copy SLSA attestation command for {name_esc}">Copy</button></div>'
+            f'<div><div class="detail-head"><div class="detail-label" data-i18n="detSlsaLabel">SLSA Build L3 provenance verification</div>'
+            f'<button class="btn-copy" type="button" aria-label="Copy SLSA attestation command for {name_esc}" data-i18n="btnCopy" data-i18n-aria-tpl="detCopySlsaAria" data-v1="{name_esc}">Copy</button></div>'
             f'<pre><code>{html.escape(attest_cmd)}</code></pre></div>'
             f'</div></td></tr>'
         )
@@ -1398,6 +1936,17 @@ def render_html(catalog: dict[str, Any]) -> str:
     css_ver = _asset_ver(CATALOG_CSS)
     init_ver = _asset_ver(THEME_INIT_JS)
     js_ver = _asset_ver(CATALOG_JS)
+    total_hub_imgs = summary.get("total_hub_images", summary["total_images"])
+    drops_privs_cnt = summary.get("drops_privileges_images", 0)
+    dh_pulls_fmt = format_compact_count(int(summary.get("dockerhub_pulls") or 0))
+    ghcr_pulls_fmt = format_compact_count(int(summary.get("ghcr_pulls") or 0))
+    total_pulls_fmt = format_compact_count(
+        int(summary.get("total_pulls") or (int(summary.get("dockerhub_pulls") or 0) + int(summary.get("ghcr_pulls") or 0)))
+    )
+    total_stars_val = summary.get("total_stars", 0)
+    gh_stars_val = summary.get("github_stars", 0)
+    dh_stars_val = summary.get("dockerhub_stars", 0)
+    gl_stars_val = summary.get("gitlab_stars", 0)
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -1412,6 +1961,7 @@ def render_html(catalog: dict[str, Any]) -> str:
   <meta name="robots" content="index, follow">
   <meta name="description" content="Hardened, daily-rebuilt Debian 13 container images with Cosign OIDC signatures, SLSA Build L3 provenance, SBOMs, and zero fixable CVEs of any severity.">
   <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
   <meta property="og:url" content="https://catalog.fnxlabs.net.ar/">
   <meta property="og:title" content="FNX Labs Container Image Catalog - Daniel G. Cosenza">
   <meta property="og:description" content="Hardened, daily-rebuilt Debian 13 container images with Cosign OIDC signatures, SLSA Build L3 provenance, SBOMs, and zero fixable CVEs of any severity.">
@@ -1435,56 +1985,52 @@ def render_html(catalog: dict[str, Any]) -> str:
   <link rel="stylesheet" href="/catalog.css?v={css_ver}">
 </head>
 <body>
-  <a class="skip-link" href="#catalog">Skip to catalog</a>
+  <a class="skip-link" href="#catalog" data-i18n="skipToCatalog">Skip to catalog</a>
   <div class="wrap">
     <header>
-      <nav class="eco-nav" aria-label="FNX Labs Ecosystem">
-        <a class="eco-link" href="https://www.fnxlabs.net.ar/" target="_blank" rel="noopener noreferrer">FNX Labs</a>
-        <a class="eco-link" href="https://danielcosenza.com/" target="_blank" rel="noopener noreferrer">Engineering Blog</a>
-        <a class="eco-link" href="https://github.com/dgcosenza" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a class="eco-link" href="https://hub.docker.com/u/dgcosenza" target="_blank" rel="noopener noreferrer">Docker Hub</a>
-        <a class="eco-link" href="https://github.com/dgcosenza?tab=packages" target="_blank" rel="noopener noreferrer">GHCR</a>
-        <a class="eco-link" href="https://gitlab.com/dgcosenza/containers/container_registry" target="_blank" rel="noopener noreferrer">GitLab Registry</a>
-        <a class="eco-link" href="#retention-policy">Retention Policy</a>
-        <a class="eco-link eco-cta" href="#commercial">Commercial SLA &amp; Mirrors</a>
-        <a class="eco-link" href="https://ko-fi.com/dgcosenza" target="_blank" rel="noopener noreferrer">Support on Ko-fi</a>
-        <a class="eco-link" href="https://www.fnxlabs.net.ar/#services" target="_blank" rel="noopener noreferrer">Custom Images &amp; Consulting</a>
-        <button id="theme-toggle" class="eco-link eco-theme-btn" type="button" aria-label="Switch to light theme" aria-pressed="false">Light</button>
-      </nav>
-      <h1>FNX Labs Container Image Catalog</h1>
-      <p class="lead">
-        Hardened, daily-rebuilt Debian 13 (<code>trixie-slim</code>) container images maintained by
-        <strong>Daniel G. Cosenza from FNX Labs</strong>. Every published digest is gated on
-        <strong>0 fixable CVEs of any severity</strong> (Trivy + Grype on SBOM), efficiency-checked with Dive,
-        keyless-signed with <strong>Cosign OIDC</strong>, attested with <strong>SPDX &amp; CycloneDX SBOMs</strong>
-        and <strong>SLSA Build L3</strong> provenance, and mirrored with identical multi-arch digests to <a href="https://hub.docker.com/u/dgcosenza" target="_blank" rel="noopener noreferrer">Docker Hub</a>,
-        <a href="https://github.com/dgcosenza?tab=packages" target="_blank" rel="noopener noreferrer">GHCR</a>, and
-        <a href="https://gitlab.com/dgcosenza/containers/container_registry" target="_blank" rel="noopener noreferrer">GitLab Container Registry</a>
-        (<a href="https://github.com/dgcosenza/dgcosenza/blob/main/IMPACT.md" target="_blank" rel="noopener noreferrer">Impact &amp; Metrics</a>).
-      </p>
+      <div class="header-bar">
+        <nav class="eco-nav" aria-label="FNX Labs Ecosystem" data-i18n-aria-label="ecoNavAria">
+          <a class="eco-link" href="https://www.fnxlabs.net.ar/" target="_blank" rel="noopener noreferrer">FNX Labs</a>
+          <a class="eco-link" href="https://danielcosenza.com/" target="_blank" rel="noopener noreferrer" data-i18n="navBlog">Engineering Blog</a>
+          <a class="eco-link" href="https://github.com/dgcosenza" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a class="eco-link" href="https://hub.docker.com/u/dgcosenza" target="_blank" rel="noopener noreferrer">Docker Hub</a>
+          <a class="eco-link" href="https://github.com/dgcosenza?tab=packages" target="_blank" rel="noopener noreferrer">GHCR</a>
+          <a class="eco-link" href="https://gitlab.com/dgcosenza/containers/container_registry" target="_blank" rel="noopener noreferrer" data-i18n="navGitlab">GitLab Registry</a>
+          <a class="eco-link" href="#retention-policy" data-i18n="navRetention">Retention Policy</a>
+          <a class="eco-link eco-cta" href="#commercial" data-i18n="navCommercial">Commercial SLA &amp; Mirrors</a>
+          <a class="eco-link" href="https://ko-fi.com/dgcosenza" target="_blank" rel="noopener noreferrer" data-i18n="navKofi">Support on Ko-fi</a>
+          <a class="eco-link" href="https://www.fnxlabs.net.ar/#services" target="_blank" rel="noopener noreferrer" data-i18n="navConsulting">Custom Images &amp; Consulting</a>
+        </nav>
+        <div class="header-controls">
+          {LANG_SWITCHER_HTML}
+          <button id="theme-toggle" class="eco-link eco-theme-btn" type="button" aria-label="Switch to light theme" aria-pressed="false">Light</button>
+        </div>
+      </div>
+      <h1 data-i18n="heroTitle">FNX Labs Container Image Catalog</h1>
+      <p class="lead"><span data-i18n="leadP1">Hardened, daily-rebuilt Debian 13 (</span><code>trixie-slim</code><span data-i18n="leadP2">) container images maintained by </span><strong data-i18n="leadMaintainer">Daniel G. Cosenza from FNX Labs</strong><span data-i18n="leadP3">. Every published digest is gated on </span><strong data-i18n="leadCveGate">0 fixable CVEs of any severity</strong><span data-i18n="leadP4"> (Trivy + Grype on SBOM), efficiency-checked with Dive, keyless-signed with </span><strong>Cosign OIDC</strong><span data-i18n="leadP5">, attested with </span><strong data-i18n="leadSboms">SPDX &amp; CycloneDX SBOMs</strong><span data-i18n="leadP6"> and </span><strong>SLSA Build L3</strong><span data-i18n="leadP7"> provenance, and mirrored with identical multi-arch digests to </span><a href="https://hub.docker.com/u/dgcosenza" target="_blank" rel="noopener noreferrer">Docker Hub</a>, <a href="https://github.com/dgcosenza?tab=packages" target="_blank" rel="noopener noreferrer">GHCR</a><span data-i18n="leadAnd">, and </span><a href="https://gitlab.com/dgcosenza/containers/container_registry" target="_blank" rel="noopener noreferrer">GitLab Container Registry</a> (<a href="https://github.com/dgcosenza/dgcosenza/blob/main/IMPACT.md" target="_blank" rel="noopener noreferrer" data-i18n="leadImpact">Impact &amp; Metrics</a>).</p>
     </header>
 
     <main id="catalog">
-    <section class="kpis" aria-label="Catalog summary">
-      <div class="kpi"><div class="kpi-num">{summary['total_images']}</div><div class="kpi-lbl">Repositories ({summary.get('total_hub_images', summary['total_images'])} Container Images)</div></div>
-      <div class="kpi"><div class="kpi-num">{summary['passing_ci']} / {summary['total_images']}</div><div class="kpi-lbl">Passing Daily CI</div></div>
-      <div class="kpi"><div class="kpi-num">{summary['zero_fixable_cves']}</div><div class="kpi-lbl">Zero Fixable CVEs (All Severities)</div></div>
-      <div class="kpi"><div class="kpi-num">{summary['signed_images']}</div><div class="kpi-lbl">Cosign OIDC Signed</div></div>
-      <div class="kpi"><div class="kpi-num">{summary['multi_arch_images']}</div><div class="kpi-lbl">Multi-Arch (amd64 + arm64)</div></div>
-      <div class="kpi"><div class="kpi-num">{summary['best_practices_passing']}</div><div class="kpi-lbl">OpenSSF Best Practices Passing</div></div>
-      <div class="kpi"><div class="kpi-num">{summary.get('rootless_images', 0)} / {summary['total_images']}</div><div class="kpi-lbl">Native Rootless (+{summary.get('drops_privileges_images', 0)} drop privs)</div></div>
-      <div class="kpi"><div class="kpi-num">{format_compact_count(int(summary.get('total_pulls') or (int(summary.get('dockerhub_pulls') or 0) + int(summary.get('ghcr_pulls') or 0))))}</div><div class="kpi-lbl">Pulls (Hub {format_compact_count(int(summary.get('dockerhub_pulls') or 0))} · GHCR {format_compact_count(int(summary.get('ghcr_pulls') or 0))})<span class="sub">&#9733; {summary.get('total_stars', 0)} Stars (GH {summary.get('github_stars', 0)} · Hub {summary.get('dockerhub_stars', 0)} · GL {summary.get('gitlab_stars', 0)})</span></div></div>
+    <section class="kpis" aria-label="Catalog summary" data-i18n-aria-label="kpiSectionAria">
+      <div class="kpi"><div class="kpi-num">{summary['total_images']}</div><div class="kpi-lbl" data-i18n-tpl="kpiRepos" data-v1="{total_hub_imgs}">Repositories ({total_hub_imgs} Container Images)</div></div>
+      <div class="kpi"><div class="kpi-num">{summary['passing_ci']} / {summary['total_images']}</div><div class="kpi-lbl" data-i18n="kpiPassingCi">Passing Daily CI</div></div>
+      <div class="kpi"><div class="kpi-num">{summary['zero_fixable_cves']}</div><div class="kpi-lbl" data-i18n="kpiZeroCve">Zero Fixable CVEs (All Severities)</div></div>
+      <div class="kpi"><div class="kpi-num">{summary['signed_images']}</div><div class="kpi-lbl" data-i18n="kpiSigned">Cosign OIDC Signed</div></div>
+      <div class="kpi"><div class="kpi-num">{summary['multi_arch_images']}</div><div class="kpi-lbl" data-i18n="kpiMultiArch">Multi-Arch (amd64 + arm64)</div></div>
+      <div class="kpi"><div class="kpi-num">{summary['best_practices_passing']}</div><div class="kpi-lbl" data-i18n="kpiBestPractices">OpenSSF Best Practices Passing</div></div>
+      <div class="kpi"><div class="kpi-num">{summary.get('rootless_images', 0)} / {summary['total_images']}</div><div class="kpi-lbl" data-i18n-tpl="kpiRootless" data-v1="{drops_privs_cnt}">Native Rootless (+{drops_privs_cnt} drop privs)</div></div>
+      <div class="kpi"><div class="kpi-num">{total_pulls_fmt}</div><div class="kpi-lbl"><span data-i18n-tpl="kpiPulls" data-v1="{dh_pulls_fmt}" data-v2="{ghcr_pulls_fmt}">Pulls (Hub {dh_pulls_fmt} · GHCR {ghcr_pulls_fmt})</span><span class="sub" data-i18n-tpl="kpiStars" data-v1="{total_stars_val}" data-v2="{gh_stars_val}" data-v3="{dh_stars_val}" data-v4="{gl_stars_val}">&#9733; {total_stars_val} Stars (GH {gh_stars_val} · Hub {dh_stars_val} · GL {gl_stars_val})</span></div></div>
     </section>
 
     <div class="toolbar">
-      <input id="q" class="search" type="search" placeholder="Filter images by name or description" title="Press / to focus" aria-label="Filter images">
-      <button class="chip active" type="button" data-filter="all">All</button>
-      <button class="chip" type="button" data-filter="passing">Passing CI</button>
-      <button class="chip" type="button" data-filter="signed">Signed</button>
-      <button class="chip" type="button" data-filter="multi">Multi-Arch</button>
-      <button class="chip" type="button" data-filter="zero">0 Fixable CVEs</button>
-      <button class="chip" type="button" data-filter="rootless">Rootless</button>
-      <button class="chip" type="button" data-filter="oss">Pure OSS</button>
+      <input id="q" class="search" type="search" placeholder="Filter images by name or description" title="Press / to focus" aria-label="Filter images" data-i18n-placeholder="searchPlaceholder" data-i18n-title="searchTitle" data-i18n-aria-label="searchAria">
+      <button class="chip active" type="button" data-filter="all" aria-pressed="true" data-i18n="chipAll">All</button>
+      <button class="chip" type="button" data-filter="passing" aria-pressed="false" data-i18n="chipPassing">Passing CI</button>
+      <button class="chip" type="button" data-filter="signed" aria-pressed="false" data-i18n="chipSigned">Signed</button>
+      <button class="chip" type="button" data-filter="multi" aria-pressed="false" data-i18n="chipMulti">Multi-Arch</button>
+      <button class="chip" type="button" data-filter="zero" aria-pressed="false" data-i18n="chipZero">0 Fixable CVEs</button>
+      <button class="chip" type="button" data-filter="rootless" aria-pressed="false" data-i18n="chipRootless">Rootless</button>
+      <button class="chip" type="button" data-filter="oss" aria-pressed="false" data-i18n="chipOss">Pure OSS</button>
       <span id="result-count" class="result-count" aria-live="polite">Showing {summary['total_images']} of {summary['total_images']} repositories</span>
     </div>
 
@@ -1492,107 +2038,105 @@ def render_html(catalog: dict[str, Any]) -> str:
       <table>
         <thead>
           <tr>
-            <th scope="col">Image</th>
-            <th scope="col">Version / Base</th>
-            <th scope="col">Architectures</th>
-            <th scope="col">Daily CI</th>
-            <th scope="col">CVE Gate</th>
-            <th scope="col">Supply Chain</th>
-            <th scope="col">OpenSSF</th>
-            <th scope="col">Licenses</th>
+            <th scope="col" data-i18n="thImage">Image</th>
+            <th scope="col" data-i18n="thVersion">Version / Base</th>
+            <th scope="col" data-i18n="thArch">Architectures</th>
+            <th scope="col" data-i18n="thCi">Daily CI</th>
+            <th scope="col" data-i18n="thCve">CVE Gate</th>
+            <th scope="col" data-i18n="thSupply">Supply Chain</th>
+            <th scope="col" data-i18n="thOpenssf">OpenSSF</th>
+            <th scope="col" data-i18n="thLicenses">Licenses</th>
           </tr>
         </thead>
-        <tbody id="rows">{''.join(rows_html)}</tbody>
+        <tbody id="rows">{''.join(rows_html)}<tr id="empty-row" class="empty-row" hidden><td colspan="8" data-i18n="emptyState">No repositories match the current search or filter.</td></tr></tbody>
       </table>
     </div>
 
     <section id="commercial" class="commercial-card" aria-labelledby="commercial-heading">
       <div class="commercial-head">
-        <h2 id="commercial-heading">Commercial Support, Immutable Mirrors &amp; Custom Images</h2>
-        <span class="pill accent">FNX Labs · Commercial SLA &amp; B2B Engineering</span>
+        <h2 id="commercial-heading" data-i18n="commHeading">Commercial Support, Immutable Mirrors &amp; Custom Images</h2>
+        <span class="pill accent" data-i18n="commPill">FNX Labs · Commercial SLA &amp; B2B Engineering</span>
       </div>
-      <p class="commercial-lead">
-        All {summary['total_images']} public repositories remain <strong>MIT-licensed and free to pull forever</strong>. For engineering teams requiring multi-year digest immutability, guaranteed CVE response SLAs, or hardened builds for proprietary stacks, <strong>FNX Labs</strong> delivers fixed-scope commercial options with zero vendor lock-in.
-      </p>
+      <p class="commercial-lead"><span data-i18n-tpl="commLeadP1" data-v1="{summary['total_images']}">All {summary['total_images']} public repositories remain </span><strong data-i18n="commLeadStrong1">MIT-licensed and free to pull forever</strong><span data-i18n="commLeadP2">. For engineering teams requiring multi-year digest immutability, guaranteed CVE response SLAs, or hardened builds for proprietary stacks, </span><strong>FNX Labs</strong><span data-i18n="commLeadP3"> delivers fixed-scope commercial options with zero vendor lock-in.</span></p>
       <div class="commercial-grid">
         <article class="tier-card">
           <div class="tier-top">
-            <span class="pill ok">Free · MIT</span>
-            <h3>Community</h3>
+            <span class="pill ok" data-i18n="t1Pill">Free · MIT</span>
+            <h3 data-i18n="t1Title">Community</h3>
           </div>
-          <div class="tier-price">$0 <span class="tier-unit">forever</span></div>
+          <div class="tier-price">$0 <span class="tier-unit" data-i18n="t1Unit">forever</span></div>
           <ul class="tier-list">
-            <li><strong>{summary['total_images']} repos / {summary.get('total_hub_images', summary['total_images'])} images</strong> across Docker Hub, GHCR &amp; GitLab</li>
-            <li><code>latest</code> &amp; series tags kept forever · daily <code>--no-cache</code> rebuilds</li>
-            <li><strong>30-day rolling</strong> snapshot retention (<a href="#retention-policy">Retention Policy</a>)</li>
-            <li>Keyless Cosign OIDC, SPDX/CycloneDX SBOM &amp; SLSA L3</li>
+            <li><strong data-i18n-tpl="t1Li1Strong" data-v1="{summary['total_images']}" data-v2="{total_hub_imgs}">{summary['total_images']} repos / {total_hub_imgs} images</strong><span data-i18n="t1Li1Rest"> across Docker Hub, GHCR &amp; GitLab</span></li>
+            <li><code>latest</code><span data-i18n="t1Li2Mid"> &amp; series tags kept forever · daily </span><code>--no-cache</code><span data-i18n="t1Li2End"> rebuilds</span></li>
+            <li><strong data-i18n="t1Li3Strong">30-day rolling</strong><span data-i18n="t1Li3Mid"> snapshot retention (</span><a href="#retention-policy" data-i18n="t1Li3Link">Retention Policy</a>)</li>
+            <li data-i18n="t1Li4">Keyless Cosign OIDC, SPDX/CycloneDX SBOM &amp; SLSA L3</li>
           </ul>
           <div class="tier-actions">
-            <a class="btn-cta-secondary" href="#catalog">Browse Public Images</a>
+            <a class="btn-cta-secondary" href="#catalog" data-i18n="t1Cta1">Browse Public Images</a>
             <a class="btn-cta-secondary" href="https://github.com/dgcosenza/dgcosenza.github.io/blob/main/RETENTION.md" target="_blank" rel="noopener noreferrer">RETENTION.md</a>
           </div>
         </article>
         <article class="tier-card tier-featured">
           <div class="tier-top">
-            <span class="pill info">Solves 30d Pruning</span>
-            <h3>Team Immutable Mirror</h3>
+            <span class="pill info" data-i18n="t2Pill">Solves 30d Pruning</span>
+            <h3 data-i18n="t2Title">Team Immutable Mirror</h3>
           </div>
-          <div class="tier-price">$99 <span class="tier-unit">/ month</span></div>
+          <div class="tier-price">$99 <span class="tier-unit" data-i18n="t2Unit">/ month</span></div>
           <ul class="tier-list">
-            <li>Private OCI mirror retaining pinned <code>@sha256:</code> digests for <strong class="nowrap">12–24 months</strong></li>
-            <li>Directly bridges the 30-day public pruning window documented in <a href="https://github.com/dgcosenza/dgcosenza.github.io/blob/main/RETENTION.md" target="_blank" rel="noopener noreferrer"><code>RETENTION.md</code></a></li>
-            <li>Proactive CVE &amp; upstream breaking-change advisories</li>
-            <li>Preserves Cosign signatures, SBOMs &amp; SLSA L3 attestations</li>
+            <li><span data-i18n="t2Li1Pre">Private OCI mirror retaining pinned </span><code>@sha256:</code><span data-i18n="t2Li1Mid"> digests for </span><strong class="nowrap" data-i18n="t2Li1Strong">12–24 months</strong></li>
+            <li><span data-i18n="t2Li2Pre">Directly bridges the 30-day public pruning window documented in </span><a href="https://github.com/dgcosenza/dgcosenza.github.io/blob/main/RETENTION.md" target="_blank" rel="noopener noreferrer"><code>RETENTION.md</code></a></li>
+            <li data-i18n="t2Li3">Proactive CVE &amp; upstream breaking-change advisories</li>
+            <li data-i18n="t2Li4">Preserves Cosign signatures, SBOMs &amp; SLSA L3 attestations</li>
           </ul>
           <div class="tier-actions">
-            <a class="btn-cta" href="mailto:support@fnxlabs.net.ar?subject=FNX%20Labs%20Team%20Immutable%20Mirror%20(%2499%2Fmo)">Request Mirror Access</a>
-            <a class="btn-cta-secondary" href="https://www.fnxlabs.net.ar/#services" target="_blank" rel="noopener noreferrer">Service Details</a>
+            <a class="btn-cta" href="mailto:support@fnxlabs.net.ar?subject=FNX%20Labs%20Team%20Immutable%20Mirror%20(%2499%2Fmo)" data-i18n="t2Cta1">Request Mirror Access</a>
+            <a class="btn-cta-secondary" href="https://www.fnxlabs.net.ar/#services" target="_blank" rel="noopener noreferrer" data-i18n="ctaServiceDetails">Service Details</a>
           </div>
         </article>
         <article class="tier-card">
           <div class="tier-top">
-            <span class="pill accent">Up to 3 Images</span>
-            <h3>Custom Hardened Image SLA</h3>
+            <span class="pill accent" data-i18n="t3Pill">Up to 3 Images</span>
+            <h3 data-i18n="t3Title">Custom Hardened Image SLA</h3>
           </div>
-          <div class="tier-price">$450 <span class="tier-unit">/ month</span></div>
+          <div class="tier-price">$450 <span class="tier-unit" data-i18n="t2Unit">/ month</span></div>
           <ul class="tier-list">
-            <li>Dedicated multi-arch (<code>amd64</code> + <code>arm64</code>) hardened builds for your stack</li>
-            <li><strong>&lt;48h critical CVE rebuild SLA</strong> with blocking Trivy + Grype gates</li>
-            <li>Audit-ready SPDX/CycloneDX SBOM &amp; SLSA Build L3 bundles</li>
-            <li>Private OCI registry delivery &amp; direct maintainer channel</li>
+            <li><span data-i18n="t3Li1Pre">Dedicated multi-arch (</span><code>amd64</code> + <code>arm64</code><span data-i18n="t3Li1End">) hardened builds for your stack</span></li>
+            <li><strong data-i18n="t3Li2Strong">&lt;48h critical CVE rebuild SLA</strong><span data-i18n="t3Li2End"> with blocking Trivy + Grype gates</span></li>
+            <li data-i18n="t3Li3">Audit-ready SPDX/CycloneDX SBOM &amp; SLSA Build L3 bundles</li>
+            <li data-i18n="t3Li4">Private OCI registry delivery &amp; direct maintainer channel</li>
           </ul>
           <div class="tier-actions">
-            <a class="btn-cta" href="mailto:support@fnxlabs.net.ar?subject=FNX%20Labs%20Custom%20Hardened%20Image%20SLA%20(%24450%2Fmo)">Inquire About SLA</a>
-            <a class="btn-cta-secondary" href="https://www.fnxlabs.net.ar/#services" target="_blank" rel="noopener noreferrer">Service Details</a>
+            <a class="btn-cta" href="mailto:support@fnxlabs.net.ar?subject=FNX%20Labs%20Custom%20Hardened%20Image%20SLA%20(%24450%2Fmo)" data-i18n="t3Cta1">Inquire About SLA</a>
+            <a class="btn-cta-secondary" href="https://www.fnxlabs.net.ar/#services" target="_blank" rel="noopener noreferrer" data-i18n="ctaServiceDetails">Service Details</a>
           </div>
         </article>
         <article class="tier-card">
           <div class="tier-top">
-            <span class="pill ok">Fixed · 7–10 Days</span>
-            <h3>Supply-Chain Hardening Sprint</h3>
+            <span class="pill ok" data-i18n="t4Pill">Fixed · 7–10 Days</span>
+            <h3 data-i18n="t4Title">Supply-Chain Hardening Sprint</h3>
           </div>
-          <div class="tier-price">$2,900 <span class="tier-unit">fixed</span></div>
+          <div class="tier-price">$2,900 <span class="tier-unit" data-i18n="t4Unit">fixed</span></div>
           <ul class="tier-list">
-            <li>Harden up to <strong>6 of your own production images</strong> in 7–10 business days via FNX Labs</li>
-            <li>Rootless Debian 13 / <code>scratch</code> refactor, 0 fixable CVEs &amp; Dive &gt;=95%</li>
-            <li>Automated Cosign OIDC, SBOMs, SLSA L3 &amp; SHA-pinned CI workflows</li>
-            <li>Complete handoff documentation &amp; OpenSSF Scorecard uplift</li>
+            <li><span data-i18n="t4Li1Pre">Harden up to </span><strong data-i18n="t4Li1Strong">6 of your own production images</strong><span data-i18n="t4Li1End"> in 7–10 business days via FNX Labs</span></li>
+            <li><span data-i18n="t4Li2Pre">Rootless Debian 13 / </span><code>scratch</code><span data-i18n="t4Li2End"> refactor, 0 fixable CVEs &amp; Dive &gt;=95%</span></li>
+            <li data-i18n="t4Li3">Automated Cosign OIDC, SBOMs, SLSA L3 &amp; SHA-pinned CI workflows</li>
+            <li data-i18n="t4Li4">Complete handoff documentation &amp; OpenSSF Scorecard uplift</li>
           </ul>
           <div class="tier-actions">
-            <a class="btn-cta" href="mailto:support@fnxlabs.net.ar?subject=FNX%20Labs%20Supply-Chain%20Hardening%20Sprint%20(%242%2C900)">Book Hardening Sprint</a>
-            <a class="btn-cta-secondary" href="https://www.fnxlabs.net.ar/#services" target="_blank" rel="noopener noreferrer">View All Sprints</a>
+            <a class="btn-cta" href="mailto:support@fnxlabs.net.ar?subject=FNX%20Labs%20Supply-Chain%20Hardening%20Sprint%20(%242%2C900)" data-i18n="t4Cta1">Book Hardening Sprint</a>
+            <a class="btn-cta-secondary" href="https://www.fnxlabs.net.ar/#services" target="_blank" rel="noopener noreferrer" data-i18n="t4Cta2">View All Sprints</a>
           </div>
         </article>
       </div>
       <div class="pay-bar">
         <div class="pay-block">
           <div class="pay-head">
-            <h3>Sponsor via Ko-fi, Patreon or PayPal.Me</h3>
-            <span class="pill info">One-time or Monthly</span>
+            <h3 data-i18n="paySponsorTitle">Sponsor via Ko-fi, Patreon or PayPal.Me</h3>
+            <span class="pill info" data-i18n="paySponsorPill">One-time or Monthly</span>
           </div>
-          <p class="pay-desc">Support daily hardened image maintenance via Ko-fi (PayPal or card), Patreon, or PayPal.Me. Direct PayPal USD invoicing is also available for commercial SLA tiers &amp; hardening sprints.</p>
+          <p class="pay-desc" data-i18n="paySponsorDesc">Support daily hardened image maintenance via Ko-fi (PayPal or card), Patreon, or PayPal.Me. Direct PayPal USD invoicing is also available for commercial SLA tiers &amp; hardening sprints.</p>
           <div class="pay-actions">
-            <a class="btn-cta pay-cta" href="https://ko-fi.com/dgcosenza" target="_blank" rel="noopener noreferrer">Support on Ko-fi</a>
+            <a class="btn-cta pay-cta" href="https://ko-fi.com/dgcosenza" target="_blank" rel="noopener noreferrer" data-i18n="navKofi">Support on Ko-fi</a>
             <a class="btn-cta-secondary pay-cta" href="https://www.patreon.com/cw/dgcosenza" target="_blank" rel="noopener noreferrer">Patreon</a>
             <a class="btn-cta-secondary pay-cta" href="https://www.paypal.me/dgcosenza" target="_blank" rel="noopener noreferrer">PayPal.Me</a>
           </div>
@@ -1600,59 +2144,53 @@ def render_html(catalog: dict[str, Any]) -> str:
         <div class="pay-block">
           <div class="pay-head">
             <h3>Crypto (USDC · USDT · BTC (BTCB) · ADA)</h3>
-            <span class="pill warn">BNB Smart Chain (BEP20) only</span>
+            <span class="pill warn" data-i18n="payCryptoPill">BNB Smart Chain (BEP20) only</span>
           </div>
           <div class="pay-addr-row">
             <code class="pay-addr">0x4B8b80F6718B3Fdf7a20B3F7884701877093EC51</code>
-            <button class="btn-copy btn-copy-addr" type="button" data-copy="0x4B8b80F6718B3Fdf7a20B3F7884701877093EC51" aria-label="Copy BNB Smart Chain BEP20 address">Copy</button>
+            <button class="btn-copy btn-copy-addr" type="button" data-copy="0x4B8b80F6718B3Fdf7a20B3F7884701877093EC51" aria-label="Copy BNB Smart Chain BEP20 address" data-i18n="btnCopy" data-i18n-aria-label="payCopyAddrAria">Copy</button>
           </div>
-          <p class="pay-warn">Send on BNB Smart Chain (BEP20) network only. Need a native BTC or native ADA address? <a href="mailto:support@fnxlabs.net.ar?subject=FNX%20Labs%20Native%20BTC%20%2F%20ADA%20Address%20Request">Request by email</a>.</p>
+          <p class="pay-warn"><span data-i18n="payCryptoWarnPre">Send on BNB Smart Chain (BEP20) network only. Need a native BTC or native ADA address? </span><a href="mailto:support@fnxlabs.net.ar?subject=FNX%20Labs%20Native%20BTC%20%2F%20ADA%20Address%20Request" data-i18n="payCryptoWarnLink">Request by email</a>.</p>
         </div>
       </div>
-      <p class="commercial-note">
-        <strong>Direct inquiries &amp; sponsorship:</strong> <a href="mailto:support@fnxlabs.net.ar?subject=FNX%20Labs%20Commercial%20Support%20%26%20Sponsorship">support@fnxlabs.net.ar</a> · Fixed-scope B2B engineering &amp; SLAs at <a href="https://www.fnxlabs.net.ar/#services" target="_blank" rel="noopener noreferrer">fnxlabs.net.ar/#services</a> · Zero recurring lock-in - all pipelines and Dockerfiles remain in your repositories.
-      </p>
+      <p class="commercial-note"><strong data-i18n="commNoteStrong">Direct inquiries &amp; sponsorship:</strong> <a href="mailto:support@fnxlabs.net.ar?subject=FNX%20Labs%20Commercial%20Support%20%26%20Sponsorship">support@fnxlabs.net.ar</a><span data-i18n="commNoteMid"> · Fixed-scope B2B engineering &amp; SLAs at </span><a href="https://www.fnxlabs.net.ar/#services" target="_blank" rel="noopener noreferrer">fnxlabs.net.ar/#services</a><span data-i18n="commNoteEnd"> · Zero recurring lock-in - all pipelines and Dockerfiles remain in your repositories.</span></p>
     </section>
 
     <section id="retention-policy" class="policy-card" aria-labelledby="retention-heading">
       <div class="policy-head">
-        <h2 id="retention-heading">Image Retention &amp; Cleanup Policy</h2>
-        <span class="pill info">Weekly cleanup · {retention_cadence}</span>
+        <h2 id="retention-heading" data-i18n="retHeading">Image Retention &amp; Cleanup Policy</h2>
+        <span class="pill info" data-i18n-tpl="retCadencePill" data-v1="{retention_cadence}">Weekly cleanup · {retention_cadence}</span>
       </div>
-      <p class="policy-lead">
-        Because every repository rebuilds daily with <code>--no-cache</code> across <strong>Docker Hub</strong>, <strong>GHCR</strong>, and <strong>GitLab Container Registry</strong>, automated weekly cleanup prunes expired historical snapshots while preserving all active tags, rollback floors, multi-arch child manifests, and Cosign/SBOM/SLSA attestations.
-      </p>
+      <p class="policy-lead"><span data-i18n="retLeadP1">Because every repository rebuilds daily with </span><code>--no-cache</code><span data-i18n="retLeadP2"> across </span><strong>Docker Hub</strong>, <strong>GHCR</strong><span data-i18n="retLeadAnd">, and </span><strong>GitLab Container Registry</strong><span data-i18n="retLeadP3">, automated weekly cleanup prunes expired historical snapshots while preserving all active tags, rollback floors, multi-arch child manifests, and Cosign/SBOM/SLSA attestations.</span></p>
       <div class="policy-grid">
         <div class="policy-item">
-          <div class="policy-title"><span>Floating &amp; series tags</span><span class="pill ok">Kept forever</span></div>
-          <p class="policy-desc"><code>latest</code>, <code>11.8</code>, <code>12.3</code>, <code>8.4</code>, <code>8</code>, <code>2022-latest</code>, <code>nightly</code> - never deleted; updated daily after passing all security gates.</p>
+          <div class="policy-title"><span data-i18n="retI1Title">Floating &amp; series tags</span><span class="pill ok" data-i18n="retI1Pill">Kept forever</span></div>
+          <p class="policy-desc"><code>latest</code>, <code>11.8</code>, <code>12.3</code>, <code>8.4</code>, <code>8</code>, <code>2022-latest</code>, <code>nightly</code><span data-i18n="retI1Desc"> - never deleted; updated daily after passing all security gates.</span></p>
         </div>
         <div class="policy-item">
-          <div class="policy-title"><span>Upstream version tags</span><span class="pill ok">Current + 2 prior</span></div>
-          <p class="policy-desc">Version tags (e.g. <code>35.0.4</code>, <code>2.4.0</code>, <code>qemu-v11.0.2</code>) retain at least the <strong>3 newest versions</strong> per track and minimum <strong>30 days</strong>.</p>
+          <div class="policy-title"><span data-i18n="retI2Title">Upstream version tags</span><span class="pill ok" data-i18n="retI2Pill">Current + 2 prior</span></div>
+          <p class="policy-desc"><span data-i18n="retI2DescP1">Version tags (e.g. </span><code>35.0.4</code>, <code>2.4.0</code>, <code>qemu-v11.0.2</code><span data-i18n="retI2DescP2">) retain at least the </span><strong data-i18n="retI2DescStrong1">3 newest versions</strong><span data-i18n="retI2DescP3"> per track and minimum </span><strong data-i18n="retI2DescStrong2">30 days</strong>.</p>
         </div>
         <div class="policy-item">
-          <div class="policy-title"><span>Daily dated snapshots</span><span class="pill info">30 days · min 14</span></div>
-          <p class="policy-desc">Date-stamped tags (<code>*-YYYYMMDD</code>) are pruned after <strong>30 days</strong>, always keeping at least the <strong>14 most recent</strong> daily builds per track.</p>
+          <div class="policy-title"><span data-i18n="retI3Title">Daily dated snapshots</span><span class="pill info" data-i18n="retI3Pill">30 days · min 14</span></div>
+          <p class="policy-desc"><span data-i18n="retI3DescP1">Date-stamped tags (</span><code>*-YYYYMMDD</code><span data-i18n="retI3DescP2">) are pruned after </span><strong data-i18n="retI3DescStrong1">30 days</strong><span data-i18n="retI3DescP3">, always keeping at least the </span><strong data-i18n="retI3DescStrong2">14 most recent</strong><span data-i18n="retI3DescP4"> daily builds per track.</span></p>
         </div>
         <div class="policy-item">
-          <div class="policy-title"><span>Commit SHA &amp; untagged</span><span class="pill info">14 days · min 7</span></div>
-          <p class="policy-desc">Staging tags (<code>sha-*</code>) expire after <strong>14 days</strong> (min 7 kept). Superseded untagged layers &amp; unreferenced referrers expire after <strong>14 days</strong>; live children &amp; signatures are protected.</p>
+          <div class="policy-title"><span data-i18n="retI4Title">Commit SHA &amp; untagged</span><span class="pill info" data-i18n="retI4Pill">14 days · min 7</span></div>
+          <p class="policy-desc"><span data-i18n="retI4DescP1">Staging tags (</span><code>sha-*</code><span data-i18n="retI4DescP2">) expire after </span><strong data-i18n="retI4DescStrong1">14 days</strong><span data-i18n="retI4DescP3"> (min 7 kept). Superseded untagged layers &amp; unreferenced referrers expire after </span><strong data-i18n="retI4DescStrong2">14 days</strong><span data-i18n="retI4DescP4">; live children &amp; signatures are protected.</span></p>
         </div>
       </div>
-      <p class="policy-note">
-        <strong>Consumer guidance:</strong> GitHub Releases (signed checksums, SPDX/CycloneDX SBOMs, and SLSA L3 bundles) are kept <strong>indefinitely</strong>. If you pin by immutable <code>@sha256:</code> digest for more than 30 days without rotating, mirror verified digests to a private registry or use the <a href="#commercial">Team Immutable Mirror</a> (12–24 month digest retention). Full specification: <a href="https://github.com/dgcosenza/dgcosenza.github.io/blob/main/RETENTION.md" target="_blank" rel="noopener noreferrer">RETENTION.md</a> · <a href="retention-policy.json">retention-policy.json</a>.
-      </p>
+      <p class="policy-note"><strong data-i18n="retNoteStrong1">Consumer guidance:</strong><span data-i18n="retNoteP1"> GitHub Releases (signed checksums, SPDX/CycloneDX SBOMs, and SLSA L3 bundles) are kept </span><strong data-i18n="retNoteStrong2">indefinitely</strong><span data-i18n="retNoteP2">. If you pin by immutable </span><code>@sha256:</code><span data-i18n="retNoteP3"> digest for more than 30 days without rotating, mirror verified digests to a private registry or use the </span><a href="#commercial" data-i18n="retNoteLink">Team Immutable Mirror</a><span data-i18n="retNoteP4"> (12–24 month digest retention). Full specification: </span><a href="https://github.com/dgcosenza/dgcosenza.github.io/blob/main/RETENTION.md" target="_blank" rel="noopener noreferrer">RETENTION.md</a> · <a href="retention-policy.json">retention-policy.json</a>.</p>
     </section>
     </main>
 
     <footer>
-      <div>Maintained by <strong>Daniel G. Cosenza</strong> from <a href="https://www.fnxlabs.net.ar/" target="_blank" rel="noopener noreferrer">FNX Labs</a> · <a href="#commercial">Commercial SLA &amp; Mirrors</a> · <a href="https://ko-fi.com/dgcosenza" target="_blank" rel="noopener noreferrer">Ko-fi</a> · <a href="https://www.patreon.com/cw/dgcosenza" target="_blank" rel="noopener noreferrer">Patreon</a> · <a href="https://www.paypal.me/dgcosenza" target="_blank" rel="noopener noreferrer">PayPal.Me</a> · <a href="https://www.fnxlabs.net.ar/#services" target="_blank" rel="noopener noreferrer">B2B Services</a> · <a href="https://www.fnxlabs.net.ar/#contact" target="_blank" rel="noopener noreferrer">Contact</a> · <a href="https://danielcosenza.com/" target="_blank" rel="noopener noreferrer">danielcosenza.com</a> · Packaging licensed under MIT</div>
-      <div>Snapshot {gen_at}{rebuild_note} · <a href="catalog.json">catalog.json</a> · <a href="retention-policy.json">retention-policy.json</a> · <a href="https://github.com/dgcosenza/dgcosenza.github.io/blob/main/RETENTION.md" target="_blank" rel="noopener noreferrer">Retention Policy</a> · <a href=".well-known/security.txt">security.txt</a> · <a href="https://github.com/dgcosenza/dgcosenza.github.io" target="_blank" rel="noopener noreferrer">Source</a></div>
+      <div><span data-i18n="footMaintained">Maintained by </span><strong>Daniel G. Cosenza</strong><span data-i18n="footFrom"> from </span><a href="https://www.fnxlabs.net.ar/" target="_blank" rel="noopener noreferrer">FNX Labs</a> · <a href="#commercial" data-i18n="navCommercial">Commercial SLA &amp; Mirrors</a> · <a href="https://ko-fi.com/dgcosenza" target="_blank" rel="noopener noreferrer">Ko-fi</a> · <a href="https://www.patreon.com/cw/dgcosenza" target="_blank" rel="noopener noreferrer">Patreon</a> · <a href="https://www.paypal.me/dgcosenza" target="_blank" rel="noopener noreferrer">PayPal.Me</a> · <a href="https://www.fnxlabs.net.ar/#services" target="_blank" rel="noopener noreferrer" data-i18n="footServices">B2B Services</a> · <a href="https://www.fnxlabs.net.ar/#contact" target="_blank" rel="noopener noreferrer" data-i18n="footContact">Contact</a> · <a href="https://danielcosenza.com/" target="_blank" rel="noopener noreferrer">danielcosenza.com</a> · <span data-i18n="footMit">Packaging licensed under MIT</span></div>
+      <div><span data-i18n="footSnapshot">Snapshot </span>{gen_at}{rebuild_note} · <a href="catalog.json">catalog.json</a> · <a href="retention-policy.json">retention-policy.json</a> · <a href="https://github.com/dgcosenza/dgcosenza.github.io/blob/main/RETENTION.md" target="_blank" rel="noopener noreferrer" data-i18n="navRetention">Retention Policy</a> · <a href=".well-known/security.txt">security.txt</a> · <a href="https://github.com/dgcosenza/dgcosenza.github.io" target="_blank" rel="noopener noreferrer" data-i18n="footSource">Source</a></div>
     </footer>
   </div>
 
-  <a href="#" class="back-to-top" aria-label="Back to top" title="Back to top"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="18 15 12 9 6 15"></polyline></svg></a>
+  <a href="#" class="back-to-top" aria-label="Back to top" title="Back to top" aria-hidden="true" tabindex="-1" data-i18n-aria-label="backToTop" data-i18n-title="backToTop"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="18 15 12 9 6 15"></polyline></svg></a>
 
   <script src="/catalog.js?v={js_ver}" defer></script>
 </body>
@@ -1804,6 +2342,7 @@ def _render_og_image_png() -> bytes:
 def render_404_html() -> str:
     css_ver = _asset_ver(NOT_FOUND_CSS)
     init_ver = _asset_ver(THEME_INIT_JS)
+    js_ver = _asset_ver(CATALOG_JS)
     return (
         "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n"
         "  <meta charset=\"utf-8\">\n"
@@ -1820,10 +2359,12 @@ def render_404_html() -> str:
         f"  <link rel=\"stylesheet\" href=\"/404.css?v={css_ver}\">\n"
         "</head>\n<body>\n"
         "  <main class=\"card\">\n"
-        "    <h1>Page not found</h1>\n"
-        "    <p>The requested catalog path does not exist. Return to the FNX Labs Container Image Catalog maintained by Daniel G. Cosenza from FNX Labs.</p>\n"
-        "    <a href=\"/\">Back to Container Catalog</a>\n"
+        f"    <div class=\"card-top\">{LANG_SWITCHER_HTML}</div>\n"
+        "    <h1 data-i18n=\"err404Heading\">Page not found</h1>\n"
+        "    <p data-i18n=\"err404Body\">The requested catalog path does not exist. Return to the FNX Labs Container Image Catalog maintained by Daniel G. Cosenza from FNX Labs.</p>\n"
+        "    <a href=\"/\" data-i18n=\"err404Back\">Back to Container Catalog</a>\n"
         "  </main>\n"
+        f"  <script src=\"/catalog.js?v={js_ver}\" defer></script>\n"
         "</body>\n</html>\n"
     )
 
