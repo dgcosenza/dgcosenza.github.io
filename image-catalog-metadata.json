@@ -93,8 +93,8 @@
     },
     "bookstack": {
       "category": "cloud-files",
-      "purpose_en": "Self-hosted wiki and knowledge base platform organized into shelves, books, chapters, and pages with WYSIWYG and Markdown editors for team or homelab documentation.",
-      "purpose_es": "Plataforma autohospedada de wiki y base de conocimiento organizada en estantes, libros, capítulos y páginas con editores WYSIWYG y Markdown para documentación de equipos o homelab.",
+      "purpose_en": "Self-hosted wiki and knowledge base platform organized into shelves, books, chapters, and pages with WYSIWYG and Markdown editors for team or personal documentation.",
+      "purpose_es": "Plataforma autohospedada de wiki y base de conocimiento organizada en estantes, libros, capítulos y páginas con editores WYSIWYG y Markdown para documentación técnica o de equipos.",
       "github_description": "Self-hosted wiki and documentation platform organized into books, chapters, and pages (BookStack). Hardened rootless multi-arch Debian 13 + PHP 8.4 image, 0 fixable CVEs, Cosign & SLSA L3.",
       "dockerhub_short": "Self-hosted wiki & knowledge base platform (BookStack). Rootless Debian 13 + PHP 8.4, 0 CVEs."
     },
@@ -121,9 +121,9 @@
     },
     "casaos": {
       "category": "cloud-files",
-      "purpose_en": "Personal cloud home-server dashboard that provides a clean browser UI for managing self-hosted apps, local files, storage, and basic system metrics.",
-      "purpose_es": "Panel de nube personal para servidor doméstico que brinda una interfaz web limpia para gestionar aplicaciones autohospedadas, archivos locales, almacenamiento y métricas del sistema.",
-      "github_description": "Personal cloud dashboard for managing self-hosted apps, local files, and home server storage (CasaOS). Hardened rootless multi-arch Go build on Debian 13, 0 fixable CVEs, Cosign & SLSA L3.",
+      "purpose_en": "Personal cloud server dashboard that provides a clean browser UI for managing self-hosted apps, local files, storage, and basic system metrics.",
+      "purpose_es": "Panel de nube personal para servidores que brinda una interfaz web limpia para gestionar aplicaciones autohospedadas, archivos locales, almacenamiento y métricas del sistema.",
+      "github_description": "Personal cloud dashboard for managing self-hosted apps, local files, and storage (CasaOS). Hardened rootless multi-arch Go build on Debian 13, 0 fixable CVEs, Cosign & SLSA L3.",
       "dockerhub_short": "Personal cloud dashboard for self-hosted apps & local files (CasaOS). Rootless Debian 13, 0 CVEs."
     },
     "cloudflared": {
@@ -205,10 +205,10 @@
     },
     "flame": {
       "category": "cloud-files",
-      "purpose_en": "Lightweight self-hosted startpage and browser homepage for organizing homelab web services, bookmarks, and quick search links.",
-      "purpose_es": "Página de inicio autohospedada liviana para organizar servicios web del homelab, marcadores y accesos rápidos de búsqueda.",
-      "github_description": "Lightweight self-hosted startpage and homepage to organize homelab apps and bookmarks (Flame). Hardened multi-arch Debian 13 + Node LTS image, 0 fixable CVEs, Cosign & SLSA L3.",
-      "dockerhub_short": "Self-hosted Flame startpage & bookmark dashboard for homelabs. Hardened Debian 13, 0 fixable CVEs."
+      "purpose_en": "Lightweight self-hosted startpage and browser homepage for organizing self-hosted web services, bookmarks, and quick search links.",
+      "purpose_es": "Página de inicio autohospedada liviana para organizar servicios web autohospedados, marcadores y accesos rápidos de búsqueda.",
+      "github_description": "Lightweight self-hosted startpage and homepage to organize web apps and bookmarks (Flame). Hardened multi-arch Debian 13 + Node LTS image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Self-hosted Flame startpage & bookmark dashboard for web apps. Hardened Debian 13, 0 fixable CVEs."
     },
     "fnxnt": {
       "category": "networking",
@@ -557,8 +557,8 @@
     },
     "tailscale": {
       "category": "networking",
-      "purpose_en": "Zero-config WireGuard mesh VPN client, subnet router, and exit node container for securely connecting Docker stacks and remote homelabs over Tailscale or Headscale.",
-      "purpose_es": "Cliente VPN mesh WireGuard sin configuración, router de subred y nodo de salida en contenedor para interconectar stacks Docker y homelabs de forma segura vía Tailscale o Headscale.",
+      "purpose_en": "Zero-config WireGuard mesh VPN client, subnet router, and exit node container for securely connecting Docker stacks and remote servers over Tailscale or Headscale.",
+      "purpose_es": "Cliente VPN mesh WireGuard sin configuración, router de subred y nodo de salida en contenedor para interconectar stacks Docker y servidores remotos de forma segura vía Tailscale o Headscale.",
       "github_description": "WireGuard mesh VPN client, subnet router, and exit node container for Tailscale/Headscale networks. Source-built hardened multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
       "dockerhub_short": "Tailscale WireGuard mesh VPN client, subnet router & exit node. Hardened Debian 13, 0 fixable CVEs."
     },
@@ -580,7 +580,7 @@
       "category": "media-home",
       "purpose_en": "Lightweight, low-memory BitTorrent daemon with a clean web UI and RPC interface for remote torrent management on servers and single-board computers.",
       "purpose_es": "Demonio BitTorrent liviano y de bajo consumo de memoria con interfaz web limpia y API RPC para gestión remota de descargas en servidores y placas ARM.",
-      "github_description": "Lightweight BitTorrent daemon with clean web UI and RPC API for servers and homelabs (Transmission). Hardened rootless multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "github_description": "Lightweight BitTorrent daemon with clean web UI and RPC API for Linux servers and ARM boards (Transmission). Hardened rootless multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
       "dockerhub_short": "Transmission lightweight BitTorrent daemon with WebUI & RPC API. Rootless Debian 13, 0 CVEs."
     },
     "unbound": {
