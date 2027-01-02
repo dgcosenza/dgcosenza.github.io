@@ -485,6 +485,13 @@
       "github_description": "In-memory key-value store for caching, sessions, pub/sub messaging, and job queues (Redis 8). Source-built hardened multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
       "dockerhub_short": "Redis 8 in-memory cache, session store, pub/sub & queue server. Hardened Debian 13, 0 fixable CVEs."
     },
+    "retransmission": {
+      "category": "media-home",
+      "purpose_en": "Fast, modern BitTorrent daemon forked by Transmission core maintainers featuring non-blocking disk I/O, lower CPU and memory overhead, a clean web UI, and full Transmission RPC API compatibility.",
+      "purpose_es": "Demonio BitTorrent rápido y moderno forkeado por los desarrolladores principales de Transmission con I/O de disco no bloqueante, menor consumo de CPU y RAM, interfaz web limpia y compatibilidad total con la API RPC de Transmission.",
+      "github_description": "Fast, modern Transmission fork BitTorrent daemon with non-blocking disk I/O, clean WebUI & Transmission-compatible RPC API (Retransmission). Source-built hardened rootless multi-arch Debian 13 image, 0 fixable CVEs, Cosign & SLSA L3.",
+      "dockerhub_short": "Retransmission modern Transmission fork BitTorrent daemon & WebUI. Rootless Debian 13, 0 CVEs."
+    },
     "retroarch": {
       "category": "gaming-retro",
       "purpose_en": "Multi-system retro gaming frontend (RetroArch / libretro) accessible in any web browser over noVNC for running classic console and arcade cores.",

@@ -7,7 +7,7 @@ import pathlib
 import re
 import sys
 
-MIN_IMAGES = 80
+MIN_IMAGES = 81
 BESTPRACTICES_UNREGISTERED_ALLOWLIST: frozenset[str] = frozenset()
 FORBIDDEN_WORDS = ("pending", "in_progress", "in progress", "queued", "unknown")
 

@@ -23,14 +23,14 @@ To keep all three registries fast, auditable, and free of unbounded historical b
 
 ## Cleanup Cadence & Enforcement
 
-- **Schedule:** Automated cleanup runs **every Sunday between `03:00` and `06:15 UTC`** (staggered per repository across all 80 repositories) plus GitLab's native weekly Container Registry cleanup policy and background garbage collection.
+- **Schedule:** Automated cleanup runs **every Sunday between `03:00` and `06:15 UTC`** (staggered per repository across all 81 repositories) plus GitLab's native weekly Container Registry cleanup policy and background garbage collection.
 - **Registries covered:**
   - **GitHub Container Registry (GHCR):** automated weekly pruning via least-privilege `GITHUB_TOKEN` (`packages: write`) with live OCI manifest-index inspection so no retained multi-arch child manifest (`linux/amd64`, `linux/arm64`) or active Cosign/SBOM/SLSA referrer is ever removed.
   - **Docker Hub:** automated weekly tag pruning following identical rules and retention floors.
   - **GitLab Container Registry (`gitlab.com/dgcosenza/containers`):** native GitLab Container Registry Cleanup Policy (`cadence: 7d`, `older_than: 30d`, `keep_n: 25`, protecting all floating, series, and version tags) with automatic server-side garbage collection.
 
 <details>
-<summary>Per-Repository Staggered Sunday UTC Schedule (80 Repositories)</summary>
+<summary>Per-Repository Staggered Sunday UTC Schedule (81 Repositories)</summary>
 
 | Repository | Sunday Schedule (UTC) | Cron (`retention.yml`) |
 | :--- | :--- | :--- |
@@ -90,6 +90,7 @@ To keep all three registries fast, auditable, and free of unbounded historical b
 | [`qbittorrent-docker`](https://github.com/dgcosenza/qbittorrent-docker/blob/main/.github/workflows/retention.yml) | `04:24 UTC` | `24 4 * * 0` |
 | [`rathole-docker`](https://github.com/dgcosenza/rathole-docker/blob/main/.github/workflows/retention.yml) | `05:46 UTC` | `46 5 * * 0` |
 | [`redis-docker`](https://github.com/dgcosenza/redis-docker/blob/main/.github/workflows/retention.yml) | `04:26 UTC` | `26 4 * * 0` |
+| [`retransmission-docker`](https://github.com/dgcosenza/retransmission-docker/blob/main/.github/workflows/retention.yml) | `05:58 UTC` | `58 5 * * 0` |
 | [`retroarch-docker`](https://github.com/dgcosenza/retroarch-docker/blob/main/.github/workflows/retention.yml) | `04:28 UTC` | `28 4 * * 0` |
 | [`rsnapshot-docker`](https://github.com/dgcosenza/rsnapshot-docker/blob/main/.github/workflows/retention.yml) | `04:30 UTC` | `30 4 * * 0` |
 | [`rustdesk-docker`](https://github.com/dgcosenza/rustdesk-docker/blob/main/.github/workflows/retention.yml) | `04:32 UTC` | `32 4 * * 0` |

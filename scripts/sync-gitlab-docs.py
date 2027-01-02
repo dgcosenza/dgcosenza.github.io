@@ -179,7 +179,7 @@ def main() -> int:
     payload = {
         "branch": "main",
         "content": readme_md,
-        "commit_message": "docs: sync categorized 88-image purpose directory from FNX Labs catalog",
+        "commit_message": f"docs: sync categorized {total_images}-image purpose directory from FNX Labs catalog",
     }
     st_file, body_file = _http_json(file_url, method=method, token=token, payload=payload)
     if st_file in (200, 201):
